@@ -5,7 +5,7 @@ export type Drop = {
   name?: string; area?: string; date?: string; start?: string; end?: string;
   location?: string; map?: string; teaseAt?: number; revealAt?: number; startAt?: number; endAt?: number;
 };
-export type Live = { now: number; menu: LiveItem[]; drop: Drop };
+export type Live = { now: number; menu: LiveItem[]; drop: Drop; swaps?: { name: string; price: number }[] };
 
 export async function fetchLive(): Promise<Live | null> {
   try { const r = await fetch("/api/public", { headers: { accept: "application/json" } }); return r.ok ? await r.json() : null; }

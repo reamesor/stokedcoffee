@@ -5,7 +5,7 @@ import { json, readDocs, readDoc, manila } from '../../lib/shared.js';
 
 export async function onRequestGet({ env }) {
   const now = Date.now();
-  const [items, settings] = await Promise.all([readDocs(env, 'items'), readDoc(env, 'settings', 'main')]);
+  const [items, settings, mods] = await Promise.all([readDocs(env, 'items'), readDoc(env, 'settings', 'main'), readDocs(env, 'mods')]);
 
   const menu = items
     .filter((i) => i.active !== false && i.public !== false)
@@ -35,5 +35,6 @@ export async function onRequestGet({ env }) {
     }
   }
 
-  return json({ now, menu, drop }, 200, { 'cache-control': 'public, max-age=20' });
+  const swaps = mods.filter((m) => m.active !== false).map((m) => ({ name: m.name, price: Number(m.price) || 0 }));
+  return json({ now, menu, drop, swaps }, 200, { 'cache-control': 'public, max-age=20' });
 }

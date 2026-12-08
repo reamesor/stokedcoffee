@@ -97,6 +97,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <section class="view" id="v-overview">
   <div class="head"><div><h2 id="ovTitle">Today</h2><div class="mute" id="ovSub"></div></div><div class="acts"><a class="btn pri" href="#register">New order</a><button class="btn" data-act="newExp">Add expense</button></div></div>
   <div class="kpis" id="ovKpis"></div>
+  <div class="grid2" style="margin-bottom:24px"><div class="panel"><div class="ph"><h3>Smart alerts</h3><span class="small mute" id="alertCount"></span></div><div id="ovAlerts"></div></div><div class="panel"><div class="ph"><h3>Live pace</h3><span class="small mute">This pop-up</span></div><div id="ovPace"></div></div></div>
   <div class="panel aicard"><div><h3>Ask Stoked AI</h3><div class="small mute">Advice from your live numbers.</div></div><div class="acts"><button class="btn sm" data-ask="How did the current pop-up go so far?">How are we doing?</button><button class="btn sm" data-ask="What should I restock before the next pop-up?">What to restock?</button><a class="btn pri sm" href="#agent">Open chat</a></div></div>
   <div class="grid3">
     <div class="panel"><div class="ph"><h3>In the queue</h3><a href="#queue" class="lnk">Open queue</a></div><div id="ovQueue"></div></div>
@@ -163,6 +164,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
   <div class="head"><div><h2>Menu and recipe costs</h2><div class="mute">Each drink's cost comes from its recipe and your ingredient prices.</div></div><button class="btn pri" data-act="newItem">Add menu item</button></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Category</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Profit</th><th class="r">Margin</th><th class="r">Suggested (70%)</th><th>Status</th><th></th></tr></thead><tbody id="menuRows"></tbody></table></div>
   <p class="small mute">Starter menu and prices are samples. Edit them to match your real recipe and pricing.</p>
+  <div class="panel" style="margin-top:24px"><div class="ph"><div><h3>Swaps and customizations</h3><div class="small mute">Shown on the order for drinks that use the ingredient being swapped. Stock and cost follow the swap.</div></div><button class="btn sm" data-act="newMod">Add swap</button></div><div id="modRows"></div></div>
 </section>
 
 <section class="view" id="v-stock">
@@ -210,6 +212,13 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </section>
 </main>
 </div></div>
+<button class="orb" id="orb" aria-label="Ask Stoked AI" data-act="orb"><span class="ring"></span><span class="core">✦</span></button>
+<aside class="aipanel" id="aipanel" aria-label="Stoked AI chat">
+  <div class="aph"><div><b>Stoked AI</b><span class="small mute">Reads your live numbers</span></div><div class="acts"><button class="btn sm ghost" data-act="agentClear">New</button><button class="btn sm" data-act="orb" aria-label="Close">✕</button></div></div>
+  <div class="chat mini" id="chat2"></div>
+  <div class="prompts mini" id="prompts2"></div>
+  <form class="askbar" id="askForm2"><textarea id="ask2" rows="1" placeholder="Ask Stoked AI…"></textarea><button class="btn pri" type="submit">Ask</button></form>
+</aside>
 <nav class="tabbar" aria-label="Quick menu"><a href="#overview"><i>◎</i>Overview</a><a href="#register"><i>＋</i>Register</a><a href="#queue"><i>☰</i>Queue<span class="badge" id="qbadge2" hidden></span></a><a href="#agent"><i>✦</i>Stoked AI</a><button data-act="more"><i>⋯</i>More</button></nav>
 
 <style>
@@ -354,6 +363,19 @@ tbody tr:hover{background:#db804a14}
 .msg ul{margin:6px 0;padding-left:20px}.prompts{display:flex;gap:8px;flex-wrap:wrap}
 .askbar{display:flex;gap:8px;align-items:flex-end}.askbar textarea{min-height:52px;resize:vertical;flex:1}
 .aicard{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px;background:var(--heavy),var(--or);background-blend-mode:multiply}
+.mods{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.modchip{min-height:30px;padding:0 10px;border:1.5px solid var(--ink);border-radius:15px;background:#fffdf8;font-weight:800;font-size:12px;cursor:pointer}.modchip.on{background:var(--heavy),var(--or);background-blend-mode:multiply}
+.alert{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:10px 12px;margin-bottom:8px;border:2px solid var(--ink);border-left-width:8px;border-radius:var(--r);background:#fffdf8;font-size:14px}.alert.bad{border-left-color:var(--bad)}.alert.warn{border-left-color:var(--or)}
+.orb{position:fixed;right:24px;bottom:24px;z-index:40;width:64px;height:64px;border-radius:50%;border:2px solid var(--ink);background:var(--heavy),var(--ink);background-blend-mode:multiply;color:var(--bg);display:grid;place-items:center;cursor:pointer;box-shadow:4px 4px 0 var(--or);transition:transform .15s}
+.orb:hover{transform:scale(1.06) rotate(-6deg)}.orb .core{font-size:26px;line-height:1;position:relative;z-index:1}
+.orb .ring{position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(var(--or),#f2c9a8,var(--or),#111,var(--or));-webkit-mask:radial-gradient(circle,transparent 60%,#000 61%);mask:radial-gradient(circle,transparent 60%,#000 61%);animation:orbspin 6s linear infinite;opacity:.9}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+.aipanel{position:fixed;right:24px;bottom:104px;z-index:41;width:min(420px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 140px));display:none;flex-direction:column;gap:10px;padding:16px;background:var(--paper),var(--bg);background-blend-mode:multiply;border:2px solid var(--ink);border-radius:var(--r);box-shadow:8px 8px 0 var(--ink)}
+body.aiopen .aipanel{display:flex;animation:aiin .18s ease-out}@keyframes aiin{from{transform:translateY(12px);opacity:0}}
+.aph{display:flex;justify-content:space-between;align-items:center;gap:8px}.aph b{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:22px;display:block;line-height:1}
+.chat.mini{min-height:180px;max-height:none;flex:1;box-shadow:none;padding:12px}.prompts.mini .btn{font-size:12px}
+@media(max-width:900px){.orb{right:16px;bottom:calc(76px + env(safe-area-inset-bottom));width:56px;height:56px}.aipanel{right:8px;left:8px;width:auto;bottom:calc(140px + env(safe-area-inset-bottom));max-height:calc(100vh - 220px)}
+  body:has(#v-register.on) .orb{bottom:calc(140px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.orb .ring{animation:none}}
 .sugg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.planner{margin-top:24px}
 .costbox{border-radius:var(--r);background:var(--heavy),var(--or);background-blend-mode:multiply;border:2px solid var(--ink)}
 #loginOv{background:var(--paper),var(--bg)!important;background-blend-mode:multiply}
@@ -388,8 +410,8 @@ tbody tr:hover{background:#db804a14}
 </style>
 <script>
 {
-const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes'};
-const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[]};
+const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods'};
+const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[]};
 const PARTNERS=['Nofah','Maerianne'];
 const EXP_CATS=['Ingredients','Cups and supplies','Equipment','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
 let loaded=false;
@@ -412,6 +434,11 @@ const itemOf=id=>S.items.find(i=>i.id===id);
 const unitCost=i=>i&&n(i.packSize)>0?n(i.packCost)/n(i.packSize):0;
 const itemCost=it=>sum(it.recipe,r=>unitCost(ingOf(r.ing))*n(r.qty));
 const live=o=>o.status!=='void';
+const modOf=id=>S.mods.find(m=>m.id===id);
+const modsFor=it=>S.mods.filter(m=>m.active!==false&&(it.recipe||[]).some(r=>r.ing===m.from));
+const linePrice=c=>{const i=itemOf(c.id);return n(i?.price)+sum(c.mods||[],id=>modOf(id)?.price)};
+const lineRecipe=c=>{const i=itemOf(c.id);let r=(i?.recipe||[]).map(x=>({ing:x.ing,qty:n(x.qty)}));for(const id of c.mods||[]){const m=modOf(id);if(m&&m.to)r=r.map(x=>x.ing===m.from?{ing:m.to,qty:x.qty}:x)}return r};
+const lineName=c=>{const i=itemOf(c.id);const ms=(c.mods||[]).map(id=>modOf(id)?.name).filter(Boolean);return (i?.name||'')+(ms.length?' ('+ms.join(', ')+')':'')};
 function onHand(i){let u=n(i.stock);const at=n(i.stockAt);for(const o of S.orders){if(!live(o)||n(o.ts)<=at)continue;for(const l of o.lines||[])for(const r of l.use||[])if(r.ing===i.id)u-=n(r.qty)*n(l.qty)}return u}
 function canMake(it){let m=Infinity;for(const r of it.recipe||[]){const i=ingOf(r.ing);if(!i||n(r.qty)<=0)continue;m=Math.min(m,Math.floor(onHand(i)/n(r.qty)))}return m}
 
@@ -457,6 +484,23 @@ function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
   $('#ovQueue').innerHTML=q.length?q.slice(0,6).map(o=>`<div class="kv"><span><b>#${o.num}</b> ${esc(o.cust||'')} <span class="mute small">${(o.lines||[]).map(l=>l.qty+'× '+esc(l.name)).join(', ')}</span></span><button class="btn sm" data-done="${o.id}">Done</button></div>`).join(''):'<p class="mute">No drinks waiting.</p>';
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).sort((a,b)=>onHand(a)/(n(a.low)||1)-onHand(b)/(n(b.low)||1));
   $('#ovLow').innerHTML=low.length?low.slice(0,6).map(g=>`<div class="kv"><span>${esc(g.name)}</span><span class="nw"><b style="color:var(--bad)">${Math.round(onHand(g)*10)/10} ${esc(g.unit)}</b> <button class="btn sm" data-restock="${g.id}">Restock</button></span></div>`).join(''):'<p class="mute">Everything is stocked.</p>';
+  // smart alerts
+  const A=[];const sold={},firstTs={};for(const o of S.orders)if(live(o)&&(!ev||o.event===ev.id))for(const l of o.lines||[])for(const r of l.use||[])sold[r.ing]=(sold[r.ing]||0)+n(r.qty)*n(l.qty);
+  const cupsAll=s.cups||0;
+  for(const g of S.ings){const h=onHand(g),per=cupsAll?(sold[g.id]||0)/cupsAll:0;if(per>0){const left=Math.floor(h/per);if(left<60)A.push(['bad',`${g.name} runs out in about ${Math.max(0,left)} cups at today's pace.`,'stock'])}else if(h<=n(g.low))A.push(['bad',`${g.name} is below its warning level.`,'stock'])}
+  for(const i of S.items){if(i.active===false)continue;const c=itemCost(i),m=n(i.price)?(n(i.price)-c-(i.cup?n(ev?.feeCup):0))/n(i.price):0;
+    if(!(i.recipe||[]).length)A.push(['warn',`${i.name} has no recipe, so its cost and stock are not tracked.`,'menu']);
+    else if(m<.55)A.push(['warn',`${i.name} margin is ${Math.round(m*100)}% after fees. Suggested price ${peso(suggest(c+(i.cup?n(ev?.feeCup):0),70))}.`,'menu'])}
+  if(ev&&!ev.date)A.push(['warn','The current pop-up has no date yet, so the website cannot tease it.','events']);
+  if(ev&&s.os.length&&(ev.counted===''||ev.counted==null)&&ev.date&&ev.date<today())A.push(['warn','Cash count for the last pop-up is missing. Enter it to check over or short.','events']);
+  $('#alertCount').textContent=A.length?A.length+' to check':'';
+  $('#ovAlerts').innerHTML=A.length?A.slice(0,7).map(([t,m,go])=>`<div class="alert ${t}"><span>${esc(m)}</span><a class="lnk" href="#${go}">Fix</a></div>`).join(''):'<p class="mute">All clear. Margins, stock and setup look good.</p>';
+  // live pace
+  const os=s.os.slice().sort((a,b)=>a.ts-b.ts);
+  if(os.length>=2){const hrs=Math.max(.25,(os[os.length-1].ts-os[0].ts)/36e5),cph=s.cups/hrs,rph=s.rev/hrs;
+    let proj='';if(ev&&ev.date&&ev.end){const end=new Date(ev.date+'T'+ev.end+':00+08:00').getTime(),left=Math.max(0,(end-Date.now())/36e5);if(left>0)proj=`<div class="kv"><span>Projected by ${ev.end}</span><b>${Math.round(s.cups+cph*left)} cups, ${peso(s.rev+rph*left)}</b></div>`}
+    $('#ovPace').innerHTML=`<div class="kv"><span>Cups per hour</span><b>${cph.toFixed(1)}</b></div><div class="kv"><span>Sales per hour</span><b>${peso(rph)}</b></div><div class="kv"><span>Avg cup price</span><b>${peso(s.cups?s.rev/s.cups:0)}</b></div>${proj}`}
+  else $('#ovPace').innerHTML='<p class="mute">Pace shows after the first two orders.</p>';
   const top=Object.entries(s.top).sort((a,b)=>b[1].q-a[1].q).slice(0,5);
   $('#ovTop').innerHTML=top.length?bars(top.map(([a,v])=>[a,v.q]),v=>v+' sold'):'<p class="mute">No sales yet.</p>';}
 
@@ -471,18 +515,22 @@ function snapshot(){const ev=curEv(),L=[];const st=id=>stats(id);
   for(const i of S.items){const c=itemCost(i);L.push(`${i.name} | ${i.cat} | ₱${n(i.price)} | ₱${c.toFixed(2)} | ${n(i.price)?Math.round((n(i.price)-c)/n(i.price)*100):0}% | ${i.active===false?'hidden':i.soldOut?'sold out':'on sale'} | ${(i.recipe||[]).map(r=>{const g=ingOf(r.ing);return g?r.qty+g.unit+' '+g.name:''}).join(', ')}`)}
   L.push('INVENTORY (name | on hand | warn below | pack | pack cost):');
   for(const g of S.ings)L.push(`${g.name} | ${Math.round(onHand(g)*10)/10}${g.unit} | ${n(g.low)}${g.unit} | ${n(g.packSize)}${g.unit} | ₱${n(g.packCost)}`);
+  L.push('SWAPS: '+S.mods.map(m=>`${m.name} +₱${n(m.price)} (${ingOf(m.from)?.name||'?'} to ${ingOf(m.to)?.name||'?'})`).join(', '));
   const xc={};for(const x of S.exps)xc[x.cat]=(xc[x.cat]||0)+n(x.amount);L.push('EXPENSES by category: '+JSON.stringify(xc));
   L.push('NOTES: '+S.notes.slice(0,12).map(x=>`[${x.title}] ${String(x.body).slice(0,300).replace(/\n/g,' / ')}`).join(' || '));
   return L.join('\n')}
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,3}\s?(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*•]\s+(.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>')}
-function renderAgent(){const el=$('#chat');if(!el)return;
+function renderAgent(){for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
+function renderChatInto(el,pr){if(!el)return;
   el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}">${m.role==='assistant'?'<span class="who">Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div></div>`).join(''):'<div class="msg assistant"><span class="who">Stoked AI</span><div>Hi! Ask me anything about Stoked: prices, restocking, how a pop-up went, or how to grow. I read your live numbers.</div></div>';
-  $('#prompts').innerHTML=PROMPTS.map(q=>`<button class="btn sm" data-ask="${esc(q)}">${esc(q)}</button>`).join('');el.scrollTop=el.scrollHeight}
+  pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="btn sm" data-ask="${esc(q)}">${esc(q)}</button>`).join('');el.scrollTop=el.scrollHeight}
 async function askAI(q){q=q.trim();if(!q)return;chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Thinking…',pending:true});renderAgent();
   try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply}}
   catch(e){chat[chat.length-1]={role:'assistant',content:(e.status===401?'Please log in again.':e.message)}}
   try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value;$('#ask').value='';askAI(v)});
+$('#askForm2').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask2').value;$('#ask2').value='';askAI(v)});
+$('#ask2').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm2').requestSubmit()}});
 $('#ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm').requestSubmit()}});
 
 /* ---------- notes ---------- */
@@ -535,8 +583,8 @@ function renderRegister(){
   $('#tiles').innerHTML=its.length?its.map(i=>{const q=sum(cart.filter(c=>c.id===i.id),c=>c.qty);const cm=canMake(i);
     return `<button class="tile ${i.soldOut?'out':''}" data-add="${esc(i.id)}"><b>${esc(i.name)}</b><span class="tf"><span class="p">${peso(i.price)}</span>${i.soldOut?'<span class="st bad">Sold out</span>':cm===Infinity?'':`<span class="st ${cm<5?'bad':''}">${Math.max(0,cm)} left</span>`}</span>${q?`<span class="q">${q}</span>`:''}</button>`}).join('')
     :`<div class="panel">No menu items yet. Add drinks in <a href="#menu">Menu and costs</a>.</div>`;
-  $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';return `<div class="ln"><div><b>${esc(i.name)}</b><div class="small mute">${peso(i.price)} each</div></div>
-    <div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div><b class="nw r" style="min-width:76px">${peso(n(i.price)*c.qty)}</b></div>`}).join('')
+  $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';const ms=modsFor(i);return `<div class="ln"><div><b>${esc(i.name)}</b><div class="small mute">${peso(linePrice(c))} each</div>${ms.length?`<div class="mods">${ms.map(m=>`<button class="modchip ${(c.mods||[]).includes(m.id)?'on':''}" data-mod="${ix}:${esc(m.id)}">${esc(m.name)} +${peso(m.price).replace('.00','')}</button>`).join('')}</div>`:''}</div>
+    <div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div><b class="nw r" style="min-width:76px">${peso(linePrice(c)*c.qty)}</b></div>`}).join('')
     :`<div class="mute small" style="padding:10px 0">Tap a drink to start an order.</div>`;
   for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
   $('#cashbox').hidden=pay!=='Cash';
@@ -548,12 +596,12 @@ function renderRegister(){
   const cnt=sum(cart,c=>c.qty);$('#mbarTxt').textContent=cnt?`${cnt} item${cnt>1?'s':''}, ${peso(t.total)}`:'No items yet';
   const L=$('#last');if(lastSale){L.hidden=false;L.innerHTML=`<b>Order #${lastSale.num} saved</b>${lastSale.pay==='Cash'&&lastSale.change>0?`. Give change: <b>${peso(lastSale.change)}</b>`:''}`}else L.hidden=true;
 }
-function cartTotal(){const sub=sum(cart,c=>n(itemOf(c.id)?.price)*c.qty);const disc=Math.min(n($('#disc').value),sub);return{sub,disc,total:sub-disc}}
+function cartTotal(){const sub=sum(cart,c=>linePrice(c)*c.qty);const disc=Math.min(n($('#disc').value),sub);return{sub,disc,total:sub-disc}}
 function charge(){
   if(!cart.length)return;const t=cartTotal();const tend=n($('#tend').value);
   if(pay==='Cash'&&tend&&tend<t.total){toast('Cash received is less than the total');return}
   const ev=curEv();const evId=ev?ev.id:'';
-  const lines=cart.map(c=>{const i=itemOf(c.id);return{item:i.id,name:i.name,price:n(i.price),qty:c.qty,cost:+itemCost(i).toFixed(4),cup:!!i.cup,use:(i.recipe||[]).map(r=>({ing:r.ing,qty:n(r.qty)}))}});
+  const lines=cart.map(c=>{const i=itemOf(c.id);const use=lineRecipe(c);return{item:i.id,name:lineName(c),price:linePrice(c),qty:c.qty,cost:+sum(use,r=>unitCost(ingOf(r.ing))*r.qty).toFixed(4),cup:!!i.cup,mods:c.mods||[],use}});
   const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
   const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
   lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend'])$(s).value='';
@@ -609,6 +657,16 @@ function suggest(cost,m){return Math.ceil(cost/(1-m/100)/5)*5}
 function readRecipe(){return[...document.querySelectorAll('#rrows .rrow')].map(r=>({ing:r.querySelector('.ri').value,qty:n(r.querySelector('.rq').value)})).filter(r=>r.ing&&r.qty>0)}
 
 /* ---------- inventory ---------- */
+function renderMods(){const el=$('#modRows');if(!el)return;
+  el.innerHTML=S.mods.length?S.mods.map(m=>{const a=ingOf(m.from),b=ingOf(m.to);const extra=a&&b?unitCost(b)-unitCost(a):0;
+    return `<div class="kv"><span><b>${esc(m.name)}</b> <span class="mute small">+${peso(m.price)}${a?', swaps '+esc(a.name):''}${b?' for '+esc(b.name):''}${a&&b?`, adds about ${peso(extra*200)} cost per 200${esc(b.unit)}`:''}${m.active===false?', off':''}</span></span><button class="btn sm" data-editmod="${m.id}">Edit</button></div>`}).join(''):'<p class="mute">No swaps yet. Add oat milk, extra shot and more.</p>'}
+function modForm(m){m=m||{id:uid(),name:'',price:'',from:'',to:'',active:true};const ex=S.mods.some(x=>x.id===m.id);
+  const opts=sel=>'<option value="">Choose…</option>'+[...S.ings].sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${esc(g.id)}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('');
+  modal(`<h3>${ex?'Edit':'New'} swap</h3><div class="row2"><label>Name<input id="m_name" value="${esc(m.name)}" placeholder="Oat milk"></label><label>Extra price ₱<input id="m_price" type="number" inputmode="decimal" min="0" step="any" value="${esc(m.price)}"></label></div>
+  <div class="row2"><label>Replaces<select id="m_from">${opts(m.from)}</select></label><label>With<select id="m_to">${opts(m.to)}</select></label></div>
+  <div class="small mute">Add the new ingredient in Inventory first (for example Oat milk) so it has a cost and stock.</div>
+  <label class="chk"><input type="checkbox" id="m_act" ${m.active!==false?'checked':''}>Offer this swap</label>
+  <div class="acts">${ex?`<button class="btn danger" data-delmod="${m.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-savemod="${m.id}">Save</button></div>`)}
 function renderStock(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
   $('#ingRows').innerHTML=gs.map(g=>{const h=onHand(g),low=h<=n(g.low);
    const users=S.items.filter(i=>i.active!==false&&(i.recipe||[]).some(r=>r.ing===g.id));
@@ -737,7 +795,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventLi
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.cat){regCat=d.cat;render()}
-  else if(d.add){const c=cart.find(c=>c.id===d.add);c?c.qty++:cart.push({id:d.add,qty:1});lastSale=null;render()}
+  else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length);c?c.qty++:cart.push({id:d.add,qty:1,mods:[]});lastSale=null;render()}
+  else if(d.mod){const [ix,mid]=d.mod.split(':');const c=cart[+ix];c.mods=c.mods||[];c.mods=c.mods.includes(mid)?c.mods.filter(x=>x!==mid):[...c.mods,mid];render()}
   else if(d.inc){cart[+d.inc].qty++;render()}else if(d.dec){const c=cart[+d.dec];if(--c.qty<=0)cart.splice(+d.dec,1);render()}
   else if(d.pay){pay=d.pay;render()}else if(d.tend){$('#tend').value=d.tend;render()}
   else if(d.act==='clear'){cart.length=0;lastSale=null;render()}else if(d.act==='charge')charge();
@@ -783,7 +842,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
   else if(d.savenote){const o=S.notes.find(x=>x.id===d.savenote)||{};put('notes',{...o,id:d.savenote,title:$('#n_title').value.trim(),body:$('#n_body').value,pinned:$('#n_pin').checked,updated:Date.now()});close()}
   else if(d.delnote)confirmBox('Delete this note?','Delete',()=>del('notes',d.delnote));
-  else if(d.ask){location.hash='agent';askAI(d.ask)}else if(d.act==='agentClear'){chat=[];try{localStorage.removeItem(AIK)}catch(e){}renderAgent()}
+  else if(d.ask){if(!document.body.classList.contains('aiopen')&&!location.hash.includes('agent'))document.body.classList.add('aiopen');askAI(d.ask)}
+  else if(d.act==='orb'){document.body.classList.toggle('aiopen');if(document.body.classList.contains('aiopen')){renderAgent();setTimeout(()=>$('#ask2').focus(),60)}}else if(d.act==='agentClear'){chat=[];try{localStorage.removeItem(AIK)}catch(e){}renderAgent()}
+  else if(d.act==='newMod')modForm();else if(d.editmod)modForm(modOf(d.editmod));
+  else if(d.savemod){const nm=$('#m_name').value.trim();if(!nm||!$('#m_from').value||!$('#m_to').value){toast('Add a name and both ingredients');return}
+    put('mods',{...(modOf(d.savemod)||{}),id:d.savemod,name:nm,price:n($('#m_price').value),from:$('#m_from').value,to:$('#m_to').value,active:$('#m_act').checked});close()}
+  else if(d.delmod)confirmBox('Delete this swap?','Delete',()=>del('mods',d.delmod));
   else if(d.act==='more')document.body.classList.toggle('drawer');
   else if(d.setprice){$('#f_price').value=d.setprice;$('#modal')._calc?.()}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
@@ -802,7 +866,7 @@ function render(){const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-u
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).length;$('#lowbadge').hidden=!low;$('#lowbadge').textContent=low;
   $('#conn2').className=$('#conn').className;
-  renderOverview();renderNotes();renderPlanner();if(!$('#chat').children.length)renderAgent();
+  renderOverview();renderNotes();renderPlanner();renderMods();if(!$('#chat').children.length)renderAgent();
   renderRegister();renderQueue();renderMenu();renderStock();renderExp();renderEvents();renderReport()}
 
 merge();route();render();syncNote();
