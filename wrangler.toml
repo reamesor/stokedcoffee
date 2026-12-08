@@ -6,7 +6,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "stoked-db"
-database_id = "PASTE_DATABASE_ID_HERE"
+database_id = "62d730b9-4a85-40a8-a31f-e61f77f694ce"
 
 [vars]
 # Who can open /admin. Comma separated.
