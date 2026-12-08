@@ -1,0 +1,29 @@
+# Applies new SQL files in db/updates/ to the live D1 database (stoked-db) when they are pushed.
+# Each file runs once, in the push that adds or changes it. Write them so running twice is harmless.
+name: Update database
+on:
+  push:
+    branches: [main]
+    paths: ['db/updates/**.sql']
+  workflow_dispatch:
+    inputs:
+      file:
+        description: 'SQL file to run (path in repo)'
+        required: true
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply SQL
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ed879f53b040b282df1907f7c381ae59
+        run: |
+          if [ -n "${{ github.event.inputs.file }}" ]; then files="${{ github.event.inputs.file }}"; else files=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'db/updates/*.sql' | sort); fi
+          for f in $files; do echo "Applying $f"; npx wrangler@4 d1 execute stoked-db --remote --file="$f" -y; done

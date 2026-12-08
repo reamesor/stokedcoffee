@@ -12,7 +12,8 @@
 ## How to work here
 - Before editing: `git pull` (changes also come from the claude.ai chat).
 - After a change: `npm run build`, test, then commit and push to `main`. GitHub Actions deploys to Cloudflare automatically (`.github/workflows/deploy.yml`). Manual fallback: `npm run deploy`.
-- New database tables or columns: add to `schema.sql`, run `npx wrangler d1 execute stoked-db --remote --file=schema.sql -y`.
+- Live data changes (menu, recipes, ingredients): add a new SQL file in `db/updates/` and push. GitHub Actions runs it on the live D1 database once (`.github/workflows/db.yml`). Write it so running twice is harmless.
+- New tables: add to `schema.sql` and also as a file in `db/updates/`.
 - New admin data collection: add it to `COLLECTIONS` in `lib/shared.js` and to `COL` in the admin.
 - Local test: `cp .dev.vars.example .dev.vars`, then `npx wrangler pages dev` (login is off locally).
 
