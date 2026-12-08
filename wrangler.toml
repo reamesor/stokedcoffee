@@ -1,7 +1,7 @@
 # Cloudflare Pages project for Stoked Coffee.
 name = "stokedcoffee"
 compatibility_date = "2026-11-01"
-pages_build_output_dir = "public"
+pages_build_output_dir = "out"
 
 [[d1_databases]]
 binding = "DB"

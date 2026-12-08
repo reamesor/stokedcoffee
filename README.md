@@ -9,7 +9,8 @@ The customer website and the admin POS, running free on Cloudflare.
 
 | Folder | What it is |
 | --- | --- |
-| `public/` | The website pages, images, and `public/admin/` (the POS) |
+| `app/`, `components/` | The customer website (Next.js, exported as static pages) |
+| `public/` | Images, fonts, and `public/admin/` (the POS) |
 | `functions/api/` | The API: `public` (menu and drop), `signup`, `host`, and `admin/*` (locked) |
 | `lib/shared.js` | Helpers the API shares |
 | `schema.sql` | Database tables |
@@ -52,7 +53,7 @@ Type a long password (it stays hidden as you type) and press Enter. Share it wit
 **Step 5. Connect GitHub so every push goes live**
 
 Cloudflare dashboard, then **Workers & Pages, Create, Pages, Connect to Git**, pick `reamesor/stokedcoffee`.
-Framework: **None**. Build command: leave empty. Output directory: `public`. Save and Deploy.
+Framework: **None**. Build command: `npm run build`. Output directory: `out`. Save and Deploy.
 
 From then on, every push to `main` updates the site.
 
@@ -62,6 +63,7 @@ From then on, every push to `main` updates the site.
 cp .dev.vars.example .dev.vars
 npx wrangler d1 execute stoked-db --local --file=schema.sql
 npx wrangler d1 execute stoked-db --local --file=seed.sql
+npm ci && npm run build
 npx wrangler pages dev
 ```
 

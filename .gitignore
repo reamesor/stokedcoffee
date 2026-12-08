@@ -6,3 +6,7 @@
 .vercel
 .wrangler/
 node_modules/
+.next/
+out/
+*.tsbuildinfo
+.env*
