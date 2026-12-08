@@ -50,7 +50,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <header class="top">
   <div class="mark"><img src="/assets/wordmark.webp" alt="Stoked Coffee" width="101" height="46"><small>Admin</small></div>
   <nav id="nav">
-    <a href="#register">Register</a><a href="#queue">Queue</a><a href="#menu">Menu and costs</a><a href="#stock">Inventory</a><a href="#expenses">Expenses</a><a href="#events">Pop-ups and website</a><a href="/" target="_blank" rel="noopener">View site</a><a href="#report">Report</a><a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/cdn-cgi/access/logout" class="out">Sign out</a>
+    <a href="#register">Register</a><a href="#queue">Queue</a><a href="#menu">Menu and costs</a><a href="#stock">Inventory</a><a href="#expenses">Expenses</a><a href="#events">Pop-ups and website</a><a href="/" target="_blank" rel="noopener">View site</a><a href="#report">Report</a><a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="#logout" class="out" data-logout>Log out</a>
   </nav>
   <div class="evchip"><span class="dot" id="conn"></span><span class="mute">Now at</span><b id="evname">No pop-up selected</b></div>
 </header>
@@ -181,6 +181,12 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;display:none;max-width:90vw}
 </style>
 <div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="ov" id="loginOv" style="background:var(--bg)"><form class="modal" id="loginForm" style="margin-top:8vh;border:1.5px solid var(--line)">
+  <img src="/assets/wordmark.webp" alt="Stoked Coffee" style="height:60px;width:auto;align-self:flex-start">
+  <h3 style="font-size:24px;margin:6px 0 0">Admin login</h3><div class="mute">For Nofah and Maerianne. You stay logged in on this device for 30 days.</div>
+  <label>Password<input type="password" id="loginPw" autocomplete="current-password" required></label>
+  <button class="btn pri charge" type="submit">Log in</button><div id="loginMsg" class="small" style="color:var(--bad);min-height:1.4em"></div>
+</form></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -229,12 +235,12 @@ function applyDoc(d){const k=COL[d.col];if(!k||outbox[d.col+'/'+d.id])return;con
   if(d.deleted){if(ix>=0)a.splice(ix,1)}else{const o={...d.data,id:d.id};if(ix>=0)a[ix]=o;else a.push(o)}}
 async function pull(){try{const j=await api('/sync?since='+Math.max(0,lastSync-15000));me=j.email||'';for(const d of j.docs)applyDoc(d);
     const first=!loaded;lastSync=j.now;loaded=true;setConn(true);saveCache();if(j.docs.length||first)render()}
-  catch(e){setConn(false,e.status===401||e.status===403?e.message+' Reload the page to sign in again.':e.status===503?e.message:'Offline. You can keep taking orders; they sync when the signal is back.')}}
+  catch(e){if(e.status===401){showLogin();return}setConn(false,e.status===503?e.message:'Offline. You can keep taking orders; they sync when the signal is back.')}}
 async function flush(){if(flushing)return;const keys=Object.keys(outbox);if(!keys.length)return;flushing=true;
   const sent=keys.map(k=>[k,JSON.stringify(outbox[k])]);
   const ops=keys.map(k=>{const i=k.indexOf('/');const col=k.slice(0,i),id=k.slice(i+1),v=outbox[k];return v.__del?{col,id,del:true}:{col,id,data:v}});
   try{await api('/write',{method:'POST',body:JSON.stringify({ops})});for(const [k,s] of sent)if(JSON.stringify(outbox[k])===s)delete outbox[k];saveOB();setConn(true);pull()}
-  catch(e){setConn(false,e.status===401?e.message+' Reload the page to sign in again.':'Offline. Changes are kept on this device and sync when the signal is back.')}
+  catch(e){if(e.status===401)showLogin();else setConn(false,'Offline. Changes are kept on this device and sync when the signal is back.')}
   flushing=false}
 function put(col,obj){const k=COL[col];const a=S[k];const ix=a.findIndex(x=>x.id===obj.id);if(ix>=0)a[ix]=obj;else a.push(obj);
   outbox[col+'/'+obj.id]=JSON.parse(JSON.stringify(obj));saveOB();saveCache();render();flush()}
@@ -244,6 +250,14 @@ function merge(){for(const [key,v] of Object.entries(outbox)){const i=key.indexO
 addEventListener('online',flush);
 setInterval(()=>{if(document.visibilityState==='visible')pull()},4000);setInterval(flush,8000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull();flush()}});
+
+/* ---------- login ---------- */
+function showLogin(){$('#loginOv').classList.add('on');setTimeout(()=>$('#loginPw').focus(),50)}
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='';
+  try{const r=await fetch('/api/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('#loginPw').value})});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Could not log in');
+    $('#loginPw').value='';$('#loginOv').classList.remove('on');await pull();flush()}catch(err){$('#loginMsg').textContent=err.message}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-logout]')){e.preventDefault();fetch('/api/login',{method:'DELETE',credentials:'same-origin'}).finally(()=>{try{localStorage.removeItem(CK)}catch(x){}location.hash='register';location.reload()})}});
 
 /* ---------- website lists ---------- */
 let signups=[],reqs=[];

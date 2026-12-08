@@ -3,7 +3,7 @@
 The customer website and the admin POS, running free on Cloudflare.
 
 - **Website:** `https://stokedcoffee.pages.dev`. Shows the next pop-up (date first, location the morning of, then gone), the live menu, the alerts list and Host us.
-- **Admin:** `https://stokedcoffee.pages.dev/admin`. Register, queue, menu and recipe costs, inventory, expenses, pop-ups and website drop, report, alerts list, host requests. Only Nofah and Maerianne can open it.
+- **Admin:** `https://stokedcoffee.pages.dev/admin`. Register, queue, menu and recipe costs, inventory, expenses, pop-ups and website drop, report, alerts list, host requests. Locked with a shared admin password.
 
 ## What's where
 
@@ -41,14 +41,13 @@ npx wrangler d1 execute stoked-db --remote --file=schema.sql
 npx wrangler d1 execute stoked-db --remote --file=seed.sql
 ```
 
-**Step 4. Lock the admin (Cloudflare Zero Trust, free up to 50 people)**
+**Step 4. Set the admin password**
 
-1. Cloudflare dashboard, then **Zero Trust**. Pick a team name (for example `stokedcoffee`) and the **Free** plan.
-2. **Access, Applications, Add an application, Self-hosted.**
-3. Application domain: `stokedcoffee.pages.dev`, path `admin`. Add a second destination: `stokedcoffee.pages.dev`, path `api/admin`.
-4. Policy: **Allow**, Include, Emails: Maerianne's and Nofah's emails. Login method: **One-time PIN** (a code is emailed, no password).
-5. Open the app's **Overview** and copy the **Application Audience (AUD) Tag**.
-6. In `wrangler.toml` fill in `ACCESS_AUD`, `ACCESS_TEAM_DOMAIN` (for example `stokedcoffee.cloudflareaccess.com`) and add Nofah's email to `ADMIN_EMAILS`.
+```
+npx wrangler pages secret put ADMIN_PASSWORD --project-name stokedcoffee
+```
+
+Type a long password (it stays hidden as you type) and press Enter. Share it with Nofah only. To change it later, run the same command again; everyone gets logged out.
 
 **Step 5. Connect GitHub so every push goes live**
 

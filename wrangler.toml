@@ -8,9 +8,5 @@ binding = "DB"
 database_name = "stoked-db"
 database_id = "62d730b9-4a85-40a8-a31f-e61f77f694ce"
 
-[vars]
-# Who can open /admin. Comma separated.
-ADMIN_EMAILS = "lolomaeriannerose@gmail.com,NOFAH_EMAIL_HERE"
-# From Cloudflare Zero Trust (README step 4).
-ACCESS_TEAM_DOMAIN = "YOUR_TEAM.cloudflareaccess.com"
-ACCESS_AUD = "PASTE_ACCESS_AUD_HERE"
+# The admin password is a secret, set once with:
+#   npx wrangler pages secret put ADMIN_PASSWORD --project-name stokedcoffee
