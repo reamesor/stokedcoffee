@@ -1,0 +1,16 @@
+# Cloudflare Pages project for Stoked Coffee.
+name = "stokedcoffee"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stoked-db"
+database_id = "PASTE_DATABASE_ID_HERE"
+
+[vars]
+# Who can open /admin. Comma separated.
+ADMIN_EMAILS = "lolomaeriannerose@gmail.com,NOFAH_EMAIL_HERE"
+# From Cloudflare Zero Trust (README step 4).
+ACCESS_TEAM_DOMAIN = "YOUR_TEAM.cloudflareaccess.com"
+ACCESS_AUD = "PASTE_ACCESS_AUD_HERE"

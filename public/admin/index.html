@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stoked Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#de7f45">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a busy counter, fast and warm, numbers you can trust
+IDEA: the café register up front, the back-office ledger behind it
+PICTURE: the live register itself, big tap tiles beside the running ticket
+COLOUR and TYPE: Stoked orange on white by day, on roast brown by night; Rubik heavy for the wordmark and figures, Figtree for text
+LAYOUT: top bar with wordmark and sections, one work area per section */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120f);--card:light-dark(#f7f3ef,#221b17);--line:light-dark(#e7dfd7,#3a2f28);--ink:light-dark(#1d1612,#f7efe8);--mute:light-dark(#6c5f57,#b5a59a);--or:#e07a3f;--or2:light-dark(#b85a24,#f0955e);--orsoft:light-dark(#fcefe6,#3a2416);--good:light-dark(#1d7f46,#5bd08c);--bad:light-dark(#c03526,#ff7f6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,sans-serif}h2{font-size:32px;line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}h3{font-size:19px;margin:0 0 10px;font-weight:700}
+.mute{color:var(--mute)}.small{font-size:14px}.r{text-align:right}.nw{white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{font-size:16px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);width:100%}
+textarea{min-height:70px}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--or);border-color:var(--or);color:#1d0c02}.btn.pri:hover{background:var(--or2);border-color:var(--or2)}.btn.ghost{border-color:transparent;background:transparent}.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:14px;color:var(--mute);font-weight:600}td.r,th.r{text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1.5px solid var(--line);display:flex;align-items:center;gap:18px;padding:10px max(3vw,14px);flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:10px;white-space:nowrap}.mark img{display:block;height:46px;width:auto}
+.mark small{font:600 13px/1.2 Archivo,sans-serif;color:var(--mute)}
+@media(max-width:600px){.top{gap:8px;padding:8px 12px}.mark img{height:38px}.evchip{order:2;margin-left:auto}nav{order:3;flex-basis:100%}nav a{padding:9px 12px;font-size:14px}main{padding:14px 12px 110px}h2{font-size:26px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{min-height:100px}.row2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}nav a.out{color:var(--mute)}
+.evchip{display:flex;align-items:center;gap:8px;font-size:14px;background:var(--orsoft);padding:6px 12px;border-radius:999px;white-space:nowrap}.evchip b{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);flex:none}.dot.off{background:var(--bad)}
+.note{margin:12px max(3vw,14px) 0;padding:10px 14px;border-radius:10px;background:var(--orsoft);font-size:15px}
+main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel{background:var(--card);border-radius:16px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+@media(max-width:600px){nav{order:3;flex:0 0 100%}.evchip{margin-left:auto}.evchip b{max-width:120px}}
+</style>
+<header class="top">
+  <div class="mark"><img src="/assets/wordmark.webp" alt="Stoked Coffee" width="101" height="46"><small>Admin</small></div>
+  <nav id="nav">
+    <a href="#register">Register</a><a href="#queue">Queue</a><a href="#menu">Menu and costs</a><a href="#stock">Inventory</a><a href="#expenses">Expenses</a><a href="#events">Pop-ups and website</a><a href="/" target="_blank" rel="noopener">View site</a><a href="#report">Report</a><a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/cdn-cgi/access/logout" class="out">Sign out</a>
+  </nav>
+  <div class="evchip"><span class="dot" id="conn"></span><span class="mute">Now at</span><b id="evname">No pop-up selected</b></div>
+</header>
+<div class="note" id="banner">Connecting…</div>
+<div class="note" id="sync" hidden></div>
+
+<main>
+<style>
+.reg{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+.cats{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}.cats button{flex:none;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.cats button.on{background:var(--or);border-color:var(--or);color:#1d0c02}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{min-height:112px;border-radius:16px;border:0;background:var(--card);text-align:left;padding:14px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px;position:relative;transition:transform .08s}
+.tile:active{transform:scale(.97)}.tile b{font:700 17px/1.2 Archivo,sans-serif}.tile .p{font:800 20px Archivo,sans-serif;color:var(--or2)}
+.tile .q{position:absolute;top:10px;right:10px;background:var(--or);color:#1d0c02;font:800 14px Archivo;min-width:28px;height:28px;border-radius:14px;display:grid;place-items:center}
+.tile.low::after{content:"Low stock";position:absolute;bottom:12px;right:12px;font-size:12px;color:var(--bad);font-weight:700}
+.ticket{position:sticky;top:90px;background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.lines{display:flex;flex-direction:column;gap:2px;max-height:300px;overflow:auto}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ln .qty{display:flex;align-items:center;gap:4px}.ln .qty button{width:36px;height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer}
+.ln .qty span{min-width:22px;text-align:center;font-weight:700}
+.tot{display:flex;justify-content:space-between;align-items:baseline}.tot .num{font-size:34px;font-weight:900}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:40px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.charge{min-height:58px;font-size:19px;border-radius:14px}
+.last{background:var(--orsoft);border-radius:12px;padding:10px 12px;font-size:15px}
+.mbar{display:none}
+@media(max-width:900px){.reg{grid-template-columns:minmax(0,1fr)}.ticket{position:static}
+.mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);justify-content:space-between;align-items:center;gap:10px}
+.mbar .btn{background:var(--or);border-color:var(--or);color:#1d0c02}}
+</style>
+<section class="view" id="v-register">
+  <div class="reg">
+    <div>
+      <div class="cats" id="cats"></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+    <aside class="ticket" id="ticket">
+      <div class="tot"><h3 style="margin:0">Current order</h3><button class="btn ghost small" data-act="clear">Clear</button></div>
+      <div class="lines" id="lines"></div>
+      <div class="row2"><input id="cust" placeholder="Customer name" autocomplete="off"><input id="disc" type="number" inputmode="decimal" min="0" placeholder="Discount ₱"></div>
+      <input id="onote" placeholder="Note (less ice, extra hot…)" autocomplete="off">
+      <div class="seg" id="pay"><button data-pay="Cash">Cash</button><button data-pay="GCash">GCash</button><button data-pay="Maya">Maya</button></div>
+      <div id="cashbox">
+        <input id="tend" type="number" inputmode="decimal" min="0" placeholder="Cash received ₱">
+        <div class="chips" id="quick" style="margin-top:8px"></div>
+        <div class="tot small" style="margin-top:8px"><span class="mute">Change</span><b class="num" id="change" style="font-size:20px">₱0.00</b></div>
+      </div>
+      <div class="tot"><span class="mute">Total</span><span class="num" id="total">₱0.00</span></div>
+      <button class="btn pri charge" data-act="charge" id="chargeBtn">Charge</button>
+      <div class="last" id="last" hidden></div>
+    </aside>
+  </div>
+  <div class="mbar"><span id="mbarTxt">No items yet</span><button class="btn" data-act="toTicket">Review order</button></div>
+</section>
+
+<style>
+.qcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.ocard{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.ocard.making{border-color:var(--or)}.ocard .oh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ocard .oh b{font:900 24px Archivo,sans-serif}.ocard ul{margin:8px 0;padding-left:18px}.ocard .acts{display:flex;gap:8px;flex-wrap:wrap}
+.void{opacity:.55}.void .oh b{text-decoration:line-through}
+</style>
+<section class="view" id="v-queue">
+  <div class="head"><div><h2>Drink queue</h2><div class="mute">Orders at the current pop-up, newest first.</div></div></div>
+  <div class="qcols">
+    <div class="panel"><h3>Making <span class="mute" id="qmk"></span></h3><div id="qmaking"></div></div>
+    <div class="panel"><h3>Handed out <span class="mute" id="qdn"></span></h3><div id="qdone"></div></div>
+  </div>
+</section>
+
+<section class="view" id="v-menu">
+  <div class="head"><div><h2>Menu and recipe costs</h2><div class="mute">Each drink's cost comes from its recipe and your ingredient prices.</div></div><button class="btn pri" data-act="newItem">Add menu item</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Category</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Profit</th><th class="r">Margin</th><th>Status</th><th></th></tr></thead><tbody id="menuRows"></tbody></table></div>
+  <p class="small mute">Starter menu and prices are samples. Edit them to match your real recipe and pricing.</p>
+</section>
+
+<section class="view" id="v-stock">
+  <div class="head"><div><h2>Inventory</h2><div class="mute">Stock goes down automatically with every sale, based on each recipe.</div></div><button class="btn pri" data-act="newIng">Add ingredient or supply</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Ingredient</th><th class="r">Pack</th><th class="r">Pack cost</th><th class="r">Cost per unit</th><th class="r">On hand</th><th class="r">Drinks left</th><th></th></tr></thead><tbody id="ingRows"></tbody></table></div>
+  <p class="small mute">Starter ingredient prices are samples. Update them with your supplier receipts.</p>
+</section>
+
+<section class="view" id="v-expenses">
+  <div class="head"><div><h2>Expenses</h2><div class="mute">Booth fees, transport, ice runs, equipment, anything outside recipe costs.</div></div><button class="btn pri" data-act="newExp">Add expense</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Pop-up</th><th class="r">Amount</th><th></th></tr></thead><tbody id="expRows"></tbody></table></div>
+</section>
+
+<section class="view" id="v-events">
+  <div class="head"><div><h2>Pop-ups</h2><div class="mute">Each pop-up keeps its own sales, fees, expenses and cash count. The one marked "on the website" drives the homepage: date first, location the morning of, then gone.</div></div><button class="btn pri" data-act="newEv">Add pop-up</button></div>
+  <div class="grid2" id="evCards"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:14px;padding:14px}.kpi .num{font-size:clamp(22px,3vw,28px);font-weight:800;white-space:nowrap}.kpi .mute{font-size:14px}
+.hero{background:var(--or);color:#1d0c02;border-radius:18px;padding:20px;display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.hero .num{font-size:clamp(40px,7vw,64px);font-weight:900;line-height:1}.hero .split{display:flex;gap:22px;flex-wrap:wrap}.hero .split b{font:800 22px Archivo;display:block}
+.bars .b{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bars .t{height:16px;background:var(--line);border-radius:8px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--or);border-radius:8px}
+.bars .t i.neg{background:var(--bad)}.bars .t i.ok{background:var(--good)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+</style>
+<section class="view" id="v-report">
+  <div class="head"><div><h2 id="repTitle">Report</h2><div class="mute" id="repSub"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="repSel" style="width:auto"></select><button class="btn" data-act="copyCsv">Copy orders CSV</button><button class="btn" data-act="copySum">Copy summary</button></div></div>
+  <div id="repBody"></div>
+</section>
+<section class="view" id="v-alerts">
+  <div class="head"><div><h2>Alerts list</h2><div class="mute">People who signed up on the website to get the pop-up location.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="copyEmails">Copy all emails</button><button class="btn" data-act="reloadSignups">Refresh</button></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Instagram</th><th>Joined</th></tr></thead><tbody id="sgRows"><tr><td colspan="3" class="mute">Loading…</td></tr></tbody></table></div>
+</section>
+<section class="view" id="v-requests">
+  <div class="head"><div><h2>Host requests</h2><div class="mute">Cafes, events and brands asking Stoked to pop up, from the Host us page.</div></div><button class="btn" data-act="reloadReqs">Refresh</button></div>
+  <div class="grid2" id="rqCards"><div class="mute">Loading…</div></div>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,6,3,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow:auto}.ov.on{display:flex}
+.modal{background:var(--bg);border-radius:18px;padding:20px;width:min(560px,100%);display:flex;flex-direction:column;gap:12px}
+.modal label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.modal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.chk{flex-direction:row!important;align-items:center;gap:10px!important}.chk input{width:22px;min-height:22px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:6px;align-items:center}
+.costbox{background:var(--orsoft);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;display:none;max-width:90vw}
+</style>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets'};
+const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[]};
+const PARTNERS=['Nofah','Maerianne'];
+const EXP_CATS=['Ingredients','Cups and supplies','Equipment','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
+let loaded=false;
+const cart=[];let regCat='All',pay='Cash',lastSale=null,repEv='';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const peso=v=>'₱'+n(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=(a,f)=>(a||[]).reduce((s,x)=>s+n(f(x)),0);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})};
+const fmtT=ts=>new Date(ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
+
+const setg=()=>S.sets.find(x=>x.id==='main')||{};
+const curEv=()=>S.events.find(e=>e.id===setg().currentEvent)||null;
+const ingOf=id=>S.ings.find(i=>i.id===id);
+const itemOf=id=>S.items.find(i=>i.id===id);
+const unitCost=i=>i&&n(i.packSize)>0?n(i.packCost)/n(i.packSize):0;
+const itemCost=it=>sum(it.recipe,r=>unitCost(ingOf(r.ing))*n(r.qty));
+const live=o=>o.status!=='void';
+function onHand(i){let u=n(i.stock);const at=n(i.stockAt);for(const o of S.orders){if(!live(o)||n(o.ts)<=at)continue;for(const l of o.lines||[])for(const r of l.use||[])if(r.ing===i.id)u-=n(r.qty)*n(l.qty)}return u}
+function canMake(it){let m=Infinity;for(const r of it.recipe||[]){const i=ingOf(r.ing);if(!i||n(r.qty)<=0)continue;m=Math.min(m,Math.floor(onHand(i)/n(r.qty)))}return m}
+
+/* ---------- saving and live sync ----------
+   Every change goes into an on-device outbox first, then to the Cloudflare database.
+   Other devices pull changes every few seconds. If the signal drops, nothing is lost. */
+const API='/api/admin',OBK='stoked_admin_outbox_v1',CK='stoked_admin_cache_v1';
+let outbox={},lastSync=0,me='',flushing=false,online=true;
+try{outbox=JSON.parse(localStorage.getItem(OBK)||'{}')}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){for(const k of Object.values(COL))S[k]=c.S[k]||[];lastSync=c.lastSync||0}}catch(e){}
+const saveOB=()=>{try{localStorage.setItem(OBK,JSON.stringify(outbox))}catch(e){}syncNote()};
+const saveCache=()=>{try{localStorage.setItem(CK,JSON.stringify({S,lastSync}))}catch(e){}};
+function setConn(ok,msg){online=ok;$('#conn').classList.toggle('off',!ok);const b=$('#banner');if(ok){b.hidden=true}else if(msg){b.hidden=false;b.textContent=msg}}
+function syncNote(){const c=Object.keys(outbox).length;const el=$('#sync');el.hidden=!c;el.textContent=c?`${c} change${c>1?'s':''} saved on this device, syncing…`:''}
+async function api(path,opt={}){const r=await fetch(API+path,{credentials:'same-origin',cache:'no-store',...opt,headers:{'content-type':'application/json'}});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.status=r.status;throw e}return j}
+function applyDoc(d){const k=COL[d.col];if(!k||outbox[d.col+'/'+d.id])return;const a=S[k];const ix=a.findIndex(x=>x.id===d.id);
+  if(d.deleted){if(ix>=0)a.splice(ix,1)}else{const o={...d.data,id:d.id};if(ix>=0)a[ix]=o;else a.push(o)}}
+async function pull(){try{const j=await api('/sync?since='+Math.max(0,lastSync-15000));me=j.email||'';for(const d of j.docs)applyDoc(d);
+    const first=!loaded;lastSync=j.now;loaded=true;setConn(true);saveCache();if(j.docs.length||first)render()}
+  catch(e){setConn(false,e.status===401||e.status===403?e.message+' Reload the page to sign in again.':e.status===503?e.message:'Offline. You can keep taking orders; they sync when the signal is back.')}}
+async function flush(){if(flushing)return;const keys=Object.keys(outbox);if(!keys.length)return;flushing=true;
+  const sent=keys.map(k=>[k,JSON.stringify(outbox[k])]);
+  const ops=keys.map(k=>{const i=k.indexOf('/');const col=k.slice(0,i),id=k.slice(i+1),v=outbox[k];return v.__del?{col,id,del:true}:{col,id,data:v}});
+  try{await api('/write',{method:'POST',body:JSON.stringify({ops})});for(const [k,s] of sent)if(JSON.stringify(outbox[k])===s)delete outbox[k];saveOB();setConn(true);pull()}
+  catch(e){setConn(false,e.status===401?e.message+' Reload the page to sign in again.':'Offline. Changes are kept on this device and sync when the signal is back.')}
+  flushing=false}
+function put(col,obj){const k=COL[col];const a=S[k];const ix=a.findIndex(x=>x.id===obj.id);if(ix>=0)a[ix]=obj;else a.push(obj);
+  outbox[col+'/'+obj.id]=JSON.parse(JSON.stringify(obj));saveOB();saveCache();render();flush()}
+function del(col,id){const k=COL[col];S[k]=S[k].filter(x=>x.id!==id);outbox[col+'/'+id]={__del:true};saveOB();saveCache();render();flush()}
+function merge(){for(const [key,v] of Object.entries(outbox)){const i=key.indexOf('/');const col=key.slice(0,i),id=key.slice(i+1),k=COL[col];if(!k)continue;
+  const a=S[k],ix=a.findIndex(x=>x.id===id);if(v.__del){if(ix>=0)a.splice(ix,1)}else if(ix>=0)a[ix]=v;else a.push(v)}}
+addEventListener('online',flush);
+setInterval(()=>{if(document.visibilityState==='visible')pull()},4000);setInterval(flush,8000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull();flush()}});
+
+/* ---------- website lists ---------- */
+let signups=[],reqs=[];
+async function loadSignups(){try{signups=(await api('/signups')).signups;$('#sgRows').innerHTML=signups.map(s=>`<tr><td><b>${esc(s.email)}</b></td><td>${s.ig?'@'+esc(s.ig):''}</td><td class="nw">${new Date(s.created).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})}</td></tr>`).join('')||'<tr><td colspan="3" class="mute">No sign-ups yet. Share the website so people can join.</td></tr>'}
+  catch(e){$('#sgRows').innerHTML=`<tr><td colspan="3" class="mute">${esc(e.message)}</td></tr>`}}
+async function loadRequests(){try{reqs=(await api('/inquiries')).inquiries;
+  $('#rqCards').innerHTML=reqs.map(r=>`<div class="panel" style="${r.status==='new'?'outline:2.5px solid var(--or)':''}"><div class="tot"><h3 style="margin:0">${esc(r.name)}</h3><span class="small mute nw">${new Date(r.created).toLocaleDateString('en-PH',{month:'short',day:'numeric'})}</span></div>
+   ${[['Type',r.type],['Date',r.date?fmtD(r.date):''],['Place',r.place],['Turnout',r.turnout],['Email',r.email],['Phone',r.phone]].filter(x=>x[1]).map(x=>`<div class="kv"><span class="mute">${x[0]}</span><b style="text-align:right">${esc(x[1])}</b></div>`).join('')}
+   ${r.details?`<p style="white-space:pre-wrap">${esc(r.details)}</p>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${r.status==='new'?`<button class="btn pri" data-rqs="${esc(r.id)}" data-st="replied">Mark replied</button>`:`<button class="btn" data-rqs="${esc(r.id)}" data-st="new">Mark new</button>`}<button class="btn danger" data-rqdel="${esc(r.id)}">Delete</button></div></div>`).join('')||'<div class="mute">No host requests yet.</div>'}
+  catch(e){$('#rqCards').innerHTML=`<div class="mute">${esc(e.message)}</div>`}}
+
+/* ---------- routing ---------- */
+const VIEWS=['register','queue','menu','stock','expenses','events','report','alerts','requests'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'register';
+  for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);
+  for(const a of document.querySelectorAll('#nav a')){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
+  if(v==='alerts')loadSignups();if(v==='requests')loadRequests();}
+addEventListener('hashchange',route);
+
+/* ---------- register ---------- */
+function cats(){const c=[...new Set(S.items.filter(i=>i.active!==false).map(i=>i.cat||'Other'))];c.sort((a,b)=>(a==='Add-ons')-(b==='Add-ons')||a.localeCompare(b));return['All',...c]}
+function renderRegister(){
+  const cs=cats();if(!cs.includes(regCat))regCat='All';
+  $('#cats').innerHTML=cs.map(c=>`<button class="${c===regCat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+  const its=S.items.filter(i=>i.active!==false&&(regCat==='All'||(i.cat||'Other')===regCat)).sort((a,b)=>((a.cat==='Add-ons')-(b.cat==='Add-ons'))||(a.cat||'').localeCompare(b.cat||'')||n(a.sort)-n(b.sort)||a.name.localeCompare(b.name));
+  $('#tiles').innerHTML=its.length?its.map(i=>{const q=sum(cart.filter(c=>c.id===i.id),c=>c.qty);const cm=canMake(i);
+    return `<button class="tile ${cm<5&&!i.soldOut?'low':''}" data-add="${esc(i.id)}" ${i.soldOut?'style="opacity:.45"':''}><b>${esc(i.name)}</b><span class="p">${peso(i.price)}</span>${q?`<span class="q">${q}</span>`:''}</button>`}).join('')
+    :`<div class="panel">No menu items yet. Add drinks in <a href="#menu">Menu and costs</a>.</div>`;
+  $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';return `<div class="ln"><div><b>${esc(i.name)}</b><div class="small mute">${peso(i.price)} each</div></div>
+    <div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div><b class="nw r" style="min-width:76px">${peso(n(i.price)*c.qty)}</b></div>`}).join('')
+    :`<div class="mute small" style="padding:10px 0">Tap a drink to start an order.</div>`;
+  for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
+  $('#cashbox').hidden=pay!=='Cash';
+  const t=cartTotal();$('#total').textContent=peso(t.total);
+  const tend=n($('#tend').value);$('#change').textContent=peso(Math.max(0,tend-t.total));
+  const qs=[...new Set([t.total,Math.ceil(t.total/50)*50,Math.ceil(t.total/100)*100,500,1000].filter(x=>x>=t.total&&x>0))].slice(0,5);
+  $('#quick').innerHTML=t.total?qs.map(x=>`<button data-tend="${x}">${x===t.total?'Exact':peso(x).replace('.00','')}</button>`).join(''):'';
+  $('#chargeBtn').textContent=t.total?`Charge ${peso(t.total)}`:'Charge';$('#chargeBtn').disabled=!cart.length;
+  const cnt=sum(cart,c=>c.qty);$('#mbarTxt').textContent=cnt?`${cnt} item${cnt>1?'s':''}, ${peso(t.total)}`:'No items yet';
+  const L=$('#last');if(lastSale){L.hidden=false;L.innerHTML=`<b>Order #${lastSale.num} saved</b>${lastSale.pay==='Cash'&&lastSale.change>0?`. Give change: <b>${peso(lastSale.change)}</b>`:''}`}else L.hidden=true;
+}
+function cartTotal(){const sub=sum(cart,c=>n(itemOf(c.id)?.price)*c.qty);const disc=Math.min(n($('#disc').value),sub);return{sub,disc,total:sub-disc}}
+function charge(){
+  if(!cart.length)return;const t=cartTotal();const tend=n($('#tend').value);
+  if(pay==='Cash'&&tend&&tend<t.total){toast('Cash received is less than the total');return}
+  const ev=curEv();const evId=ev?ev.id:'';
+  const lines=cart.map(c=>{const i=itemOf(c.id);return{item:i.id,name:i.name,price:n(i.price),qty:c.qty,cost:+itemCost(i).toFixed(4),cup:!!i.cup,use:(i.recipe||[]).map(r=>({ing:r.ing,qty:n(r.qty)}))}});
+  const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
+  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
+  lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend'])$(s).value='';
+  put('orders',o);toast(`Order #${num} saved`);
+  if(!ev)setTimeout(()=>toast('Tip: pick the current pop-up in Pop-ups so sales are grouped'),2700);
+}
+
+/* ---------- queue ---------- */
+function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
+  const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
+  const card=o=>`<div class="ocard ${o.status}"><div class="oh"><b>#${o.num}</b><span class="mute small nw">${fmtT(o.ts)}, ${esc(o.pay)}</span></div>
+   ${o.cust?`<div><b>${esc(o.cust)}</b></div>`:''}<ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
+   <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
+   <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}
+   ${o.status!=='void'?`<button class="btn danger" data-void="${o.id}">Void</button>`:`<button class="btn" data-unvoid="${o.id}">Restore</button>`}</div></div>`;
+  const mk=os.filter(o=>o.status==='making'),dn=os.filter(o=>o.status!=='making').slice(0,40);
+  $('#qmk').textContent=`(${mk.length})`;$('#qdn').textContent=`(${os.filter(o=>o.status==='done').length})`;
+  $('#qmaking').innerHTML=mk.map(card).join('')||'<div class="mute">Nothing to make right now.</div>';
+  $('#qdone').innerHTML=dn.map(card).join('')||'<div class="mute">No orders handed out yet.</div>';
+}
+
+/* ---------- menu ---------- */
+function renderMenu(){const its=[...S.items].sort((a,b)=>((a.cat==='Add-ons')-(b.cat==='Add-ons'))||(a.cat||'').localeCompare(b.cat||'')||n(a.sort)-n(b.sort)||a.name.localeCompare(b.name));
+  $('#menuRows').innerHTML=its.map(i=>{const c=itemCost(i),p=n(i.price),pr=p-c,m=p?pr/p*100:0;
+   return `<tr><td><b>${esc(i.name)}</b>${(i.recipe||[]).length?'':'<div class="small" style="color:var(--bad)">No recipe yet</div>'}</td><td>${esc(i.cat||'Other')}</td><td class="r nw">${peso(p)}</td><td class="r nw">${peso(c)}</td><td class="r nw"><b>${peso(pr)}</b></td>
+   <td class="r nw" style="color:${m<55?'var(--bad)':'var(--good)'}"><b>${m.toFixed(0)}%</b></td><td>${i.active===false?'Hidden':i.soldOut?'<b style="color:var(--bad)">Sold out</b>':'On sale'}</td><td class="r nw"><button class="btn" data-soldout="${i.id}">${i.soldOut?'Back in stock':'Sold out'}</button> <button class="btn ghost" data-edit-item="${i.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="8" class="mute">No menu items yet.</td></tr>';
+}
+function itemForm(i){i=i||{id:uid(),name:'',cat:'Coffee',price:'',cup:true,active:true,recipe:[]};
+  const cats=[...new Set(S.items.map(x=>x.cat||'Other'))];
+  const opts=sel=>'<option value="">Choose…</option>'+[...S.ings].sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${esc(g.id)}" ${g.id===sel?'selected':''}>${esc(g.name)} (${esc(g.unit)})</option>`).join('');
+  const rrow=r=>`<div class="rrow"><select class="ri">${opts(r.ing)}</select><input class="rq" type="number" inputmode="decimal" min="0" step="any" value="${esc(r.qty)}" placeholder="Qty"><button class="btn ghost" data-rmrow aria-label="Remove">✕</button></div>`;
+  modal(`<h3>${S.items.some(x=>x.id===i.id)?'Edit':'New'} menu item</h3>
+   <label>Name<input id="f_name" value="${esc(i.name)}"></label>
+   <div class="row2"><label>Category<input id="f_cat" list="catl" value="${esc(i.cat||'')}"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+   <label>Selling price ₱<input id="f_price" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.price)}"></label></div>
+   <label>Description on the website (optional)<input id="f_desc" value="${esc(i.desc||'')}" placeholder="Short line customers see on the menu"></label>
+   <label class="chk"><input type="checkbox" id="f_cup" ${i.cup?'checked':''}>Counts as a cup (for per-cup event fees)</label>
+   <label class="chk"><input type="checkbox" id="f_out" ${i.soldOut?'checked':''}>Sold out right now (shows on the website)</label>
+   <label class="chk"><input type="checkbox" id="f_act" ${i.active!==false?'checked':''}>Show on the register</label>
+   <div><b>Recipe for one serving</b><div class="small mute">Ingredients, cup, lid, straw, ice. Everything that goes out with it.</div></div>
+   <div id="rrows" style="display:flex;flex-direction:column;gap:6px">${(i.recipe||[]).map(rrow).join('')}</div>
+   <button class="btn" data-addrow>Add ingredient</button>
+   <div class="costbox" id="cbox"></div>
+   <div class="acts">${S.items.some(x=>x.id===i.id)?`<button class="btn danger" data-delitem="${i.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveitem="${i.id}">Save</button></div>`);
+  const M=$('#modal');M._rrow=rrow;
+  const calc=()=>{const r=readRecipe();const c=sum(r,x=>unitCost(ingOf(x.ing))*x.qty);const p=n($('#f_price').value);$('#cbox').innerHTML=`<span>Cost ${peso(c)}</span><span>Profit ${peso(p-c)}</span><span>Margin ${p?((p-c)/p*100).toFixed(0):0}%</span>`};
+  M.oninput=calc;M.onchange=calc;M._calc=calc;calc();
+}
+function readRecipe(){return[...document.querySelectorAll('#rrows .rrow')].map(r=>({ing:r.querySelector('.ri').value,qty:n(r.querySelector('.rq').value)})).filter(r=>r.ing&&r.qty>0)}
+
+/* ---------- inventory ---------- */
+function renderStock(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
+  $('#ingRows').innerHTML=gs.map(g=>{const h=onHand(g),low=h<=n(g.low);
+   const users=S.items.filter(i=>i.active!==false&&(i.recipe||[]).some(r=>r.ing===g.id));
+   const per=users.length?Math.min(...users.map(i=>{const r=i.recipe.find(r=>r.ing===g.id);return Math.floor(h/n(r.qty))})):null;
+   return `<tr><td><b>${esc(g.name)}</b>${low?'<div class="small" style="color:var(--bad);font-weight:700">Low, restock soon</div>':''}</td><td class="r nw">${n(g.packSize).toLocaleString()} ${esc(g.unit)}</td><td class="r nw">${peso(g.packCost)}</td>
+   <td class="r nw">₱${unitCost(g).toFixed(unitCost(g)<1?3:2)} / ${esc(g.unit)}</td><td class="r nw" style="${low?'color:var(--bad)':''}"><b>${Math.round(h*10)/10} ${esc(g.unit)}</b></td><td class="r nw">${per===null?'<span class="mute">Unused</span>':Math.max(0,per)}</td>
+   <td class="r nw"><button class="btn" data-restock="${g.id}">Restock</button> <button class="btn ghost" data-edit-ing="${g.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">No ingredients yet.</td></tr>';
+}
+function ingForm(g){g=g||{id:uid(),name:'',unit:'g',packSize:'',packCost:'',low:'',stock:0,stockAt:0};const ex=S.ings.some(x=>x.id===g.id);
+  modal(`<h3>${ex?'Edit':'New'} ingredient or supply</h3><label>Name<input id="g_name" value="${esc(g.name)}"></label>
+  <div class="row2"><label>Unit<select id="g_unit">${['g','ml','pc'].map(u=>`<option ${u===g.unit?'selected':''}>${u}</option>`).join('')}</select></label><label>Pack size (units per pack)<input id="g_size" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.packSize)}"></label></div>
+  <div class="row2"><label>Pack cost ₱<input id="g_cost" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.packCost)}"></label><label>Warn me below (units)<input id="g_low" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.low)}"></label></div>
+  <label>On hand now (units)<input id="g_stock" type="number" inputmode="decimal" step="any" value="${ex?Math.round(onHand(g)*100)/100:''}"></label>
+  <div class="acts">${ex?`<button class="btn danger" data-deling="${g.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveing="${g.id}">Save</button></div>`);
+}
+function restockForm(g){const evs=evOpts(curEv()?.id||'');
+  modal(`<h3>Restock ${esc(g.name)}</h3><div class="mute">On hand: ${Math.round(onHand(g)*10)/10} ${esc(g.unit)}. One pack is ${n(g.packSize)} ${esc(g.unit)} at ${peso(g.packCost)}.</div>
+  <div class="row2"><label>Packs bought<input id="rs_packs" type="number" inputmode="decimal" min="0" step="any" value="1"></label><label>Total paid ₱<input id="rs_paid" type="number" inputmode="decimal" min="0" step="any" value="${n(g.packCost)}"></label></div>
+  <label class="chk"><input type="checkbox" id="rs_cost" checked>Update pack cost to what I paid per pack</label>
+  <label class="chk"><input type="checkbox" id="rs_exp">Also log it as an expense (leave off if recipe costs already cover it)</label>
+  <label>Pop-up for the expense<select id="rs_ev">${evs}</select></label>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-dorestock="${g.id}">Add to stock</button></div>`);
+  $('#rs_packs').oninput=()=>{$('#rs_paid').value=(n($('#rs_packs').value)*n(g.packCost)).toFixed(2)};
+}
+
+/* ---------- expenses ---------- */
+const evName=id=>S.events.find(e=>e.id===id)?.name||'General';
+const evOpts=sel=>`<option value="">General (not tied to a pop-up)</option>`+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.name)}</option>`).join('');
+function renderExp(){const xs=[...S.exps].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||n(b.ts)-n(a.ts));
+  $('#expRows').innerHTML=xs.map(x=>`<tr><td class="nw">${fmtD(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.desc)}</td><td>${esc(evName(x.event))}</td><td class="r nw"><b>${peso(x.amount)}</b></td><td class="r"><button class="btn ghost" data-edit-exp="${x.id}">Edit</button></td></tr>`).join('')
+   +(xs.length?`<tr><td colspan="4"><b>Total</b></td><td class="r nw"><b>${peso(sum(xs,x=>x.amount))}</b></td><td></td></tr>`:'<tr><td colspan="6" class="mute">No expenses logged yet.</td></tr>');
+}
+function expForm(x){x=x||{id:uid(),date:today(),cat:'Ice',desc:'',amount:'',event:curEv()?.id||'',ts:Date.now()};const ex=S.exps.some(e=>e.id===x.id);
+  modal(`<h3>${ex?'Edit':'New'} expense</h3><div class="row2"><label>Date<input id="x_date" type="date" value="${esc(x.date)}"></label><label>Amount ₱<input id="x_amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.amount)}"></label></div>
+  <label>Category<select id="x_cat">${EXP_CATS.map(c=>`<option ${c===x.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label>Description<input id="x_desc" value="${esc(x.desc)}" placeholder="2 bags of ice from 7-Eleven"></label><label>Pop-up<select id="x_ev">${evOpts(x.event)}</select></label>
+  <div class="acts">${ex?`<button class="btn danger" data-delexp="${x.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveexp="${x.id}">Save</button></div>`);
+}
+
+/* ---------- events ---------- */
+function renderEvents(){const cur=setg().currentEvent;const es=[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  $('#evCards').innerHTML=es.map(e=>{const st=stats(e.id);return `<div class="panel" style="${e.id===cur?'outline:2.5px solid var(--or)':''}">
+   <div class="tot"><h3 style="margin:0">${esc(e.name)}</h3>${e.id===cur?'<span class="small" style="color:var(--or2);font-weight:700">Current</span>':''}</div>
+   <div class="mute small" style="margin-bottom:8px">${e.date?fmtD(e.date):'Date not set'}${e.loc?', '+esc(e.loc):''}</div>
+   <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>
+   <div class="kv"><span>Event fee</span><span>${n(e.feeCup)?peso(e.feeCup)+' per cup':''}${n(e.feeCup)&&n(e.feeFlat)?' plus ':''}${n(e.feeFlat)?peso(e.feeFlat)+' flat':''}${!n(e.feeCup)&&!n(e.feeFlat)?'None':''}</span></div>
+   <div class="kv"><span>On the website</span><b>${setg().publicEvent===e.id?(e.date?'Yes, this is the next drop':'Yes, but set a date'):'No'}</b></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${e.id!==cur?`<button class="btn pri" data-setcur="${e.id}">Set as current</button>`:''}${setg().publicEvent!==e.id?`<button class="btn" data-setpub="${e.id}">Show on website</button>`:''}<button class="btn" data-edit-ev="${e.id}">Edit and cash count</button><button class="btn ghost" data-rep="${e.id}">Report</button></div></div>`}).join('')||'<div class="panel">No pop-ups yet. Add your first one.</div>';
+}
+function evForm(e){e=e||{id:uid(),name:'',date:today(),loc:'',feeCup:'',feeFlat:'',float:'',counted:'',notes:''};const ex=S.events.some(x=>x.id===e.id);
+  modal(`<h3>${ex?'Edit':'New'} pop-up</h3><label>Name<input id="e_name" value="${esc(e.name)}" placeholder="Music event pop-up"></label>
+  <div class="row2"><label>Date<input id="e_date" type="date" value="${esc(e.date)}"></label><label>Exact location<input id="e_loc" value="${esc(e.loc)}" placeholder="Shown only after the reveal time"></label></div>
+  <div class="row2"><label>Opens<input id="e_start" type="time" value="${esc(e.start||'14:00')}"></label><label>Closes<input id="e_end" type="time" value="${esc(e.end||'20:00')}"></label></div>
+  <div class="row2"><label>Area hint (shown early)<input id="e_area" value="${esc(e.area||'')}" placeholder="Bulacan"></label><label>Google Maps link<input id="e_map" type="url" value="${esc(e.map||'')}" placeholder="https://maps.app.goo.gl/…"></label></div>
+  <div class="row2"><label>Date shows on website (hours before opening)<input id="e_tease" type="number" inputmode="numeric" min="0" value="${esc(e.teaseHours??48)}"></label><label>Location drops at (that morning)<input id="e_reveal" type="time" value="${esc(e.reveal||'07:00')}"></label></div>
+  <label>Public name (optional, shown on the website)<input id="e_pub" value="${esc(e.publicName||'')}" placeholder="Leave blank to keep it a mystery"></label>
+  <label class="chk"><input type="checkbox" id="e_closed" ${e.closed?'checked':''}>Beans are gone: show "already gone" on the website now</label>
+  <div class="row2"><label>Organizer fee per cup ₱<input id="e_fc" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.feeCup)}"></label><label>Flat booth fee ₱<input id="e_ff" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.feeFlat)}"></label></div>
+  <div class="row2"><label>Starting cash float ₱<input id="e_fl" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.float)}"></label><label>Cash counted at close ₱<input id="e_ct" type="number" inputmode="decimal" min="0" step="any" value="${esc(e.counted)}"></label></div>
+  <label>Notes<textarea id="e_notes">${esc(e.notes)}</textarea></label>
+  <div class="acts">${ex?`<button class="btn danger" data-delev="${e.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveev="${e.id}">Save</button></div>`);
+}
+
+/* ---------- report ---------- */
+function stats(evId){const all=evId==='all';
+  const os=S.orders.filter(o=>live(o)&&(all||o.event===evId));
+  const rev=sum(os,o=>o.total),sub=sum(os,o=>o.sub),disc=sum(os,o=>o.disc),cogs=sum(os,o=>sum(o.lines,l=>n(l.cost)*n(l.qty))),cups=sum(os,o=>sum(o.lines,l=>l.cup?l.qty:0));
+  const evs=all?S.events:S.events.filter(e=>e.id===evId);
+  const fees=sum(evs,e=>n(e.feeFlat)+n(e.feeCup)*sum(S.orders.filter(o=>live(o)&&o.event===e.id),o=>sum(o.lines,l=>l.cup?l.qty:0)));
+  const xs=S.exps.filter(x=>all||x.event===evId),exp=sum(xs,x=>x.amount);
+  const net=rev-cogs-fees-exp;const pays={},top={},hrs={},xcat={};
+  for(const o of os){pays[o.pay]=(pays[o.pay]||0)+n(o.total);const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
+    for(const l of o.lines||[]){const t=top[l.name]||(top[l.name]={q:0,r:0,p:0});t.q+=n(l.qty);t.r+=n(l.price)*n(l.qty);t.p+=(n(l.price)-n(l.cost))*n(l.qty)}}
+  for(const x of xs)xcat[x.cat]=(xcat[x.cat]||0)+n(x.amount);
+  return{os,rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
+function bars(rows,fmt,cls){const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])));return `<div class="bars">${rows.map(r=>`<div class="b"><span>${esc(r[0])}</span><span class="t"><i class="${r[2]||cls||''}" style="width:${Math.abs(r[1])/mx*100}%"></i></span><b class="nw r">${fmt(r[1])}</b></div>`).join('')}</div>`}
+function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='all'&&!S.events.some(e=>e.id===repEv))repEv='all';
+  $('#repSel').innerHTML=`<option value="all">All pop-ups</option>`+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}" ${e.id===repEv?'selected':''}>${esc(e.name)}</option>`).join('');
+  $('#repSel').value=repEv;const s=stats(repEv),ev=S.events.find(e=>e.id===repEv);
+  $('#repTitle').textContent=ev?ev.name:'All pop-ups';$('#repSub').textContent=ev?`${ev.date?fmtD(ev.date):'Date not set'}${ev.loc?', '+ev.loc:''}`:`${S.events.length} pop-ups, ${s.os.length} orders`;
+  const gm=s.rev?((s.rev-s.cogs)/s.rev*100):0;const perCup=s.cups?(s.rev-s.cogs)/s.cups-(ev?n(ev.feeCup):0):0;
+  const fixed=ev?n(ev.feeFlat)+s.exp:0;const be=ev&&perCup>0?Math.ceil(fixed/perCup):null;
+  const top=Object.entries(s.top).sort((a,b)=>b[1].q-a[1].q).slice(0,8);
+  const hrs=Object.entries(s.hrs).sort((a,b)=>a[0]-b[0]).map(([h,q])=>[new Date(2000,0,1,+h).toLocaleTimeString('en-PH',{hour:'numeric'}),q]);
+  let cash='';if(ev){const cs=n(s.pays.Cash),exp=n(ev.float)+cs,ct=ev.counted===''||ev.counted==null?null:n(ev.counted);
+    cash=`<div class="panel"><h3>Cash drawer</h3><div class="kv"><span>Starting float</span><b>${peso(ev.float)}</b></div><div class="kv"><span>Cash sales</span><b>${peso(cs)}</b></div><div class="kv"><span>Should be in the drawer</span><b>${peso(exp)}</b></div>
+    <div class="kv"><span>Counted at close</span><b>${ct===null?'<span class="mute">Not counted yet</span>':peso(ct)}</b></div>${ct===null?'':`<div class="kv"><span>${ct-exp<0?'Short':'Over'}</span><b style="color:${Math.abs(ct-exp)<1?'var(--good)':'var(--bad)'}">${peso(Math.abs(ct-exp))}</b></div>`}
+    <button class="btn" style="margin-top:10px" data-edit-ev="${ev.id}">Enter cash count</button></div>`}
+  $('#repBody').innerHTML=s.os.length||s.exp?`
+   <div class="hero"><div><div style="font-weight:700">Net profit</div><div class="num">${peso(s.net)}</div><div style="font-weight:600;margin-top:6px">after ingredients, event fees and expenses</div></div>
+   <div class="split">${PARTNERS.map(p=>`<div><span>${p}, 50%</span><b>${peso(s.net/2)}</b></div>`).join('')}</div></div>
+   <div class="kpis"><div class="kpi"><div class="mute">Sales</div><div class="num">${peso(s.rev)}</div></div><div class="kpi"><div class="mute">Cups sold</div><div class="num">${s.cups}</div></div>
+   <div class="kpi"><div class="mute">Orders</div><div class="num">${s.os.length}</div></div><div class="kpi"><div class="mute">Average order</div><div class="num">${peso(s.os.length?s.rev/s.os.length:0)}</div></div>
+   <div class="kpi"><div class="mute">Gross margin</div><div class="num">${gm.toFixed(0)}%</div></div><div class="kpi"><div class="mute">${be===null?'Profit per cup':'Break-even'}</div><div class="num">${be===null?peso(perCup):be+' cups'}</div></div></div>
+   <div class="grid2"><div class="panel"><h3>Where the money went</h3>${bars([['Sales',s.rev,'ok'],['Ingredients',-s.cogs],['Event fees',-s.fees],['Expenses',-s.exp],['Net profit',s.net,s.net<0?'neg':'ok']],v=>(v<0?'−':'')+peso(Math.abs(v)))}
+     ${s.disc?`<div class="small mute">Includes ${peso(s.disc)} in discounts.</div>`:''}${s.voids?`<div class="small mute">${s.voids} voided order${s.voids>1?'s':''} left out.</div>`:''}</div>
+   <div class="panel"><h3>Best sellers</h3>${top.length?bars(top.map(([k,v])=>[k,v.q]),v=>v+' sold'):'<div class="mute">No sales yet.</div>'}</div>
+   <div class="panel"><h3>Payments</h3>${bars(Object.entries(s.pays),peso)}</div>
+   <div class="panel"><h3>Drinks by hour</h3>${hrs.length?bars(hrs,v=>v):'<div class="mute">No sales yet.</div>'}</div>
+   ${Object.keys(s.xcat).length?`<div class="panel"><h3>Expenses by category</h3>${bars(Object.entries(s.xcat).sort((a,b)=>b[1]-a[1]),peso)}</div>`:''}${cash}</div>`
+   :`<div class="panel">No sales or expenses here yet. Ring up orders on the <a href="#register">Register</a> and they show up here.</div>`;
+}
+function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','Payment','Subtotal','Discount','Total','Recipe cost','Status']];
+  for(const o of [...S.orders].filter(o=>repEv==='all'||o.event===repEv).sort((a,b)=>a.ts-b.ts)){const d=new Date(o.ts);
+    rows.push([o.num,evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),o.pay,o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
+  return rows.map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){modal(`<h3>Copy this</h3><textarea style="min-height:240px">${esc(t)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)}}
+
+/* ---------- modal + events ---------- */
+function modal(h){$('#modal').innerHTML=h;$('#modal').oninput=null;$('#modal').onchange=null;$('#ov').classList.add('on');setTimeout(()=>$('#modal').querySelector('input,select')?.focus(),30)}
+const close=()=>$('#ov').classList.remove('on');
+function confirmBox(msg,yes,fn){modal(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="yesBtn">${esc(yes)}</button></div>`);$('#yesBtn').onclick=()=>{close();fn()}}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.cat){regCat=d.cat;render()}
+  else if(d.add){const c=cart.find(c=>c.id===d.add);c?c.qty++:cart.push({id:d.add,qty:1});lastSale=null;render()}
+  else if(d.inc){cart[+d.inc].qty++;render()}else if(d.dec){const c=cart[+d.dec];if(--c.qty<=0)cart.splice(+d.dec,1);render()}
+  else if(d.pay){pay=d.pay;render()}else if(d.tend){$('#tend').value=d.tend;render()}
+  else if(d.act==='clear'){cart.length=0;lastSale=null;render()}else if(d.act==='charge')charge();
+  else if(d.act==='toTicket')$('#ticket').scrollIntoView({behavior:'smooth'});
+  else if(d.done||d.undo){const o=S.orders.find(o=>o.id===(d.done||d.undo));put('orders',{...o,status:d.done?'done':'making'})}
+  else if(d.void){const o=S.orders.find(o=>o.id===d.void);confirmBox(`Void order #${o.num} (${peso(o.total)})?`,'Void order',()=>put('orders',{...o,status:'void'}))}
+  else if(d.unvoid){const o=S.orders.find(o=>o.id===d.unvoid);put('orders',{...o,status:'done'})}
+  else if(d.act==='newItem')itemForm();else if(d.editItem)itemForm(itemOf(d.editItem));
+  else if(b.hasAttribute('data-addrow')){$('#rrows').insertAdjacentHTML('beforeend',$('#modal')._rrow({ing:'',qty:''}))}
+  else if(b.hasAttribute('data-rmrow')){b.closest('.rrow').remove();$('#modal')._calc?.()}
+  else if(d.saveitem){const name=$('#f_name').value.trim();if(!name){toast('Give the item a name');return}const old=itemOf(d.saveitem)||{};
+    put('items',{...old,id:d.saveitem,name,cat:$('#f_cat').value.trim()||'Other',price:n($('#f_price').value),desc:$('#f_desc').value.trim(),soldOut:$('#f_out').checked,cup:$('#f_cup').checked,active:$('#f_act').checked,recipe:readRecipe()});close()}
+  else if(d.delitem){const i=itemOf(d.delitem);confirmBox(`Delete ${i.name}? Past sales stay in reports.`,'Delete',()=>del('items',i.id))}
+  else if(d.act==='newIng')ingForm();else if(d.editIng)ingForm(ingOf(d.editIng));else if(d.restock)restockForm(ingOf(d.restock));
+  else if(d.saveing){const name=$('#g_name').value.trim();if(!name){toast('Give it a name');return}const old=ingOf(d.saveing)||{};const st=$('#g_stock').value;
+    const o={...old,id:d.saveing,name,unit:$('#g_unit').value,packSize:n($('#g_size').value),packCost:n($('#g_cost').value),low:n($('#g_low').value)};
+    if(st!==''&&(!old.id||Math.abs(n(st)-onHand(old))>1e-6)){o.stock=n(st);o.stockAt=Date.now()}else if(!old.id){o.stock=0;o.stockAt=Date.now()}
+    put('ingredients',o);close()}
+  else if(d.deling){const g=ingOf(d.deling);const used=S.items.filter(i=>(i.recipe||[]).some(r=>r.ing===g.id)).map(i=>i.name);
+    confirmBox(used.length?`${g.name} is in ${used.join(', ')}. Delete anyway?`:`Delete ${g.name}?`,'Delete',()=>del('ingredients',g.id))}
+  else if(d.dorestock){const g=ingOf(d.dorestock),pk=n($('#rs_packs').value),paid=n($('#rs_paid').value);if(pk<=0){toast('Enter how many packs');return}
+    const o={...g,stock:onHand(g)+pk*n(g.packSize),stockAt:Date.now()};if($('#rs_cost').checked&&paid>0)o.packCost=+(paid/pk).toFixed(2);put('ingredients',o);
+    if($('#rs_exp').checked&&paid>0)put('expenses',{id:uid(),date:today(),cat:'Ingredients',desc:`Restock: ${pk} × ${g.name}`,amount:paid,event:$('#rs_ev').value,ts:Date.now()});close();toast(`${g.name} restocked`)}
+  else if(d.act==='newExp')expForm();else if(d.editExp)expForm(S.exps.find(x=>x.id===d.editExp));
+  else if(d.saveexp){const amt=n($('#x_amt').value);if(amt<=0){toast('Enter the amount');return}const old=S.exps.find(x=>x.id===d.saveexp)||{ts:Date.now()};
+    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value});close()}
+  else if(d.delexp)confirmBox('Delete this expense?','Delete',()=>del('expenses',d.delexp));
+  else if(d.act==='newEv')evForm();else if(d.editEv)evForm(S.events.find(x=>x.id===d.editEv));
+  else if(d.saveev){const name=$('#e_name').value.trim();if(!name){toast('Give the pop-up a name');return}const old=S.events.find(x=>x.id===d.saveev)||{};
+    put('events',{...old,id:d.saveev,name,date:$('#e_date').value,loc:$('#e_loc').value.trim(),start:$('#e_start').value||'14:00',end:$('#e_end').value||'20:00',area:$('#e_area').value.trim(),map:$('#e_map').value.trim(),teaseHours:$('#e_tease').value===''?48:n($('#e_tease').value),reveal:$('#e_reveal').value||'07:00',publicName:$('#e_pub').value.trim(),closed:$('#e_closed').checked,feeCup:n($('#e_fc').value),feeFlat:n($('#e_ff').value),float:n($('#e_fl').value),counted:$('#e_ct').value===''?'':n($('#e_ct').value),notes:$('#e_notes').value});
+    if(!old.id&&!curEv())put('settings',{...setg(),id:'main',currentEvent:d.saveev,publicEvent:setg().publicEvent||d.saveev});close()}
+  else if(d.delev){const e=S.events.find(x=>x.id===d.delev);confirmBox(`Delete ${e.name}? Its orders and expenses stay but lose their pop-up label.`,'Delete',()=>del('events',e.id))}
+  else if(d.setcur){put('settings',{...setg(),id:'main',currentEvent:d.setcur});toast('Current pop-up updated')}
+  else if(d.setpub){put('settings',{...setg(),id:'main',publicEvent:d.setpub});toast('This pop-up is now the next drop on the website')}
+  else if(d.soldout){const i=itemOf(d.soldout);put('items',{...i,soldOut:!i.soldOut});toast(i.soldOut?`${i.name} is back on the website menu`:`${i.name} marked sold out`)}
+  else if(d.act==='reloadSignups')loadSignups();else if(d.act==='reloadReqs')loadRequests();
+  else if(d.act==='copyEmails')copy(signups.map(s=>s.email).join(', '),`${signups.length} emails copied`);
+  else if(d.rqs){api('/inquiry',{method:'POST',body:JSON.stringify({id:d.rqs,status:d.st})}).then(loadRequests).catch(e=>toast(e.message))}
+  else if(d.rqdel){confirmBox('Delete this host request?','Delete',()=>api('/inquiry',{method:'POST',body:JSON.stringify({id:d.rqdel,del:true})}).then(loadRequests).catch(e=>toast(e.message)))}
+  else if(d.rep){repEv=d.rep;location.hash='report'}
+  else if(d.act==='copyCsv')copy(csv(),'Orders copied. Paste into Google Sheets.');
+  else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
+  else if(b.hasAttribute('data-close'))close();
+});
+$('#repSel').addEventListener('change',e=>{repEv=e.target.value;render()});
+for(const s of['#disc','#tend'])$(s).addEventListener('input',renderRegister);
+
+function render(){const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';
+  renderRegister();renderQueue();renderMenu();renderStock();renderExp();renderEvents();renderReport()}
+
+merge();route();render();syncNote();
+
+merge();pull();flush();
+}
+</script>
+</body></html>
