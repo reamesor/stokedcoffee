@@ -37,3 +37,6 @@ September 17 poster-color correction: Everyday drink posters must use the exact 
 September 17 browser-icon correction: Use the original orange Stoked wordmark as the browser favicon and Apple touch icon, replacing the Lid character there. Preserve the full logo proportions and match the site orange; the website mascot remains part of the page design.
 
 September 17 menu-balance follow-up: Keep the drink poster close in height to the everyday list so it does not create a large empty area below the list. Use compact, consistent poster insets and gaps, an inline drink number/title, and a 180–220px product stage. Preserve the full description, 44px action target, dark-orange grain, and natural height on narrow screens. Keep the two menu columns closer in width, with a shared responsive 24–40px gap. Source: the user's 2:50 AM screenshot and explicit request for tighter, even proportions.
+
+
+December 9, 2026 brand-color correction (supersedes the #f03a14 notes above): the site orange is the official logo orange `#db804a` (sampled from the official transparent wordmark in the Stoked brand Drive folder). The logo artwork is shown as supplied, without the orange recolor filter. Use this same orange for the admin.

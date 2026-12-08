@@ -10,3 +10,7 @@ database_id = "62d730b9-4a85-40a8-a31f-e61f77f694ce"
 
 # The admin password is a secret, set once with:
 #   npx wrangler pages secret put ADMIN_PASSWORD --project-name stokedcoffee
+
+# Cloudflare Workers AI (free daily allowance) for the Stoked AI advisor in the admin.
+[ai]
+binding = "AI"

@@ -10,7 +10,8 @@
     "test:layout": "node tests/layout.test.mjs",
     "test:menu": "node tests/menu.test.mjs",
     "test:scroll": "node tests/scroll.test.mjs",
-    "test:logo": "node tests/logo.test.mjs"
+    "test:logo": "node tests/logo.test.mjs",
+    "deploy": "next build && wrangler pages deploy"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

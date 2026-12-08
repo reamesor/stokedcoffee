@@ -39,7 +39,7 @@ export function BrandLogo({className=""}:{className?:string}) {
           <path d={region.path} clipRule="evenodd" />
         </clipPath>)}
       </defs>
-      <image href={source} width="1000" height="452.165635" filter={`url(#${orangeId})`} />
+      <image href={source} width="1000" height="452.165635" />
       {logoRegions.letters.map((region, index) => <g className="logo-region" data-letter={region.id} key={region.id} style={{"--letter-delay": `${index * 28}ms`} as CSSProperties}>
         <g className="logo-highlight" clipPath={`url(#${instance}-${region.id})`}>
           <image href={source} width="1000" height="452.165635" filter={`url(#${inkId})`} />
