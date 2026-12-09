@@ -20,6 +20,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Safety check (personal Cloudflare account only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACC: ed879f53b040b282df1907f7c381ae59
+        run: |
+          # Stoked must only ever go to Sor's personal Cloudflare account (reamesor@gmail.com), never Woods Group.
+          code=$(curl -s -o /tmp/p.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACC/pages/projects/stokedcoffee")
+          if [ "$code" != "200" ]; then echo "::error::Stopped. The token cannot reach the stokedcoffee project in the personal account ($ACC). Nothing was deployed."; cat /tmp/p.json; exit 1; fi
+          others=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts?per_page=50" | python3 -c "import sys,json;print(' '.join(a['name'] for a in json.load(sys.stdin).get('result',[]) if a['id']!='$ACC'))")
+          if [ -n "$others" ]; then echo "::warning::This token can also see other accounts ($others). Deploy stays pinned to the personal account."; fi
+          echo "OK: deploying to the personal account only."
       - name: Apply SQL
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
