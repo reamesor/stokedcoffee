@@ -1,2 +1,6 @@
 DEV_NO_AUTH=1
 ADMIN_PASSWORD=change-me
+
+# Optional: use Claude for Stoked AI (set the real key as a Cloudflare secret, never in Git)
+# ANTHROPIC_API_KEY=
+# CLAUDE_MODEL=claude-sonnet-5-5
