@@ -709,6 +709,14 @@ td.enough{min-width:170px;white-space:normal}td.enough b{display:block;font-size
 @media(max-width:600px){.expbar .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}.expbar select{width:100%}}
 
 @media(min-width:601px) and (max-width:1100px){#v-stock .stack th:nth-child(3),#v-stock .stack td:nth-child(3),#v-stock .stack th:nth-child(4),#v-stock .stack td:nth-child(4){display:none}td.enough{min-width:140px}}
+
+.onh{border:2px solid var(--ink);border-radius:var(--r);padding:12px;margin:4px 0 12px;background:#fffdf8}
+.onh-t{font-weight:800;margin-bottom:6px}.g_u{font-style:normal}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}.row3>*{min-width:0}
+.ingnote{max-width:260px;white-space:normal;font-weight:500}
+.cntin.two input{width:64px;flex:1}.cntin.two em{white-space:nowrap}
+.cntrow{grid-template-columns:minmax(0,1fr) auto!important}
+@media(max-width:480px){.row3{grid-template-columns:1fr 1fr}.row3 label:last-child{grid-column:1/-1}.cntrow{grid-template-columns:1fr!important}}
 </style>
 <script>
 {
@@ -1016,14 +1024,15 @@ function modForm(m){m=m||{id:uid(),name:'',price:'',from:'',to:'',active:true};c
   <label class="chk"><input type="checkbox" id="m_act" ${m.active!==false?'checked':''}>Offer this swap</label>
   <div class="acts">${ex?`<button class="btn danger" data-delmod="${m.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-savemod="${m.id}">Save</button></div>`)}
 function cupsFrom(g,h){h=h===undefined?onHand(g):h;return S.items.filter(i=>i.active!==false&&(i.recipe||[]).some(r=>r.ing===g.id)).map(i=>{const r=i.recipe.find(r=>r.ing===g.id);const q=n(r.qty);return{name:i.name,q,cups:q>0?Math.max(0,Math.floor(h/q)):0}}).sort((a,b)=>a.cups-b.cups)}
+function packTxt(g,h){const ps=n(g.packSize);if(!(ps>1))return '';const p=Math.floor(h/ps+1e-9),r=Math.round((h-p*ps)*10)/10;return `${p} pack${p===1?'':'s'}${r>0?` + ${r.toLocaleString()} ${g.unit}`:''}`}
 function fmtQ(v,u){return (Math.round(v*10)/10).toLocaleString()+' '+u}
 function big(v,u){v=n(v);const b=u==='ml'?'L':u==='g'?'kg':'';return b&&Math.abs(v)>=1000?` <span class="conv">(${(Math.round(v/100)/10).toLocaleString()} ${b})</span>`:''}
 function renderStock(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
   $('#ingRows').innerHTML=gs.map(g=>{const h=onHand(g),low=h<=n(g.low);
    const uses=cupsFrom(g,h),per=uses.length?uses[0].cups:null;
    const why=uses.length?`${fmtQ(Math.max(0,h),g.unit)} ÷ ${fmtQ(uses[0].q,g.unit)} per ${uses[0].name}${uses.length>1?`<br>also in ${uses.slice(1).map(u=>esc(u.name)).join(', ')}`:''}`:'';
-   return `<tr><td><b>${esc(g.name)}</b>${low?'<div class="small" style="color:var(--bad);font-weight:700">Low, restock soon</div>':''}</td><td class="r nw">${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}</td><td class="r nw">${peso(g.packCost)}</td>
-   <td class="r nw">₱${unitCost(g).toFixed(unitCost(g)<1?3:2)} / ${esc(g.unit)}</td><td class="r nw" style="${low?'color:var(--bad)':''}"><b>${(Math.round(h*10)/10).toLocaleString()} ${esc(g.unit)}</b>${big(h,g.unit)}</td><td class="r enough">${per===null?'<span class="mute">Not in a recipe</span>':`<b>${per} cups</b><small>${why}</small>`}</td>
+   return `<tr><td><b>${esc(g.name)}</b>${g.note?`<div class="small mute ingnote">${esc(g.note)}</div>`:''}${low?'<div class="small" style="color:var(--bad);font-weight:700">Low, restock soon</div>':''}</td><td class="r nw">${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}</td><td class="r nw">${peso(g.packCost)}</td>
+   <td class="r nw">₱${unitCost(g).toFixed(unitCost(g)<1?3:2)} / ${esc(g.unit)}</td><td class="r nw" style="${low?'color:var(--bad)':''}"><b>${(Math.round(h*10)/10).toLocaleString()} ${esc(g.unit)}</b>${big(h,g.unit)}${packTxt(g,h)?`<div class="small mute">${packTxt(g,h)}</div>`:''}</td><td class="r enough">${per===null?'<span class="mute">Not in a recipe</span>':`<b>${per} cups</b><small>${why}</small>`}</td>
    <td class="r nw"><button class="btn" data-restock="${g.id}">Restock</button> <button class="btn ghost" data-edit-ing="${g.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">No ingredients yet.</td></tr>';
 }
 function renderPlanner(){const el=$('#planOut');if(!el)return;{const pc=$('#planCups'),g=goalOf(curEv());if(g&&!pc.dataset.touched)pc.value=g.max}const cups=Math.max(0,n($('#planCups').value));
@@ -1042,18 +1051,27 @@ function ingForm(g){g=g||{id:uid(),name:'',unit:'g',packSize:'',packCost:'',low:
   modal(`<h3>${ex?'Edit':'New'} ingredient or supply</h3><label>Name<input id="g_name" value="${esc(g.name)}"></label>
   <div class="row2"><label>Unit<select id="g_unit">${[['ml','ml (liquid)'],['g','g (solid)'],['pc','pc (pieces)']].map(([u,t])=>`<option value="${u}" ${u===g.unit?'selected':''}>${t}</option>`).join('')}</select></label><label>Pack size (units per pack)<input id="g_size" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.packSize)}"></label></div>
   <div class="row2"><label>Pack cost ₱<input id="g_cost" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.packCost)}"></label><label>Warn me below (units)<input id="g_low" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.low)}"></label></div>
-  <label>On hand now (units)<input id="g_stock" type="number" inputmode="decimal" step="any" value="${ex?Math.round(onHand(g)*100)/100:''}"></label>
+  <div class="onh"><div class="onh-t">On hand now</div>
+    <div class="row3"><label>Full packs<input id="g_packs" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label><span>Loose, in <i class="g_u">${esc(g.unit)}</i></span><input id="g_loose" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label><label><span>Total, in <i class="g_u">${esc(g.unit)}</i></span><input id="g_stock" type="number" inputmode="decimal" step="any" value="${ex?Math.round(onHand(g)*100)/100:''}"></label></div>
+    <div class="small mute">Type packs and loose, or the total. They fill each other in.</div></div>
+  <label>Notes (brand, supplier, where it's stored, how many in a box…)<textarea id="g_note" rows="2" placeholder="Shopee: Stoked Supplies store. 1 box = 6 packs. Stored in the blue bin.">${esc(g.note||'')}</textarea></label>
   <div class="ingcalc" id="g_calc"></div>
   <div class="acts">${ex?`<button class="btn danger" data-deling="${g.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveing="${g.id}">Save</button></div>`);
   const calc=()=>{const el=$('#g_calc');if(!el)return;const h=n($('#g_stock').value),u=$('#g_unit').value,ps=n($('#g_size').value),pc=n($('#g_cost').value);const uses=cupsFrom({...g,unit:u},h);
     el.innerHTML=(ps?`<div>${fmtQ(h,u)}${big(h,u)} on hand = <b>${(Math.round(h/ps*100)/100).toLocaleString()} packs</b> (1 pack = ${fmtQ(ps,u)}${big(ps,u)})</div>`:'<div>Add the pack size so costs can be worked out.</div>')
      +(ps&&pc?`<div>Cost: ₱${pc.toLocaleString()} ÷ ${fmtQ(ps,u)} = <b>₱${(pc/ps).toFixed(pc/ps<1?3:2)} per ${u}</b></div>`:'')
      +(uses.length?`<div style="margin-top:6px"><b>Enough for:</b></div>`+uses.map(x=>`<div>${esc(x.name)}: ${fmtQ(h,u)} ÷ ${fmtQ(x.q,u)} = <b>${x.cups} cups</b></div>`).join('')+(uses.length>1?`<div class="small mute" style="margin-top:4px">Each line assumes you only sell that drink. Mixed sales use it up faster.</div>`:''):'<div class="mute">Not used in any drink recipe yet.</div>')};
+  const ps=()=>n($('#g_size').value);
+  const fromTotal=()=>{const t=n($('#g_stock').value),p=ps();if(p>0){const k=Math.floor(t/p+1e-9);$('#g_packs').value=$('#g_stock').value===''?'':k;$('#g_loose').value=$('#g_stock').value===''?'':Math.round((t-k*p)*100)/100}};
+  const fromParts=()=>{const p=ps();$('#g_stock').value=Math.round((n($('#g_packs').value)*p+n($('#g_loose').value))*100)/100;calc()};
+  $('#g_packs').addEventListener('input',fromParts);$('#g_loose').addEventListener('input',fromParts);$('#g_stock').addEventListener('input',fromTotal);
+  $('#g_size').addEventListener('input',fromTotal);$('#g_unit').addEventListener('input',()=>document.querySelectorAll('.g_u').forEach(e=>e.textContent=$('#g_unit').value));
+  fromTotal();
   for(const id of['#g_stock','#g_size','#g_cost','#g_unit'])$(id)?.addEventListener('input',calc);calc();
 }
 function countForm(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
   modal(`<h3>Count stock</h3><div class="small mute">Type what you actually have. Leave a box empty to keep the app's number. Tip: 1 pack is shown under each item.</div>
-  <div class="cnt">${gs.map(g=>{const h=Math.round(onHand(g)*10)/10;return `<label class="cntrow"><span><b>${esc(g.name)}</b><small>App says ${h.toLocaleString()} ${esc(g.unit)}${big(h,g.unit)}${n(g.packSize)?`, 1 pack = ${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}`:''}${g.unit==='ml'?'. Type in ml: 1 L = 1,000 ml':g.unit==='g'?'. Type in g: 1 kg = 1,000 g':''}</small></span><span class="cntin"><input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(g.id)}" placeholder="${h}"><em>${esc(g.unit)}</em></span></label>`}).join('')||'<p class="mute">No ingredients yet.</p>'}</div>
+  <div class="cnt">${gs.map(g=>{const h=Math.round(onHand(g)*10)/10;return `<label class="cntrow"><span><b>${esc(g.name)}</b><small>App says ${h.toLocaleString()} ${esc(g.unit)}${big(h,g.unit)}${packTxt(g,h)?` (${packTxt(g,h)})`:''}${n(g.packSize)?`, 1 pack = ${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}`:''}${g.unit==='ml'?'. Type in ml: 1 L = 1,000 ml':g.unit==='g'?'. Type in g: 1 kg = 1,000 g':''}</small></span>${n(g.packSize)>1?`<span class="cntin two"><input type="number" inputmode="numeric" min="0" step="1" data-cntp="${esc(g.id)}" placeholder="${Math.floor(h/n(g.packSize))}"><em>packs +</em><input type="number" inputmode="decimal" min="0" step="any" data-cntl="${esc(g.id)}" placeholder="0"><em>${esc(g.unit)}</em></span>`:`<span class="cntin"><input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(g.id)}" placeholder="${h}"><em>${esc(g.unit)}</em></span>`}</label>`}).join('')||'<p class="mute">No ingredients yet.</p>'}</div>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="saveCount">Save count</button></div>`)}
 function restockForm(g){const evs=evOpts(curEv()?.id||'');
   modal(`<h3>Restock ${esc(g.name)}</h3><div class="mute">On hand: ${Math.round(onHand(g)*10)/10} ${esc(g.unit)}. One pack is ${n(g.packSize)} ${esc(g.unit)} at ${peso(g.packCost)}.</div>
@@ -1191,7 +1209,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.delitem){const i=itemOf(d.delitem);confirmBox(`Delete ${i.name}? Past sales stay in reports.`,'Delete',()=>del('items',i.id))}
   else if(d.act==='newIng')ingForm();else if(d.editIng)ingForm(ingOf(d.editIng));else if(d.restock)restockForm(ingOf(d.restock));
   else if(d.saveing){const name=$('#g_name').value.trim();if(!name){toast('Give it a name');return}const old=ingOf(d.saveing)||{};const st=$('#g_stock').value;
-    const o={...old,id:d.saveing,name,unit:$('#g_unit').value,packSize:n($('#g_size').value),packCost:n($('#g_cost').value),low:n($('#g_low').value)};
+    const o={...old,id:d.saveing,name,unit:$('#g_unit').value,packSize:n($('#g_size').value),packCost:n($('#g_cost').value),low:n($('#g_low').value),note:$('#g_note').value.trim()};
     if(st!==''&&(!old.id||Math.abs(n(st)-onHand(old))>1e-6)){o.stock=n(st);o.stockAt=Date.now()}else if(!old.id){o.stock=0;o.stockAt=Date.now()}
     put('ingredients',o);close()}
   else if(d.deling){const g=ingOf(d.deling);const used=S.items.filter(i=>(i.recipe||[]).some(r=>r.ing===g.id)).map(i=>i.name);
@@ -1234,7 +1252,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     const mg=n($('#st_margin').value),wn=$('#st_warn').value;if(!ps.length){toast('Add at least one payment method');return}if(mg&&(mg<5||mg>95)){toast('Margin should be between 5 and 95');return}
     put('settings',{...setg(),id:'main',pays:ps,cashBtns:cb,margin:mg||70,warnMargin:wn===''?55:n(wn),expCats:xc});toast('Settings saved')}
   else if(d.act==='countStock')countForm();
-  else if(d.act==='saveCount'){let k=0;const now=Date.now();for(const el of document.querySelectorAll('[data-cnt]')){if(el.value==='')continue;const g=ingOf(el.dataset.cnt);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)),stockAt:now});k++}close();toast(k?`Stock updated for ${k} item${k>1?'s':''}`:'Nothing changed')}
+  else if(d.act==='saveCount'){let k=0;const now=Date.now();for(const el of document.querySelectorAll('[data-cnt]')){if(el.value==='')continue;const g=ingOf(el.dataset.cnt);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)),stockAt:now});k++}
+    for(const el of document.querySelectorAll('[data-cntp]')){const id=el.dataset.cntp,l=document.querySelector(`[data-cntl="${id}"]`);if(el.value===''&&(!l||l.value===''))continue;const g=ingOf(id);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)*n(g.packSize)+n(l&&l.value)),stockAt:now});k++}close();toast(k?`Stock updated for ${k} item${k>1?'s':''}`:'Nothing changed')}
   else if(d.ck!==undefined&&d.ck!==''){const ev=curEv();if(!ev){toast('Pick the current pop-up first');return}const c={...(ev.check||{})};if(c[d.ck])delete c[d.ck];else c[d.ck]=true;put('events',{...ev,check:c})}
   else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
