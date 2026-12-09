@@ -693,7 +693,7 @@ body.tkvis .mbar{display:none!important}
 const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods'};
 const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[]};
 const PARTNERS=['Nofah','Maerianne'];
-const EXP_CATS=['Ingredients','Cups and supplies','Equipment','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
+const EXP_CATS=['Stock purchase','Equipment','Ingredients','Cups and supplies','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
 let loaded=false;
 const cart=[];let regCat='All',pay='Cash',lastSale=null,repEv='';
 const $=s=>document.querySelector(s);
@@ -709,7 +709,8 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clea
 
 const setg=()=>S.sets.find(x=>x.id==='main')||{};
 const listOf=(v,d)=>Array.isArray(v)&&v.length?v:d;
-const PAYS=()=>listOf(setg().pays,['Cash','BPI','GCash']),CASHB=()=>listOf(setg().cashBtns,[500,1000]),XCATS=()=>listOf(setg().expCats,EXP_CATS);
+const PAYS=()=>listOf(setg().pays,['Cash','BPI','GCash']),CASHB=()=>listOf(setg().cashBtns,[500,1000]),XCATS=()=>[...new Set([...listOf(setg().expCats,EXP_CATS),'Stock purchase','Equipment'])];
+const OUTSIDE=['Stock purchase','Equipment'];
 const TGT=()=>n(setg().margin)||70,WARN=()=>setg().warnMargin===''||setg().warnMargin==null?55:n(setg().warnMargin);
 function renderSettings(){const g=setg();$('#st_pays').value=PAYS().join(', ');$('#st_cash').value=CASHB().join(', ');$('#st_margin').value=TGT();$('#st_warn').value=WARN();$('#st_xcats').value=XCATS().join(', ')}
 const curEv=()=>S.events.find(e=>e.id===setg().currentEvent)||null;
@@ -1081,12 +1082,12 @@ function stats(evId){const all=evId==='all';
   const rev=sum(os,o=>o.total),sub=sum(os,o=>o.sub),disc=sum(os,o=>o.disc),cogs=sum(os,o=>sum(o.lines,l=>n(l.cost)*n(l.qty))),cups=sum(os,o=>sum(o.lines,l=>l.cup?l.qty:0));
   const evs=all?S.events:S.events.filter(e=>e.id===evId);
   const fees=sum(evs,eventFees);
-  const xs=S.exps.filter(x=>all||x.event===evId),exp=sum(xs,x=>x.amount);
+  const xs=S.exps.filter(x=>all||x.event===evId),xin=xs.filter(x=>!OUTSIDE.includes(x.cat)),exp=sum(xin,x=>x.amount),gear=sum(xs.filter(x=>x.cat==='Equipment'),x=>x.amount),stockBuy=sum(xs.filter(x=>x.cat==='Stock purchase'),x=>x.amount);
   const net=rev-cogs-fees-exp;const pays={},top={},hrs={},xcat={};
   for(const o of os){pays[o.pay]=(pays[o.pay]||0)+n(o.total);const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
     for(const l of o.lines||[]){const t=top[l.name]||(top[l.name]={q:0,r:0,p:0});t.q+=n(l.qty);t.r+=n(l.price)*n(l.qty);t.p+=(n(l.price)-n(l.cost))*n(l.qty)}}
-  for(const x of xs)xcat[x.cat]=(xcat[x.cat]||0)+n(x.amount);
-  return{os,rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
+  for(const x of xin)xcat[x.cat]=(xcat[x.cat]||0)+n(x.amount);
+  return{gear,stockBuy,os,rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
 function bars(rows,fmt,cls){const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])));return `<div class="bars">${rows.map(r=>`<div class="b"><span>${esc(r[0])}</span><span class="t"><i class="${r[2]||cls||''}" style="width:${Math.abs(r[1])/mx*100}%"></i></span><b class="nw r">${fmt(r[1])}</b></div>`).join('')}</div>`}
 function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='all'&&!S.events.some(e=>e.id===repEv))repEv='all';
   $('#repSel').innerHTML=`<option value="all">All pop-ups</option>`+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}" ${e.id===repEv?'selected':''}>${esc(e.name)}</option>`).join('');
@@ -1100,7 +1101,7 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
     cash=`<div class="panel"><h3>Cash drawer</h3><div class="kv"><span>Starting float</span><b>${peso(ev.float)}</b></div><div class="kv"><span>Cash sales</span><b>${peso(cs)}</b></div><div class="kv"><span>Should be in the drawer</span><b>${peso(exp)}</b></div>
     <div class="kv"><span>Counted at close</span><b>${ct===null?'<span class="mute">Not counted yet</span>':peso(ct)}</b></div>${ct===null?'':`<div class="kv"><span>${ct-exp<0?'Short':'Over'}</span><b style="color:${Math.abs(ct-exp)<1?'var(--good)':'var(--bad)'}">${peso(Math.abs(ct-exp))}</b></div>`}
     <button class="btn" style="margin-top:10px" data-edit-ev="${ev.id}">Enter cash count</button></div>`}
-  $('#repBody').innerHTML=s.os.length||s.exp?`
+  $('#repBody').innerHTML=s.os.length||s.exp||s.gear||s.stockBuy?`
    <div class="hero"><div><div style="font-weight:700">Net profit</div><div class="num">${peso(s.net)}</div><div style="font-weight:600;margin-top:6px">after ingredients, event fees and expenses</div></div>
    <div class="split">${PARTNERS.map(p=>`<div><span>${p}, 50%</span><b>${peso(s.net/2)}</b></div>`).join('')}</div></div>
    <div class="kpis"><div class="kpi"><div class="mute">Sales</div><div class="num">${peso(s.rev)}</div></div><div class="kpi"><div class="mute">Cups sold</div><div class="num">${s.cups}</div></div>
@@ -1113,7 +1114,8 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
    ${(()=>{const nc=s.os.filter(o=>o.pay&&o.pay!=='Cash').sort((a,b)=>a.ts-b.ts);if(!nc.length)return'';const miss=nc.filter(o=>!o.ref).length;
      return `<div class="panel"><h3>BPI and GCash payments</h3><div class="small mute" style="margin-bottom:8px">Match these against the BPI and GCash apps. ${miss?`<b style="color:var(--bad)">${miss} missing a reference no.</b>`:'All have reference numbers.'}</div>${nc.map(o=>`<div class="kv"><span>#${o.num}, ${fmtT(o.ts)}, ${esc(o.pay)}<small class="refsm ${o.ref?'':'miss'}">${o.ref?'Ref '+esc(o.ref):'No reference no.'}</small></span><span style="text-align:right"><b>${peso(o.total)}</b><br><button class="lnkbtn" data-setref="${o.id}">${o.ref?'Edit':'Add ref'}</button></span></div>`).join('')}</div>`})()}
    <div class="panel"><h3>Drinks by hour</h3>${hrs.length?bars(hrs,v=>v):'<div class="mute">No sales yet.</div>'}</div>
-   ${Object.keys(s.xcat).length?`<div class="panel"><h3>Expenses by category</h3>${bars(Object.entries(s.xcat).sort((a,b)=>b[1]-a[1]),peso)}</div>`:''}${cash}</div>`
+   ${Object.keys(s.xcat).length?`<div class="panel"><h3>Expenses by category</h3>${bars(Object.entries(s.xcat).sort((a,b)=>b[1]-a[1]),peso)}</div>`:''}
+   ${s.gear||s.stockBuy?`<div class="panel"><h3>Other money spent</h3><div class="small mute" style="margin-bottom:8px">Not taken out of profit above. Equipment lasts many pop-ups, and stock is counted as ingredients when each drink sells.</div><div class="kv"><span>Equipment (one-time)</span><b>${peso(s.gear)}</b></div><div class="kv"><span>Stock purchases</span><b>${peso(s.stockBuy)}</b></div><div class="kv"><span>Total cash out</span><b>${peso(s.gear+s.stockBuy+s.exp+s.fees)}</b></div>${s.gear?`<div class="kv"><span>Equipment paid back by profit</span><b>${Math.max(0,Math.min(100,Math.round(s.net/s.gear*100)))}%</b></div>`:''}</div>`:''}${cash}</div>`
    :`<div class="panel">No sales or expenses here yet. Ring up orders on the <a href="#register">Register</a> and they show up here.</div>`;
 }
 function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','Payment','Reference no.','Subtotal','Discount','Total','Recipe cost','Status']];
