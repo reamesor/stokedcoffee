@@ -55,7 +55,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Sell</p>
     <a href="#overview">Overview</a><a href="#register">Register</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a>
     <p>Manage</p>
-    <a href="#menu">Menu and costs</a><a href="#stock">Inventory<span class="badge warn" id="lowbadge" hidden></span></a><a href="#expenses">Expenses</a><a href="#events">Pop-ups</a><a href="#notes">Notes</a><a href="#settings">Shop settings</a>
+    <a href="#menu">Menu and costs</a><a href="#stock">Inventory<span class="badge warn" id="lowbadge" hidden></span></a><a href="#expenses">Expenses</a><a href="#events">Pop-ups</a><a href="#check">Checklist<span class="badge warn" id="ckbadge" hidden></span></a><a href="#notes">Notes</a><a href="#settings">Shop settings</a>
     <p>Insights</p>
     <a href="#agent">Stoked AI<span class="badge">AI</span></a><a href="#report">Report</a>
     <p>Website</p>
@@ -218,6 +218,11 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
       <div class="kv"><span>Ingredients, pack prices, stock</span><a class="lnk" href="#stock">Inventory</a></div>
       <div class="kv"><span>Pop-up deals, dates, cup targets</span><a class="lnk" href="#events">Pop-ups</a></div></div>
   </div>
+</section>
+<section class="view" id="v-check">
+  <div class="head"><div><h2>Pop-up checklist</h2><div class="mute" id="ckSub">Tick everything before you leave for the pop-up. Shared live, so Sor and Nofah see the same list.</div></div><div class="acts"><button class="btn" data-act="ckEdit">Edit list</button><button class="btn ghost" data-act="ckReset">Untick all</button></div></div>
+  <div class="panel ckhead"><div class="ph"><b id="ckCount">0 of 0 packed</b><span class="small mute" id="ckEv"></span></div><div class="ckbar"><i id="ckBar"></i></div></div>
+  <div id="ckList" class="cklist"></div>
 </section>
 <section class="view" id="v-alerts">
   <div class="head"><div><h2>Alerts list</h2><div class="mute">People who signed up on the website to get the pop-up location.</div></div>
@@ -640,6 +645,17 @@ body[data-view=agent] .orb{display:none!important}
 .rdy{text-decoration:none;color:inherit;align-items:flex-start}
 .rdy span:first-child{display:block}.rdy b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bad);color:#fff;font-size:13px;margin-right:8px;vertical-align:top}
 .rdy.ok b{background:var(--good)}.rdy small{display:block;margin:2px 0 0 30px;color:var(--mute);font-size:13px}
+
+.ckhead{margin-bottom:16px}.ckhead .ph{margin-bottom:10px}
+.ckbar{height:12px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fffdf8}.ckbar i{display:block;height:100%;width:0;background:var(--heavy),var(--or);background-blend-mode:multiply;transition:width .2s}.ckbar i.full{background:var(--good)}
+.cklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:start}
+.ckgrp h3{margin:0 0 6px}
+.ckrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 2px;border:0;border-bottom:1px solid var(--hair,#1112);background:none;text-align:left;font:600 15px Archivo,sans-serif;color:var(--ink);cursor:pointer}
+.ckrow:last-child{border-bottom:0}
+.ckbox{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:900;background:#fffdf8}
+.ckrow.on .ckbox{background:var(--heavy),var(--or);background-blend-mode:multiply}
+.ckrow.on span:last-child{color:var(--mute);text-decoration:line-through}
+#ck_txt{min-height:320px;font-size:15px;line-height:1.5}
 </style>
 <script>
 {
@@ -738,6 +754,7 @@ function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
     const C=[[noStock.length===0,'Stock counted',noStock.length?`${noStock.length} items at 0: ${noStock.slice(0,4).map(g=>g.name).join(', ')}${noStock.length>4?'…':''}`:'All recipe items have stock','stock'],
       [noSize.length===0,'Pack sizes filled in',noSize.length?noSize.map(g=>g.name).join(', ')+' (cost counted as ₱0)':'Costs are complete','stock'],
       [n(ev.float)>0,'Starting cash float',n(ev.float)?peso(ev.float):'Enter it in Pop-ups','events'],
+      [ckDone(ev)===ckItems().length,'Packing checklist',`${ckDone(ev)} of ${ckItems().length} packed`,'check'],
       [!!(ev.loc||ev.area),'Location saved',ev.loc||ev.area||'Add it in Pop-ups (hidden on the website until reveal)','events']];
     const ok=C.filter(c=>c[0]).length;rEl.hidden=false;
     rEl.innerHTML=`<div class="ph"><h3>Ready for ${esc(ev.name)}</h3><b>${days<=0?'Today':days===1?'Tomorrow':'In '+days+' days'}, ${ok}/${C.length} done</b></div>`+C.map(([d,t,x,go])=>`<a class="kv rdy ${d?'ok':''}" href="#${go}"><span><b>${d?'✓':'!'}</b> ${esc(t)}<small>${esc(x)}</small></span><span class="lnk">${d?'':'Fix'}</span></a>`).join('')+(noStock.length?'<button class="btn sm" data-act="countStock" style="margin-top:10px">Count stock now</button>':'')}else rEl.hidden=true}}
@@ -833,7 +850,7 @@ async function loadRequests(){try{reqs=(await api('/inquiries')).inquiries;
   catch(e){$('#rqCards').innerHTML=`<div class="mute">${esc(e.message)}</div>`}}
 
 /* ---------- routing ---------- */
-const VIEWS=['agent','overview','register','queue','menu','stock','expenses','events','notes','report','alerts','requests','settings'];
+const VIEWS=['agent','overview','register','queue','menu','stock','expenses','events','notes','report','alerts','requests','settings','check'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.body.dataset.view=v;
   for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);
   for(const a of document.querySelectorAll('#nav a,.tabbar a')){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
@@ -1139,6 +1156,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     put('settings',{...setg(),id:'main',pays:ps,cashBtns:cb,margin:mg||70,warnMargin:wn===''?55:n(wn),expCats:xc});toast('Settings saved')}
   else if(d.act==='countStock')countForm();
   else if(d.act==='saveCount'){let k=0;const now=Date.now();for(const el of document.querySelectorAll('[data-cnt]')){if(el.value==='')continue;const g=ingOf(el.dataset.cnt);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)),stockAt:now});k++}close();toast(k?`Stock updated for ${k} item${k>1?'s':''}`:'Nothing changed')}
+  else if(d.ck!==undefined&&d.ck!==''){const ev=curEv();if(!ev){toast('Pick the current pop-up first');return}const c={...(ev.check||{})};if(c[d.ck])delete c[d.ck];else c[d.ck]=true;put('events',{...ev,check:c})}
+  else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
+  else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
+  else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
     put('notes',{id:uid(),title:`Shopping list for ${cups} cups${curEv()?', '+curEv().name:''}`,body:body+`\n\nTotal: ${peso(el._cost||0)}`,pinned:true,updated:Date.now()});toast('Saved to Notes');location.hash='notes'}
   else if(d.goto){location.hash=d.goto}
@@ -1151,12 +1172,28 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-notechk]'
   const ls=String(x.body).split('\n');const i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x)\]/i,c.checked?'[x]':'[ ]');put('notes',{...x,body:ls.join('\n'),updated:Date.now()})});
 for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',renderRegister);
 
-function render(){const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';$('#evname2').textContent=ev?ev.name:'No pop-up';
+function render(){renderCheck();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).length;$('#lowbadge').hidden=!low;$('#lowbadge').textContent=low;
   $('#conn2').className=$('#conn').className;
   renderOverview();renderNotes();renderPlanner();renderMods();if(!$('#chat').children.length)renderAgent();
   renderRegister();renderQueue();renderMenu();renderStock();renderExp();renderEvents();renderReport()}
+
+/* ---------- pop-up checklist ---------- */
+var CK_DEFAULT=['# Coffee equipment','Espresso machine cleaned and tested','Grinder','Espresso beans','Tamper, scale and milk pitchers','Water for the machine','Extension cord and power strip','# Drink supplies','Fresh milk','Oatside oat milk','Condensed milk','Butterscotch sauce, honey, cinnamon','Orange juice and tonic water','Whip cream and muscovado','Ice and cooler','Iced cups with lids','Hot cups with lids','Straws and stickers','# Cart and booth','Cart or table','Canopy or shade','Stoked signage and menu board','Trash bags','Cloths, wipes and sanitizer','Tissues','# Selling','iPad charged, Stoked app open','Power bank and chargers','Cash float and coins','GCash and BPI QR codes'];
+function ckList(){return listOf(setg().checklist,CK_DEFAULT)}
+function ckItems(){return ckList().filter(x=>!x.startsWith('#'))}
+function ckKey(t){return t.trim().toLowerCase()}
+function ckDone(ev){const c=(ev&&ev.check)||{};return ckItems().filter(t=>c[ckKey(t)]).length}
+function renderCheck(){const ev=curEv(),c=(ev&&ev.check)||{},items=ckItems(),done=ckDone(ev),pct=items.length?Math.round(done/items.length*100):0;
+  const b=$('#ckbadge');if(b){const left=items.length-done;b.hidden=!ev||!left||!(ev.date&&ev.date>=today());b.textContent=left}
+  if(!$('#ckList'))return;
+  $('#ckCount').textContent=`${done} of ${items.length} packed`;$('#ckEv').textContent=ev?`${ev.name}${ev.date?', '+fmtD(ev.date):''}`:'Pick the current pop-up in Pop-ups first';
+  $('#ckBar').style.width=pct+'%';$('#ckBar').classList.toggle('full',pct===100);
+  let html='',open=false;for(const line of ckList()){if(line.startsWith('#')){if(open)html+='</div>';html+=`<div class="panel ckgrp"><h3>${esc(line.replace(/^#+\s*/,''))}</h3>`;open=true;continue}
+    if(!open){html+='<div class="panel ckgrp">';open=true}
+    const k=ckKey(line),on=!!c[k];html+=`<button class="ckrow ${on?'on':''}" data-ck="${esc(k)}" ${ev?'':'disabled'}><span class="ckbox">${on?'✓':''}</span><span>${esc(line)}</span></button>`}
+  if(open)html+='</div>';$('#ckList').innerHTML=html||'<p class="mute">No items yet. Tap Edit list.</p>'}
 
 merge();route();render();syncNote();
 
@@ -1164,5 +1201,6 @@ merge();pull();flush();
 }
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).catch(()=>{}));
+
 </script>
 </body></html>
