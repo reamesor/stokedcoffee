@@ -512,6 +512,35 @@ body[data-view=register] .orb{display:none}
   .btn.pri.charge:disabled{background:var(--ink)!important;color:var(--bg)!important;opacity:.3;box-shadow:none}
 }
 @media(min-width:701px) and (max-width:900px){.ticket{height:calc(100dvh - 78px - 76px - env(safe-area-inset-bottom))}.tile{min-height:clamp(120px,16vh,170px)}}
+
+/* Dec 9 mobile fixes: scrollable drawer, iOS date/time inputs, wrapping action rows, no overlapping AI button */
+.side>*{flex-shrink:0}
+.row2>*,.exgrid>*,.trow>*,.rrow>*{min-width:0}
+input[type=date],input[type=time],input[type=datetime-local],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left;line-height:1.2}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]::-webkit-calendar-picker-indicator,input[type=time]::-webkit-calendar-picker-indicator{margin-left:auto}
+.ph{flex-wrap:wrap}
+.ph .btn,.acts .btn{max-width:100%}
+.btn{white-space:normal;text-align:center;line-height:1.2}
+.modal{max-width:100%;overflow-x:hidden}
+.modal .acts{flex-wrap:wrap}
+body.drawer .orb,body:has(#ov.on) .orb,body.aiopen .tabbar~.orb{display:none}
+@media(max-width:900px){
+  .side{height:auto!important;max-height:none;top:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom));z-index:40}
+  body.drawer{overflow:hidden}
+  body.drawer .scrim{z-index:35}
+  .ph .btn{flex:1 1 220px}
+  .modal{padding:20px 16px}
+  #ov{padding:12px;align-items:flex-start;overflow-y:auto}
+}
+@media(max-width:420px){.row2{grid-template-columns:1fr 1fr;gap:10px}.modal .row2 label{font-size:13px}}
+
+@media(min-width:601px) and (max-width:1250px){
+  .stack th,.stack td{padding-left:10px;padding-right:10px}
+  .stack td.r.nw:last-child{white-space:normal}
+  .stack td:last-child:has(.btn){display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-width:120px}
+  .stack td:last-child .btn{min-height:40px;padding:6px 12px}
+}
 </style>
 <script>
 {
