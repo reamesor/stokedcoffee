@@ -128,18 +128,16 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
       <div class="tiles" id="tiles"></div>
     </div>
     <aside class="ticket" id="ticket">
-      <div class="tot"><h3 style="margin:0">Current order</h3><button class="btn ghost small" data-act="clear">Clear</button></div>
+      <div class="tkhead"><h3>Current order</h3><button class="btn ghost sm" data-act="clear">Clear</button></div>
       <div class="lines" id="lines"></div>
-      <div class="row2"><input id="cust" placeholder="Customer name" autocomplete="off"><input id="disc" type="number" inputmode="decimal" min="0" placeholder="Discount ₱"></div>
-      <input id="onote" placeholder="Note (less ice, extra hot…)" autocomplete="off">
-      <div class="seg" id="pay"></div>
-      <div id="cashbox">
-        <input id="tend" type="number" inputmode="decimal" min="0" placeholder="Cash received ₱">
-        <div class="chips" id="quick" style="margin-top:8px"></div>
-        <div class="tot small" style="margin-top:8px"><span class="mute">Change</span><b class="num" id="change" style="font-size:20px">₱0.00</b></div>
+      <div class="tkfoot">
+        <details class="extras" id="extras"><summary><span id="extrasSum">Add name, note or discount</span></summary>
+          <div class="exgrid"><input id="cust" placeholder="Customer name" autocomplete="off"><input id="disc" type="number" inputmode="decimal" min="0" placeholder="Discount ₱"><input id="onote" placeholder="Note (less ice, extra hot)" autocomplete="off"></div></details>
+        <div class="seg" id="pay"></div>
+        <div id="cashbox"><div class="cashrow"><input id="tend" type="number" inputmode="decimal" min="0" placeholder="Cash received ₱"><div class="chg"><span>Change</span><b id="change">₱0.00</b></div></div><div class="quick" id="quick"></div></div>
+        <div class="tktot"><span>Total</span><b id="total">₱0.00</b></div>
+        <button class="btn pri charge" data-act="charge" id="chargeBtn">Charge</button>
       </div>
-      <div class="tot"><span class="mute">Total</span><span class="num" id="total">₱0.00</span></div>
-      <button class="btn pri charge" data-act="charge" id="chargeBtn">Charge</button>
       <div class="last" id="last" hidden></div>
     </aside>
   </div>
@@ -206,9 +204,9 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
   <div class="head"><div><h2>Shop settings</h2><div class="mute">How the admin works for Stoked. Changes sync to every phone. Drinks, ingredients, swaps and pop-up deals are edited on their own pages.</div></div><button class="btn pri" data-act="saveSettings">Save settings</button></div>
   <div class="grid2">
     <div class="panel"><h3>Payments</h3><label>Payment methods, separated by commas<input id="st_pays" placeholder="Cash, BPI, GCash"></label><div class="small mute">"Cash" shows the cash received and change box.</div>
-      <label style="margin-top:12px">Quick cash buttons ₱, separated by commas<input id="st_cash" inputmode="numeric" placeholder="500, 1000"></label></div>
+      <label>Quick cash buttons ₱, separated by commas<input id="st_cash" inputmode="numeric" placeholder="500, 1000"></label></div>
     <div class="panel"><h3>Pricing</h3><label>Target profit margin %<input id="st_margin" type="number" inputmode="numeric" min="5" max="95" placeholder="70"></label><div class="small mute">Used for the suggested price on every drink.</div>
-      <label style="margin-top:12px">Warn me when a drink's margin is below %<input id="st_warn" type="number" inputmode="numeric" min="0" max="95" placeholder="55"></label></div>
+      <label>Warn me when a drink's margin is below %<input id="st_warn" type="number" inputmode="numeric" min="0" max="95" placeholder="55"></label></div>
     <div class="panel"><h3>Expenses</h3><label>Expense categories, separated by commas<textarea id="st_xcats" rows="3"></textarea></label></div>
     <div class="panel"><h3>Where to change the rest</h3>
       <div class="kv"><span>Drinks, prices, recipes, sold out</span><a class="lnk" href="#menu">Menu and costs</a></div>
@@ -424,6 +422,85 @@ body.aiopen .aipanel{display:flex;animation:aiin .18s ease-out}@keyframes aiin{f
   .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
 }
 @media(max-width:600px){.scroll{box-shadow:3px 3px 0 var(--ink)}.stack tr{padding:12px 14px}.stack td{padding-left:7.5em}}
+
+/* Dec 9 spacing pass: aligned form rows, roomier panels, phone-friendly condition and recipe rows */
+.row2{align-items:end;gap:12px}
+.modal .row2 label,.panel .row2 label{justify-content:flex-end}
+.panel>label,.panel>.small+label{margin-top:14px}
+.panel>h3+label{margin-top:12px}
+.panel>label+.small{margin-top:6px}
+#v-settings .grid2{align-items:start}
+#v-settings .panel{display:flex;flex-direction:column;gap:6px}#v-settings .panel h3{margin:0 0 6px}#v-settings .panel>label{margin:0}#v-settings .panel>.small+label,#v-settings .panel>label+label{margin-top:14px}
+.trow{grid-template-columns:minmax(0,1.6fr) 90px minmax(0,1fr) 44px;gap:8px}
+.trow .tt,.rrow select{min-width:0;text-overflow:ellipsis}
+.rrow{gap:8px}
+@media(max-width:600px){
+  .trow{grid-template-columns:minmax(0,1fr) 84px 44px;grid-template-areas:"tt ta x" "tn tn tn";gap:8px;padding:10px 0;border-bottom:1px solid var(--hair,#1112)}
+  .trow .tt{grid-area:tt}.trow .ta{grid-area:ta}.trow .tn{grid-area:tn;grid-column:1/-1}.trow [data-rmterm]{grid-area:x}
+  .trow:first-child{padding-top:0}
+  .rrow{grid-template-columns:minmax(0,1fr) 84px 44px}
+  .modal{padding:20px 16px}
+  .row2{gap:10px}
+}
+
+/* Dec 9 register redesign: order panel fits the screen, clear milk choice, even sizes */
+select{-webkit-appearance:none;appearance:none;padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5' fill='none' stroke='%23111' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;background-size:14px 9px}
+select::-ms-expand{display:none}
+body[data-view=register] .orb{display:none}
+.ticket{padding:0;gap:0;display:flex;flex-direction:column;overflow:hidden}
+.tkhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:2px solid var(--ink)}
+.tkhead h3{margin:0;font-size:22px}
+.lines{max-height:none;flex:1 1 auto;min-height:96px;overflow:auto;padding:4px 20px;gap:0}
+.empty{padding:28px 0;text-align:center;color:var(--mute);font-size:15px}
+.ln{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 0;border-bottom:1px solid var(--hair);text-align:left}
+.ln:last-child{border-bottom:0}
+.lnt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lnt b{display:block;font-size:16px;line-height:1.25}.lnt span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.lnp{font-size:16px;white-space:nowrap}
+.lnb{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.mopt{display:grid;grid-template-columns:1fr 1fr;flex:1 1 auto;max-width:300px;border:2px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.mopt button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:48px;padding:6px 12px;border:0;background:#fffdf8;text-align:left;cursor:pointer;font:inherit;color:var(--ink)}
+.mopt button+button{border-left:2px solid var(--ink)}
+.mopt button b{font-size:14px;font-weight:800;line-height:1.15}.mopt button small{font-size:12px;opacity:.75;line-height:1.2}
+.mopt button.on{background:var(--heavy),var(--or);background-blend-mode:multiply}.mopt button.on small{opacity:.9}
+.ln .qty{display:flex;align-items:center;gap:8px;flex:none}
+.ln .qty button{width:44px;height:44px;font-size:18px}
+.ln .qty span{min-width:24px;text-align:center;font-weight:800;font-size:16px}
+.tkfoot{display:flex;flex-direction:column;gap:12px;padding:16px 20px 20px;border-top:2px solid var(--ink);background:#fffdf8}
+.extras summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border:2px dashed var(--ink);border-radius:var(--r);font-weight:700;font-size:14px}
+.extras summary::-webkit-details-marker{display:none}
+.extras summary::after{content:"+";font-size:20px;font-weight:800}.extras[open] summary::after{content:"−"}
+.extras summary span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.exgrid #onote{grid-column:1/-1}
+#pay.seg{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
+#pay.seg button{min-height:48px;font-size:15px}
+.cashrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.chg{text-align:right;line-height:1.15}.chg span{display:block;font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.06em}.chg b{font-size:20px;white-space:nowrap}
+.quick{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.quick:empty{display:none}
+.quick .btn{min-height:44px;padding:0 6px;font-size:14px;justify-content:center}
+.tktot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:4px}
+.tktot span{font-size:14px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.tktot b{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:34px;line-height:1}
+.charge{min-height:60px;margin:0}
+.last{margin:0 20px 16px}
+/* desktop and iPad: two columns, order panel pinned to the screen height */
+@media(min-width:701px){
+  .reg{grid-template-columns:minmax(0,1fr) clamp(330px,38vw,400px)!important;gap:24px;align-items:start}
+  .ticket{position:sticky!important;top:24px;max-height:calc(100dvh - 48px)}
+  .mbar{display:none!important}
+}
+@media(min-width:701px) and (max-width:900px){
+  .reg{gap:16px}
+  .ticket{top:78px;max-height:calc(100dvh - 78px - 76px - env(safe-area-inset-bottom))}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
+  .tkhead,.tkfoot{padding-left:16px;padding-right:16px}.lines{padding:4px 16px}
+}
+@media(min-width:901px) and (max-width:1200px){.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-height:820px) and (min-width:701px){.tkfoot{gap:10px;padding-top:12px;padding-bottom:14px}.tktot b{font-size:30px}.charge{min-height:54px}.tkhead{padding-top:12px;padding-bottom:12px}}
+@media(max-width:700px){.reg{grid-template-columns:minmax(0,1fr)}.ticket{position:static}.mopt{max-width:none}.lnb{flex-wrap:wrap}}
+.ticket{container-type:inline-size}
+@container (max-width:370px){.mopt button{padding:6px 9px}.mopt button b{font-size:13px}.lnb{gap:8px}.ln .qty{gap:6px}}
 </style>
 <script>
 {
@@ -605,10 +682,10 @@ async function loadRequests(){try{reqs=(await api('/inquiries')).inquiries;
 
 /* ---------- routing ---------- */
 const VIEWS=['agent','overview','register','queue','menu','stock','expenses','events','notes','report','alerts','requests','settings'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.body.dataset.view=v;
   for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);
   for(const a of document.querySelectorAll('#nav a,.tabbar a')){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
-  document.body.classList.remove('drawer');scrollTo(0,0);
+  document.body.classList.remove('drawer');if($('#ov').classList.contains('on'))close();scrollTo(0,0);
   if(v==='settings')renderSettings();if(v==='alerts')loadSignups();if(v==='requests')loadRequests();}
 addEventListener('hashchange',route);
 
@@ -622,16 +699,20 @@ function renderRegister(){
   $('#tiles').innerHTML=its.length?its.map(i=>{const q=sum(cart.filter(c=>c.id===i.id),c=>c.qty);const cm=canMake(i);
     return `<button class="tile ${i.soldOut?'out':''}" data-add="${esc(i.id)}"><b>${esc(i.name)}</b><span class="tf"><span class="p">${peso(i.price)}</span>${i.soldOut?'<span class="st bad">Sold out</span>':cm===Infinity?'':`<span class="st ${cm<5?'bad':''}">${Math.max(0,cm)} left</span>`}</span>${q?`<span class="q">${q}</span>`:''}</button>`}).join('')
     :`<div class="panel">No menu items yet. Add drinks in <a href="#menu">Menu and costs</a>.</div>`;
-  $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';const ms=modsFor(i);return `<div class="ln"><div><b>${esc(i.name)}</b><div class="small mute">${peso(linePrice(c))} each</div>${ms.length?`<div class="mods">${ms.map(m=>`<button class="modchip ${(c.mods||[]).includes(m.id)?'on':''}" data-mod="${ix}:${esc(m.id)}">${esc(m.name)} +${peso(m.price).replace('.00','')}</button>`).join('')}</div>`:''}</div>
-    <div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div><b class="nw r" style="min-width:76px">${peso(linePrice(c)*c.qty)}</b></div>`}).join('')
-    :`<div class="mute small" style="padding:10px 0">Tap a drink to start an order.</div>`;
+  const short=x=>String(x||'').replace(/\s*\(.*?\)\s*/g,' ').trim(),inner=x=>(String(x||'').match(/\((.*?)\)/)||[])[1]||'';
+  $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';const ms=modsFor(i);
+    const opts=ms.map(m=>{const on=(c.mods||[]).includes(m.id),base=ingOf(m.from);return `<div class="mopt" role="group" aria-label="${esc(short(base?.name)||'Option')}"><button class="${on?'':'on'}" data-mod="${ix}:${esc(m.id)}" data-modset="0"><b>${esc(short(base?.name)||'Regular')}</b><small>Included</small></button><button class="${on?'on':''}" data-mod="${ix}:${esc(m.id)}" data-modset="1"><b>${esc(short(m.name))}</b><small>${esc(inner(m.name)||inner(ingOf(m.to)?.name)||'')}${inner(m.name)||inner(ingOf(m.to)?.name)?' ':''}+${peso(m.price).replace('.00','')}</small></button></div>`}).join('');
+    return `<div class="ln"><div class="lnt"><div><b>${esc(i.name)}</b><span>${peso(linePrice(c))} each</span></div><b class="lnp">${peso(linePrice(c)*c.qty)}</b></div>
+    <div class="lnb">${opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div></div>`}).join('')
+    :`<div class="empty">Tap a drink to start an order.</div>`;
+  {const nm=$('#cust').value.trim(),dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[nm,dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add name, note or discount'}
   {const ps=PAYS();if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
   for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
   $('#cashbox').hidden=pay!=='Cash';
   const t=cartTotal();$('#total').textContent=peso(t.total);
   const tend=n($('#tend').value);$('#change').textContent=peso(Math.max(0,tend-t.total));
   const qs=[...new Set([t.total,Math.ceil(t.total/50)*50,Math.ceil(t.total/100)*100,...CASHB().map(n)].filter(x=>x>=t.total&&x>0))].slice(0,5);
-  $('#quick').innerHTML=t.total?qs.map(x=>`<button data-tend="${x}">${x===t.total?'Exact':peso(x).replace('.00','')}</button>`).join(''):'';
+  $('#quick').innerHTML=t.total?qs.slice(0,4).map(x=>`<button class="btn sm" data-tend="${x}">${x===t.total?'Exact':peso(x).replace('.00','')}</button>`).join(''):'';
   $('#chargeBtn').textContent=t.total?`Charge ${peso(t.total)}`:'Charge';$('#chargeBtn').disabled=!cart.length;
   const cnt=sum(cart,c=>c.qty);$('#mbarTxt').textContent=cnt?`${cnt} item${cnt>1?'s':''}, ${peso(t.total)}`:'No items yet';
   const L=$('#last');if(lastSale){L.hidden=false;L.innerHTML=`<b>Order #${lastSale.num} saved</b>${lastSale.pay==='Cash'&&lastSale.change>0?`. Give change: <b>${peso(lastSale.change)}</b>`:''}`}else L.hidden=true;
@@ -842,7 +923,7 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventLi
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.cat){regCat=d.cat;render()}
   else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length);c?c.qty++:cart.push({id:d.add,qty:1,mods:[]});lastSale=null;render()}
-  else if(d.mod){const [ix,mid]=d.mod.split(':');const c=cart[+ix];c.mods=c.mods||[];c.mods=c.mods.includes(mid)?c.mods.filter(x=>x!==mid):[...c.mods,mid];render()}
+  else if(d.mod){const [ix,mid]=d.mod.split(':');const c=cart[+ix];c.mods=(c.mods||[]).filter(x=>x!==mid);if(d.modset!=='0')c.mods.push(mid);render()}
   else if(d.inc){cart[+d.inc].qty++;render()}else if(d.dec){const c=cart[+d.dec];if(--c.qty<=0)cart.splice(+d.dec,1);render()}
   else if(d.pay){pay=d.pay;render()}else if(d.tend){$('#tend').value=d.tend;render()}
   else if(d.act==='clear'){cart.length=0;lastSale=null;render()}else if(d.act==='charge')charge();
@@ -910,7 +991,7 @@ $('#search').addEventListener('input',renderRegister);$('#planCups').addEventLis
 $('#scrim').addEventListener('click',()=>document.body.classList.remove('drawer'));
 document.addEventListener('change',e=>{const c=e.target.closest('[data-notechk]');if(!c)return;const x=S.notes.find(y=>y.id===c.dataset.notechk);if(!x)return;
   const ls=String(x.body).split('\n');const i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x)\]/i,c.checked?'[x]':'[ ]');put('notes',{...x,body:ls.join('\n'),updated:Date.now()})});
-for(const s of['#disc','#tend'])$(s).addEventListener('input',renderRegister);
+for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',renderRegister);
 
 function render(){const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
