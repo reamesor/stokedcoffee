@@ -656,6 +656,19 @@ body[data-view=agent] .orb{display:none!important}
 .ckrow.on .ckbox{background:var(--heavy),var(--or);background-blend-mode:multiply}
 .ckrow.on span:last-child{color:var(--mute);text-decoration:line-through}
 #ck_txt{min-height:320px;font-size:15px;line-height:1.5}
+
+/* Stoked AI on phones and small tablets: a fixed chat screen, no page scrolling; keyboard-aware */
+@media(max-width:900px){
+  body[data-view=agent]{overflow:hidden;overscroll-behavior:none}
+  body[data-view=agent] main{padding:0!important;min-height:0}
+  body[data-view=agent] #v-agent .agent{position:fixed;left:0;right:0;top:var(--toph,64px);bottom:calc(61px + env(safe-area-inset-bottom));height:auto!important;max-width:none;margin:0;padding:12px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));z-index:5}
+  body[data-view=agent] #v-agent .chat{padding:16px 2px}
+  body[data-view=agent] .composer{padding:8px 0 10px}
+  body.kb[data-view=agent] .tabbar,body.kb[data-view=agent] .mbar{display:none!important}
+  body.kb[data-view=agent] #v-agent .agent{top:var(--vvtop,0px);bottom:auto;height:var(--vvh,100dvh)!important;z-index:30;padding-top:calc(12px + env(safe-area-inset-top));background:var(--paper),var(--bg);background-blend-mode:multiply}
+  body.kb[data-view=agent] .aifine{display:none}
+}
+#v-agent .prompts{scroll-padding-left:2px;padding-left:2px}
 </style>
 <script>
 {
@@ -807,7 +820,7 @@ function renderChatInto(el,pr){if(!el)return;
   el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div></div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
-  pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');el.scrollTop=el.scrollHeight}
+  pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=el.scrollHeight}
 async function askAI(q){q=q.trim();if(!q)return;chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Thinking…',pending:true});renderAgent();
   try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply}}
   catch(e){chat[chat.length-1]={role:'assistant',content:(e.status===401?'Please log in again.':e.message)}}
@@ -1195,6 +1208,15 @@ function renderCheck(){const ev=curEv(),c=(ev&&ev.check)||{},items=ckItems(),don
     const k=ckKey(line),on=!!c[k];html+=`<button class="ckrow ${on?'on':''}" data-ck="${esc(k)}" ${ev?'':'disabled'}><span class="ckbox">${on?'✓':''}</span><span>${esc(line)}</span></button>`}
   if(open)html+='</div>';$('#ckList').innerHTML=html||'<p class="mute">No items yet. Tap Edit list.</p>'}
 
+
+/* keyboard and header measurements for the fixed chat screen */
+(function(){const root=document.documentElement;
+  function hdr(){const m=document.querySelector('.mtop');if(m)root.style.setProperty('--toph',Math.round(m.getBoundingClientRect().height)+'px')}
+  function vv(){const v=window.visualViewport;if(!v)return;root.style.setProperty('--vvh',Math.round(v.height)+'px');root.style.setProperty('--vvtop',Math.round(v.offsetTop)+'px')}
+  hdr();vv();addEventListener('resize',()=>{hdr();vv()});if(window.visualViewport){visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv)}
+  document.addEventListener('focusin',e=>{if(e.target.id==='ask'){document.body.classList.add('kb');vv()}});
+  document.addEventListener('focusout',e=>{if(e.target.id==='ask'){document.body.classList.remove('kb');setTimeout(()=>{vv();scrollTo(0,0)},50)}});
+})();
 merge();route();render();syncNote();
 
 merge();pull();flush();
