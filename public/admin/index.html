@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stoked">
 <title>Stoked Admin</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f2eee3"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2eee3"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="/stoked-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/admin/icon-180.png">
 <link rel="manifest" href="/admin/manifest.webmanifest">
@@ -108,11 +108,14 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </section>
 
 <section class="view" id="v-agent">
-  <div class="head"><div><h2>Stoked AI</h2><div class="mute">Your business advisor. It reads today's live numbers: sales, recipe costs, stock, expenses, pop-ups and notes. Advice only; it never changes your data.</div></div><div class="acts"><button class="btn" data-act="agentClear">New chat</button></div></div>
   <div class="agent">
+    <div class="agtop"><div class="agtitle"><span class="agmark">✦</span><b>Stoked AI</b></div><button class="btn sm ghost" data-act="agentClear">New chat</button></div>
     <div class="chat" id="chat"></div>
-    <div class="prompts" id="prompts"></div>
-    <form class="askbar" id="askForm"><textarea id="ask" rows="1" placeholder="Ask about prices, restocking, a pop-up, growing Stoked…"></textarea><button class="btn pri" type="submit">Ask</button></form>
+    <div class="composer">
+      <div class="prompts" id="prompts"></div>
+      <form class="askbar" id="askForm"><textarea id="ask" rows="1" placeholder="Ask Stoked AI" enterkeyhint="send"></textarea><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+      <div class="aifine">Reads your live numbers. Advice only, it never changes your data.</div>
+    </div>
   </div>
 </section>
 
@@ -544,6 +547,88 @@ body.drawer .orb,body:has(#ov.on) .orb,body.aiopen .tabbar~.orb{display:none}
 
 .side .logout{order:10;margin-top:auto;align-self:flex-start;padding:12px;border-top:1px solid var(--hair,#1112);width:100%}
 .side #nav{order:5}
+
+/* App feel: native-style taps, bottom-sheet forms on phones, smooth page changes, safe areas */
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,.btn,a,.tile,.tabbar a,.tabbar button,#nav a,.mopt button,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.view.on{animation:viewin .18s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar a:active,.tabbar button:active,#nav a:active{transform:scale(.96)}
+.tabbar a,.tabbar button{transition:transform .08s}
+main{padding-left:max(var(--gut,16px),env(safe-area-inset-left));padding-right:max(var(--gut,16px),env(safe-area-inset-right))}
+@media(max-width:900px){
+  .tabbar{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .tabbar a,.tabbar button{min-height:58px;font-size:11px;gap:3px}
+  .tabbar i{font-size:21px}
+  .mtop{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+}
+/* phones: forms slide up as bottom sheets with the Save row always reachable */
+@media(max-width:600px){
+  .ov{align-items:flex-end!important;padding:0!important;overflow:hidden!important}
+  .modal{width:100%!important;max-width:none;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:20px 20px 0 0!important;border-bottom:0!important;box-shadow:0 -6px 0 var(--ink)!important;padding:12px 16px 0!important;animation:sheetin .22s ease-out}
+  .modal::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#1113;margin:0 auto 6px;flex:none}
+  .modal>.acts:last-child{position:sticky;bottom:0;z-index:2;margin:6px -16px 0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--ink);justify-content:flex-end}
+  .modal>.acts:last-child .btn{flex:1 1 0;min-height:48px}
+  .modal>.acts:last-child .btn.danger{flex:0 0 auto}
+}
+@keyframes sheetin{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+/* installed app window */
+@media (display-mode:standalone){
+  .ext[href="/"]{display:none}
+  .mtop{padding-top:max(12px,env(safe-area-inset-top))}
+}
+@media (prefers-reduced-motion:reduce){.view.on,.modal{animation:none}}
+
+/* installed app: header runs under the status bar, tab bar runs into the home-indicator area */
+@media(max-width:900px){
+  .mtop{padding-top:calc(10px + env(safe-area-inset-top))!important}
+  .tabbar{padding-bottom:0!important}
+  .tabbar a,.tabbar button{padding-bottom:env(safe-area-inset-bottom);min-height:calc(58px + env(safe-area-inset-bottom))}
+  .tabbar .badge{top:6px}
+  .orb{display:none!important}
+  .mbar{bottom:calc(58px + env(safe-area-inset-bottom))!important}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  #v-register main,body[data-view=register] main{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+
+/* Stoked AI: chat app layout */
+#v-agent .agent{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:0;height:calc(100dvh - 64px)}
+.agtop{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 0 12px;border-bottom:2px solid var(--ink)}
+.agtitle{display:flex;align-items:center;gap:10px}.agtitle b{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:24px;line-height:1}
+.agmark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--heavy),var(--ink);background-blend-mode:multiply;color:var(--or);font-size:16px}
+.agmark.big{width:56px;height:56px;font-size:28px}
+#v-agent .chat{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:none;border:0;box-shadow:none;border-radius:0;padding:20px 2px;gap:18px}
+#v-agent .chat.isempty{justify-content:center}
+.aiempty{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px}
+.aiempty h3{margin:6px 0 0;font-size:28px}.aiempty p{margin:0;color:var(--mute);max-width:340px;font-size:15px}
+#v-agent .msg{max-width:100%;border:0;padding:0;background:none;line-height:1.6;font-size:16px}
+#v-agent .msg.user{align-self:flex-end;max-width:85%;background:#e7e0cf;color:var(--ink);padding:10px 16px;border-radius:20px 20px 6px 20px}
+#v-agent .msg.assistant .who{color:var(--mute);letter-spacing:.06em;font-size:11px;margin-bottom:6px}
+#v-agent .msg.pending div{color:var(--mute);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.composer{flex:none;display:flex;flex-direction:column;gap:10px;padding:10px 0 4px}
+#v-agent .prompts{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px;padding:2px 0 4px;margin:0 -2px}
+#v-agent .prompts::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;background:#fffdf8;font:700 14px Archivo,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip:active{background:var(--heavy),var(--or);background-blend-mode:multiply}
+#v-agent .askbar{display:flex;align-items:flex-end;gap:8px;background:#fffdf8;border:2px solid var(--ink);border-radius:26px;padding:6px 6px 6px 16px;box-shadow:3px 3px 0 var(--ink)}
+#v-agent .askbar textarea{flex:1;border:0;background:none;outline:none;resize:none;min-height:40px;max-height:140px;padding:9px 0;font-size:16px;line-height:1.4;box-shadow:none}
+#v-agent .askbar textarea:focus{outline:none}
+.send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--heavy),var(--or);background-blend-mode:multiply;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.send:active{transform:scale(.94)}
+.aifine{text-align:center;font-size:12px;color:var(--mute)}
+@media(max-width:900px){
+  body[data-view=agent] main{padding-top:12px!important;padding-bottom:0!important}
+  #v-agent .agent{height:calc(100dvh - 72px - env(safe-area-inset-top) - 58px - env(safe-area-inset-bottom) - 12px)}
+  .composer{padding-bottom:10px}
+}
+@media(min-width:901px){body[data-view=agent] main{padding-top:24px;padding-bottom:16px}#v-agent .agent{height:calc(100dvh - 40px)}}
+
+#v-agent .prompts[hidden]{display:none}
+body[data-view=agent] .orb{display:none!important}
+.tabbar a,.tabbar button{white-space:nowrap}
 </style>
 <script>
 {
@@ -681,15 +766,19 @@ function snapshot(){const ev=curEv(),L=[];const st=id=>stats(id);
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,3}\s?(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*•]\s+(.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>')}
 function renderAgent(){for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
 function renderChatInto(el,pr){if(!el)return;
-  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}">${m.role==='assistant'?'<span class="who">Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div></div>`).join(''):'<div class="msg assistant"><span class="who">Stoked AI</span><div>Hi! Ask me anything about Stoked: prices, restocking, how a pop-up went, or how to grow. I read your live numbers.</div></div>';
-  pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="btn sm" data-ask="${esc(q)}">${esc(q)}</button>`).join('');el.scrollTop=el.scrollHeight}
+  const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
+  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div></div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
+  el.classList.toggle('isempty',!chat.length);
+  pr.hidden=!!chat.length&&pr.id!=='prompts2';
+  pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');el.scrollTop=el.scrollHeight}
 async function askAI(q){q=q.trim();if(!q)return;chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Thinking…',pending:true});renderAgent();
   try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply}}
   catch(e){chat[chat.length-1]={role:'assistant',content:(e.status===401?'Please log in again.':e.message)}}
   try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
-$('#askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value;$('#ask').value='';askAI(v)});
+$('#askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value;$('#ask').value='';$('#ask').style.height='';askAI(v)});
 $('#askForm2').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask2').value;$('#ask2').value='';askAI(v)});
 $('#ask2').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm2').requestSubmit()}});
+$('#ask').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'});
 $('#ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm').requestSubmit()}});
 
 /* ---------- notes ---------- */
