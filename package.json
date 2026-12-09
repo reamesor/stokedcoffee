@@ -11,7 +11,7 @@
     "test:menu": "node tests/menu.test.mjs",
     "test:scroll": "node tests/scroll.test.mjs",
     "test:logo": "node tests/logo.test.mjs",
-    "deploy": "next build && npx wrangler pages deploy --branch main"
+    "deploy": "next build && CLOUDFLARE_ACCOUNT_ID=ed879f53b040b282df1907f7c381ae59 npx wrangler pages deploy --branch main"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

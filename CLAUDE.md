@@ -7,7 +7,8 @@
 - Admin POS at `/admin` in `public/admin/index.html` (one file: HTML, CSS, JS). Used daily by Nofah on her iPhone, so phone first, 44px touch targets.
 - API in `functions/api/` (Cloudflare Pages Functions), database Cloudflare D1 `stoked-db` (tables in `schema.sql`), shared code in `lib/`.
 - Stoked AI advisor: `functions/api/admin/agent.js` (Cloudflare Workers AI, free tier, read-only advice).
-- Hosting: Cloudflare Pages, reamesor@gmail.com account (never the Woods Group Cloudflare). Live at https://stokedcoffee.pages.dev
+- Hosting: Cloudflare Pages, reamesor@gmail.com account id ed879f53b040b282df1907f7c381ae59 (never the Woods Group Cloudflare). Live at https://stokedcoffee.pages.dev
+- Deploys are pinned to that account id: GitHub Actions uses the CLOUDFLARE_API_TOKEN secret (a token made in the personal account), and `npm run deploy` sets CLOUDFLARE_ACCOUNT_ID. No `wrangler login` needed. Do not use the Cloudflare dashboard Git integration (the Cloudflare GitHub App is linked to the Woods Group account); GitHub Actions is the deploy path.
 
 ## How to work here
 - Before editing: `git pull` (changes also come from the claude.ai chat).
