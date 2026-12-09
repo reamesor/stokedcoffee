@@ -761,7 +761,7 @@ tr.secrow td{background:var(--ink)!important;color:var(--bg);font-weight:800;let
 const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods'};
 const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[]};
 const PARTNERS=['Nofah','Maerianne'];
-const EXP_CATS=['Stock purchase','Equipment','Ingredients','Cups and supplies','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
+const EXP_CATS=['Stock purchase','Equipment','Extra ingredients','Cups and supplies','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
 let loaded=false;
 const cart=[];let regCat='All',pay='Cash',lastSale=null,repEv='';
 const $=s=>document.querySelector(s);
@@ -777,7 +777,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clea
 
 const setg=()=>S.sets.find(x=>x.id==='main')||{};
 const listOf=(v,d)=>Array.isArray(v)&&v.length?v:d;
-const PAYS=()=>listOf(setg().pays,['Cash','BPI','GCash']),CASHB=()=>listOf(setg().cashBtns,[500,1000]),XCATS=()=>[...new Set([...listOf(setg().expCats,EXP_CATS),'Stock purchase','Equipment'])];
+const PAYS=()=>listOf(setg().pays,['Cash','BPI','GCash']),CASHB=()=>listOf(setg().cashBtns,[500,1000]),XCATS=()=>[...new Set([...listOf(setg().expCats,EXP_CATS).map(c=>c==='Ingredients'?'Extra ingredients':c),'Stock purchase','Equipment'])];
 const OUTSIDE=['Stock purchase','Equipment'];
 const TGT=()=>n(setg().margin)||70,WARN=()=>setg().warnMargin===''||setg().warnMargin==null?55:n(setg().warnMargin);
 function renderData(){const el=$('#st_sync');if(!el)return;const p=Object.keys(outbox).length;el.textContent=p?`${p} change${p>1?'s':''} waiting to upload${online?'':' (offline)'}`:'All changes saved';el.style.color=p?'var(--bad)':'var(--good)';
@@ -1137,7 +1137,7 @@ function renderExp(){const evs=expEvF==='all'?S.exps:S.exps.filter(x=>x.event===
   const tot=sum(evs,x=>x.amount),gear=sum(evs.filter(x=>x.cat==='Equipment'),x=>x.amount),stk=sum(evs.filter(x=>x.cat==='Stock purchase'),x=>x.amount),run=tot-gear-stk;
   const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
   const owe=evs.filter(x=>x.paid===false),oweT=sum(owe,x=>x.amount);
-  $('#expSum').innerHTML=kk('All spending',peso(tot),evs.length+' expenses'+(oweT?`, <b style="color:var(--bad)">${peso(oweT)} still to pay</b>`:''))+kk('Pop-up costs',peso(run),'Taken out of profit')+kk('Equipment',peso(gear),'One-time, lasts many pop-ups')+kk('Stock purchases',peso(stk),'Counted when drinks sell');
+  $('#expSum').innerHTML=kk('All spending',peso(tot),evs.length+' expenses'+(oweT?`, <b style="color:var(--bad)">${peso(oweT)} still to pay</b>`:''))+kk('Pop-up costs',peso(run),'Taken out of profit')+kk('Equipment',peso(gear),'One-time, lasts many pop-ups')+kk('Stock purchases',peso(stk),'Goes into Inventory');
   const by={};for(const x of evs)by[x.cat]=(by[x.cat]||0)+n(x.amount);const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $('#expBreak').innerHTML=`<div class="ph"><h3>Where the money went</h3><span class="small mute">${expEvF==='all'?'All pop-ups':esc(evName(expEvF))}</span></div>`+(rows.length?bars(rows,peso):'<div class="mute">No expenses yet.</div>');
   $('#expCats').innerHTML=(owe.length?`<button class="chip topaychip ${expCat==='To pay'?'on':''}" data-expcat="To pay">To pay ${peso(oweT).replace('.00','')}</button>`:'')+['All',...rows.map(r=>r[0])].map(c=>`<button class="chip ${c===expCat?'on':''}" data-expcat="${esc(c)}">${esc(c)}${c==='All'?'':' '+peso(by[c]).replace('.00','')}</button>`).join('');
@@ -1148,10 +1148,12 @@ function renderExp(){const evs=expEvF==='all'?S.exps:S.exps.filter(x=>x.event===
 }
 function expForm(x){x=x||{id:uid(),date:today(),cat:'Ice',desc:'',amount:'',event:curEv()?.id||'',ts:Date.now()};const ex=S.exps.some(e=>e.id===x.id);
   modal(`<h3>${ex?'Edit':'New'} expense</h3><div class="row2"><label>Date<input id="x_date" type="date" value="${esc(x.date)}"></label><label>Amount ₱<input id="x_amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.amount)}"></label></div>
-  <label>Category<select id="x_cat">${XCATS().map(c=>`<option ${c===x.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+  <label>Category<select id="x_cat">${XCATS().map(c=>`<option ${c===(x.cat==='Ingredients'?'Extra ingredients':x.cat)?'selected':''}>${c}</option>`).join('')}</select></label><div class="small mute" id="x_cathint"></div>
   <label>Description<input id="x_desc" value="${esc(x.desc)}" placeholder="2 bags of ice from 7-Eleven"></label><label>Pop-up<select id="x_ev">${evOpts(x.event)}</select></label>
   <div class="seg paid" id="x_paidseg"><button type="button" data-paidpick="1" class="${x.paid!==false?'on':''}">Paid</button><button type="button" data-paidpick="0" class="${x.paid===false?'on':''}">Not paid yet</button></div>
   <div class="acts">${ex?`<button class="btn danger" data-delexp="${x.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveexp="${x.id}">Save</button></div>`);
+  const H={'Stock purchase':'Packs that go into Inventory. Add them in Inventory too. Not taken out of profit, counted per cup when drinks sell.','Extra ingredients':'Small ingredients used up at this pop-up that are not in Inventory, like dried orange. Taken out of profit.','Equipment':'Things you keep and reuse. Not taken out of profit.'};
+  const hint=()=>{$('#x_cathint').textContent=H[$('#x_cat').value]||''};$('#x_cat').addEventListener('change',hint);hint();
 }
 
 /* ---------- events ---------- */
@@ -1164,7 +1166,7 @@ function renderEvents(){const cur=setg().currentEvent;const es=[...S.events].sor
    <div class="kv"><span>On the website</span><b>${setg().publicEvent===e.id?(e.date?'Yes, this is the next drop':'Yes, but set a date'):'No'}</b></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${e.id!==cur?`<button class="btn" data-setcur="${e.id}">Set as current</button>`:''}${setg().publicEvent!==e.id?`<button class="btn" data-setpub="${e.id}">Show on website</button>`:''}<button class="btn pri" data-evdetail="${e.id}">Open costs</button><button class="btn" data-edit-ev="${e.id}">Edit and cash count</button><button class="btn ghost" data-rep="${e.id}">Report</button></div></div>`}).join('')||'<div class="panel">No pop-ups yet. Add your first one.</div>';
 }
-const EV_SECTIONS=[['Staffing',['Staff'],'Staff pay for this pop-up'],['Booth and fair',['Booth or venue'],'Spot, table, booth or fair fees you pay'],['Transport',['Transport'],'Gas, Grab, parking'],['Marketing',['Marketing'],'Prints, posts, freebies'],['Ice and quick buys',['Ice','Ingredients','Cups and supplies'],'Small buys on the day'],['Other',['Other'],''],['Equipment',['Equipment'],'One-time, not taken out of profit'],['Stock purchases',['Stock purchase'],'Counted as ingredients when drinks sell']];
+const EV_SECTIONS=[['Staffing',['Staff'],'Staff pay for this pop-up'],['Booth and fair',['Booth or venue'],'Spot, table, booth or fair fees you pay'],['Transport',['Transport'],'Gas, Grab, parking'],['Marketing',['Marketing'],'Prints, posts, freebies'],['Ice and quick buys',['Ice','Extra ingredients','Ingredients','Cups and supplies'],'Small buys on the day'],['Other',['Other'],''],['Equipment',['Equipment'],'One-time, not taken out of profit'],['Stock purchases',['Stock purchase'],'Counted as ingredients when drinks sell']];
 const DENOMS=[1000,500,200,100,50,20,10,5,1];
 function suggestFloat(e){const g=goalOf(e)||{max:60};const cashOrders=Math.ceil(g.max*0.5);
   // most cash customers pay with ₱200, ₱500 or ₱1,000; keep enough small bills for about a third of them at once
@@ -1302,7 +1304,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     confirmBox(used.length?`${g.name} is in ${used.join(', ')}. Delete anyway?`:`Delete ${g.name}?`,'Delete',()=>del('ingredients',g.id))}
   else if(d.dorestock){const g=ingOf(d.dorestock),pk=n($('#rs_packs').value),paid=n($('#rs_paid').value);if(pk<=0){toast('Enter how many packs');return}
     const o={...g,stock:onHand(g)+pk*n(g.packSize),stockAt:Date.now()};if($('#rs_cost').checked&&paid>0)o.packCost=+(paid/pk).toFixed(2);put('ingredients',o);
-    if($('#rs_exp').checked&&paid>0)put('expenses',{id:uid(),date:today(),cat:'Ingredients',desc:`Restock: ${pk} × ${g.name}`,amount:paid,event:$('#rs_ev').value,ts:Date.now()});close();toast(`${g.name} restocked`)}
+    if($('#rs_exp').checked&&paid>0)put('expenses',{id:uid(),date:today(),cat:'Stock purchase',desc:`Restock: ${pk} × ${g.name}`,amount:paid,event:$('#rs_ev').value,ts:Date.now()});close();toast(`${g.name} restocked`)}
   else if(d.act==='newExp')expForm();else if(d.editExp)expForm(S.exps.find(x=>x.id===d.editExp));
   else if(d.saveexp){const amt=n($('#x_amt').value);if(amt<=0){toast('Enter the amount');return}const old=S.exps.find(x=>x.id===d.saveexp)||{ts:Date.now()};
     put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value,paid:!document.querySelector('#x_paidseg [data-paidpick="0"].on')});close();if(evdReturn){const r=evdReturn;evdReturn=null;evDetail(r)}}
