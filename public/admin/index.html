@@ -183,6 +183,9 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 
 <section class="view" id="v-expenses">
   <div class="head"><div><h2>Expenses</h2><div class="mute">Booth fees, transport, ice runs, equipment, anything outside recipe costs.</div></div><button class="btn pri" data-act="newExp">Add expense</button></div>
+  <div class="kpis" id="expSum"></div>
+  <div class="panel" id="expBreak" style="margin-bottom:16px"></div>
+  <div class="expbar"><div class="chips" id="expCats"></div><select id="expEv" aria-label="Pop-up"></select></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Pop-up</th><th class="r">Amount</th><th></th></tr></thead><tbody id="expRows"></tbody></table></div>
 </section>
 
@@ -214,6 +217,11 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <div class="panel"><h3>Pricing</h3><label>Target profit margin %<input id="st_margin" type="number" inputmode="numeric" min="5" max="95" placeholder="70"></label><div class="small mute">Used for the suggested price on every drink.</div>
       <label>Warn me when a drink's margin is below %<input id="st_warn" type="number" inputmode="numeric" min="0" max="95" placeholder="55"></label></div>
     <div class="panel"><h3>Expenses</h3><label>Expense categories, separated by commas<textarea id="st_xcats" rows="3"></textarea></label></div>
+    <div class="panel"><h3>Your data</h3><div class="small mute">Every order, expense and change is saved online and shared between your devices. With no signal it is kept on this device and sent as soon as you are back online.</div>
+      <div class="kv"><span>Status</span><b id="st_sync">Checking…</b></div>
+      <div class="kv"><span>Saved online</span><b id="st_counts"></b></div>
+      <div class="acts" style="margin-top:10px;justify-content:flex-start"><button class="btn" data-act="backup">Download full backup</button><button class="btn ghost" data-act="copyCsv">Copy orders CSV</button></div>
+      <div class="small mute" style="margin-top:6px">Tip: download a backup after every pop-up and keep it in Google Drive.</div></div>
     <div class="panel"><h3>Where to change the rest</h3>
       <div class="kv"><span>Drinks, prices, recipes, sold out</span><a class="lnk" href="#menu">Menu and costs</a></div>
       <div class="kv"><span>Oat milk and other swaps</span><a class="lnk" href="#menu">Menu and costs</a></div>
@@ -694,6 +702,13 @@ td.enough{min-width:170px;white-space:normal}td.enough b{display:block;font-size
 .ingcalc{margin-top:6px;padding:10px 12px;border:2px dashed var(--ink);border-radius:var(--r);font-size:14px;line-height:1.5;background:#fffdf8}
 .ingcalc b{font-weight:800}
 .conv{color:var(--mute);font-weight:600;font-size:.88em}
+
+.expbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.expbar .chips{display:flex;flex-wrap:wrap;gap:8px}.expbar select{width:auto;min-width:200px}
+.chip.on{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.expbar .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}.expbar select{width:100%}}
+
+@media(min-width:601px) and (max-width:1100px){#v-stock .stack th:nth-child(3),#v-stock .stack td:nth-child(3),#v-stock .stack th:nth-child(4),#v-stock .stack td:nth-child(4){display:none}td.enough{min-width:140px}}
 </style>
 <script>
 {
@@ -719,7 +734,9 @@ const listOf=(v,d)=>Array.isArray(v)&&v.length?v:d;
 const PAYS=()=>listOf(setg().pays,['Cash','BPI','GCash']),CASHB=()=>listOf(setg().cashBtns,[500,1000]),XCATS=()=>[...new Set([...listOf(setg().expCats,EXP_CATS),'Stock purchase','Equipment'])];
 const OUTSIDE=['Stock purchase','Equipment'];
 const TGT=()=>n(setg().margin)||70,WARN=()=>setg().warnMargin===''||setg().warnMargin==null?55:n(setg().warnMargin);
-function renderSettings(){const g=setg();$('#st_pays').value=PAYS().join(', ');$('#st_cash').value=CASHB().join(', ');$('#st_margin').value=TGT();$('#st_warn').value=WARN();$('#st_xcats').value=XCATS().join(', ')}
+function renderData(){const el=$('#st_sync');if(!el)return;const p=Object.keys(outbox).length;el.textContent=p?`${p} change${p>1?'s':''} waiting to upload${online?'':' (offline)'}`:'All changes saved';el.style.color=p?'var(--bad)':'var(--good)';
+  $('#st_counts').textContent=`${S.orders.length} orders, ${S.exps.length} expenses, ${S.ings.length} ingredients, ${S.items.length} menu items, ${S.notes.length} notes`}
+function renderSettings(){renderData();const g=setg();$('#st_pays').value=PAYS().join(', ');$('#st_cash').value=CASHB().join(', ');$('#st_margin').value=TGT();$('#st_warn').value=WARN();$('#st_xcats').value=XCATS().join(', ')}
 const curEv=()=>S.events.find(e=>e.id===setg().currentEvent)||null;
 const ingOf=id=>S.ings.find(i=>i.id===id);
 const itemOf=id=>S.items.find(i=>i.id===id);
@@ -786,7 +803,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
   $('#ovTitle').textContent=ev?ev.name:'Overview';$('#ovSub').textContent=ev?`${ev.date?fmtD(ev.date):'Date not set'}${ev.loc?', '+ev.loc:''}`:'Pick the current pop-up in Pop-ups to see today here.';
   const k=(l,v,x='')=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
-  $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+k('Net profit',peso(s.net),'Each partner '+peso(s.net/2));
+  $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+(s.os.length?k('Net profit',peso(s.net),'Each partner '+peso(s.net/2)):k('Spent so far',peso(s.exp+eventFixed(ev||{})),s.exp?`Profit starts once cups sell${cupProfit(ev)>0?`, about ${Math.ceil((s.exp+eventFixed(ev||{}))/cupProfit(ev))} cups to cover it`:''}`:'Nothing spent yet'));
   {const rEl=$('#ovReady');if(rEl){if(ev&&ev.date&&ev.date>=today()&&!s.os.length){
     const used=new Set();for(const i of S.items)if(i.active!==false)for(const r of i.recipe||[])used.add(r.ing);
     const ings=S.ings.filter(g=>used.has(g.id)),noStock=ings.filter(g=>onHand(g)<=0),noSize=ings.filter(g=>!n(g.packSize)),days=Math.round((new Date(ev.date+'T00:00:00+08:00')-new Date(today()+'T00:00:00+08:00'))/864e5);
@@ -1051,9 +1068,18 @@ function restockForm(g){const evs=evOpts(curEv()?.id||'');
 /* ---------- expenses ---------- */
 const evName=id=>S.events.find(e=>e.id===id)?.name||'General';
 const evOpts=sel=>`<option value="">General (not tied to a pop-up)</option>`+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.name)}</option>`).join('');
-function renderExp(){const xs=[...S.exps].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||n(b.ts)-n(a.ts));
+let expCat='All',expEvF='all';
+function renderExp(){const evs=expEvF==='all'?S.exps:S.exps.filter(x=>x.event===expEvF);
+  const tot=sum(evs,x=>x.amount),gear=sum(evs.filter(x=>x.cat==='Equipment'),x=>x.amount),stk=sum(evs.filter(x=>x.cat==='Stock purchase'),x=>x.amount),run=tot-gear-stk;
+  const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
+  $('#expSum').innerHTML=kk('All spending',peso(tot),evs.length+' expenses')+kk('Pop-up costs',peso(run),'Taken out of profit')+kk('Equipment',peso(gear),'One-time, lasts many pop-ups')+kk('Stock purchases',peso(stk),'Counted when drinks sell');
+  const by={};for(const x of evs)by[x.cat]=(by[x.cat]||0)+n(x.amount);const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $('#expBreak').innerHTML=`<div class="ph"><h3>Where the money went</h3><span class="small mute">${expEvF==='all'?'All pop-ups':esc(evName(expEvF))}</span></div>`+(rows.length?bars(rows,peso):'<div class="mute">No expenses yet.</div>');
+  $('#expCats').innerHTML=['All',...rows.map(r=>r[0])].map(c=>`<button class="chip ${c===expCat?'on':''}" data-expcat="${esc(c)}">${esc(c)}${c==='All'?'':' '+peso(by[c]).replace('.00','')}</button>`).join('');
+  {const sel=$('#expEv');const k=S.events.map(e=>e.id+e.name).join();if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML='<option value="all">All pop-ups</option>'+S.events.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')+'<option value="">Not linked to a pop-up</option>'}sel.value=expEvF}
+  const xs=evs.filter(x=>expCat==='All'||x.cat===expCat).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||n(b.ts)-n(a.ts));
   $('#expRows').innerHTML=xs.map(x=>`<tr><td class="nw">${fmtD(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.desc)}</td><td>${esc(evName(x.event))}</td><td class="r nw"><b>${peso(x.amount)}</b></td><td class="r"><button class="btn ghost" data-edit-exp="${x.id}">Edit</button></td></tr>`).join('')
-   +(xs.length?`<tr><td colspan="4"><b>Total</b></td><td class="r nw"><b>${peso(sum(xs,x=>x.amount))}</b></td><td></td></tr>`:'<tr><td colspan="6" class="mute">No expenses logged yet.</td></tr>');
+   +(xs.length?`<tr><td colspan="4"><b>${expCat==='All'?'Total':esc(expCat)+' total'}</b></td><td class="r nw"><b>${peso(sum(xs,x=>x.amount))}</b></td><td></td></tr>`:'<tr><td colspan="6" class="mute">No expenses logged yet.</td></tr>');
 }
 function expForm(x){x=x||{id:uid(),date:today(),cat:'Ice',desc:'',amount:'',event:curEv()?.id||'',ts:Date.now()};const ex=S.exps.some(e=>e.id===x.id);
   modal(`<h3>${ex?'Edit':'New'} expense</h3><div class="row2"><label>Date<input id="x_date" type="date" value="${esc(x.date)}"></label><label>Amount ₱<input id="x_amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.amount)}"></label></div>
@@ -1215,6 +1241,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
   else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order #${o.num}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
   else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
+  else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
+  else if(d.act==='backup'){const data={app:'Stoked Admin',exported:new Date().toISOString(),items:S.items,ingredients:S.ings,orders:S.orders,expenses:S.exps,events:S.events,settings:S.sets,notes:S.notes,mods:S.mods};const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`stoked-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
     put('notes',{id:uid(),title:`Shopping list for ${cups} cups${curEv()?', '+curEv().name:''}`,body:body+`\n\nTotal: ${peso(el._cost||0)}`,pinned:true,updated:Date.now()});toast('Saved to Notes');location.hash='notes'}
   else if(d.goto){location.hash=d.goto}
@@ -1227,7 +1255,7 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-notechk]'
   const ls=String(x.body).split('\n');const i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x)\]/i,c.checked?'[x]':'[ ]');put('notes',{...x,body:ls.join('\n'),updated:Date.now()})});
 for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',renderRegister);
 
-function render(){renderCheck();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';$('#evname2').textContent=ev?ev.name:'No pop-up';
+function render(){renderCheck();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).length;$('#lowbadge').hidden=!low;$('#lowbadge').textContent=low;
   $('#conn2').className=$('#conn').className;
@@ -1261,6 +1289,7 @@ function renderCheck(){const ev=curEv(),c=(ev&&ev.check)||{},items=ckItems(),don
 })();
 
 if('IntersectionObserver' in window){const tk=document.getElementById('ticket');if(tk)new IntersectionObserver(es=>{document.body.classList.toggle('tkvis',es[0].isIntersecting)},{threshold:.15}).observe(tk)}
+document.getElementById('expEv')?.addEventListener('change',e=>{expEvF=e.target.value;renderExp()});
 merge();route();render();syncNote();
 
 merge();pull();flush();
