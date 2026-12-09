@@ -1,0 +1,3 @@
+-- Link the staff cost (2 x ₱800) to the Sonnet Music pop-up. Safe to run twice.
+UPDATE docs SET data=json_set(data,'$.event',(SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE 'sonnet music%' ORDER BY updated DESC LIMIT 1)), updated=CAST(strftime('%s','now') AS INTEGER)*1000
+  WHERE col='expenses' AND id='staff-current' AND deleted=0 AND (SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE 'sonnet music%' ORDER BY updated DESC LIMIT 1) IS NOT NULL AND IFNULL(json_extract(data,'$.event'),'')<>(SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE 'sonnet music%' ORDER BY updated DESC LIMIT 1);
