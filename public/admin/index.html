@@ -669,6 +669,15 @@ body[data-view=agent] .orb{display:none!important}
   body.kb[data-view=agent] .aifine{display:none}
 }
 #v-agent .prompts{scroll-padding-left:2px;padding-left:2px}
+
+/* App bars: solid cream that matches the iPhone status bar exactly, so the top reads as one clean bar */
+@media(max-width:900px){
+  html{background:#f2eee3}
+  .mtop{background:#f2eee3!important;background-image:none!important;border-bottom:3px solid var(--ink);box-shadow:none;min-height:calc(64px + env(safe-area-inset-top));padding-bottom:10px}
+  .mtop img{height:44px}
+  .tabbar{background:#f2eee3!important;background-image:none!important}
+  .tabbar a.on,.tabbar button.on{background:var(--heavy),var(--or)!important;background-blend-mode:multiply!important}
+}
 </style>
 <script>
 {
