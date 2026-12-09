@@ -725,6 +725,11 @@ td.enough{min-width:170px;white-space:normal}td.enough b{display:block;font-size
 #tipbox{position:fixed;z-index:200;padding:10px 12px;background:var(--ink);color:#f2eee3;border-radius:10px;font:500 13px/1.45 Archivo,sans-serif;white-space:pre-line;box-shadow:0 6px 18px #0004;pointer-events:none;text-align:left}
 #tipbox[hidden]{display:none}
 th .tip{color:inherit}
+
+.seg.paid{margin:4px 0 12px}
+.topay{margin-top:4px;border:2px solid var(--bad);color:var(--bad);background:#fff3f0;border-radius:999px;padding:2px 10px;min-height:28px;font:800 12px Archivo,sans-serif;cursor:pointer}
+.topay:hover{background:var(--bad);color:#fff}
+.topaychip{border-color:var(--bad)!important;color:var(--bad)}.topaychip.on{background:var(--bad)!important;color:#fff!important}
 </style>
 <script>
 {
@@ -1098,19 +1103,21 @@ let expCat='All',expEvF='all';
 function renderExp(){const evs=expEvF==='all'?S.exps:S.exps.filter(x=>x.event===expEvF);
   const tot=sum(evs,x=>x.amount),gear=sum(evs.filter(x=>x.cat==='Equipment'),x=>x.amount),stk=sum(evs.filter(x=>x.cat==='Stock purchase'),x=>x.amount),run=tot-gear-stk;
   const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
-  $('#expSum').innerHTML=kk('All spending',peso(tot),evs.length+' expenses')+kk('Pop-up costs',peso(run),'Taken out of profit')+kk('Equipment',peso(gear),'One-time, lasts many pop-ups')+kk('Stock purchases',peso(stk),'Counted when drinks sell');
+  const owe=evs.filter(x=>x.paid===false),oweT=sum(owe,x=>x.amount);
+  $('#expSum').innerHTML=kk('All spending',peso(tot),evs.length+' expenses'+(oweT?`, <b style="color:var(--bad)">${peso(oweT)} still to pay</b>`:''))+kk('Pop-up costs',peso(run),'Taken out of profit')+kk('Equipment',peso(gear),'One-time, lasts many pop-ups')+kk('Stock purchases',peso(stk),'Counted when drinks sell');
   const by={};for(const x of evs)by[x.cat]=(by[x.cat]||0)+n(x.amount);const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $('#expBreak').innerHTML=`<div class="ph"><h3>Where the money went</h3><span class="small mute">${expEvF==='all'?'All pop-ups':esc(evName(expEvF))}</span></div>`+(rows.length?bars(rows,peso):'<div class="mute">No expenses yet.</div>');
-  $('#expCats').innerHTML=['All',...rows.map(r=>r[0])].map(c=>`<button class="chip ${c===expCat?'on':''}" data-expcat="${esc(c)}">${esc(c)}${c==='All'?'':' '+peso(by[c]).replace('.00','')}</button>`).join('');
+  $('#expCats').innerHTML=(owe.length?`<button class="chip topaychip ${expCat==='To pay'?'on':''}" data-expcat="To pay">To pay ${peso(oweT).replace('.00','')}</button>`:'')+['All',...rows.map(r=>r[0])].map(c=>`<button class="chip ${c===expCat?'on':''}" data-expcat="${esc(c)}">${esc(c)}${c==='All'?'':' '+peso(by[c]).replace('.00','')}</button>`).join('');
   {const sel=$('#expEv');const k=S.events.map(e=>e.id+e.name).join();if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML='<option value="all">All pop-ups</option>'+S.events.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')+'<option value="">Not linked to a pop-up</option>'}sel.value=expEvF}
-  const xs=evs.filter(x=>expCat==='All'||x.cat===expCat).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||n(b.ts)-n(a.ts));
-  $('#expRows').innerHTML=xs.map(x=>`<tr><td class="nw">${fmtD(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.desc)}</td><td>${esc(evName(x.event))}</td><td class="r nw"><b>${peso(x.amount)}</b></td><td class="r"><button class="btn ghost" data-edit-exp="${x.id}">Edit</button></td></tr>`).join('')
+  const xs=evs.filter(x=>expCat==='All'||(expCat==='To pay'?x.paid===false:x.cat===expCat)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||n(b.ts)-n(a.ts));
+  $('#expRows').innerHTML=xs.map(x=>`<tr><td class="nw">${fmtD(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.desc)}</td><td>${esc(evName(x.event))}</td><td class="r nw"><b>${peso(x.amount)}</b>${x.paid===false?`<div><button class="topay" data-markpaid="${x.id}" title="Tap when paid">To pay</button></div>`:''}</td><td class="r"><button class="btn ghost" data-edit-exp="${x.id}">Edit</button></td></tr>`).join('')
    +(xs.length?`<tr><td colspan="4"><b>${expCat==='All'?'Total':esc(expCat)+' total'}</b></td><td class="r nw"><b>${peso(sum(xs,x=>x.amount))}</b></td><td></td></tr>`:'<tr><td colspan="6" class="mute">No expenses logged yet.</td></tr>');
 }
 function expForm(x){x=x||{id:uid(),date:today(),cat:'Ice',desc:'',amount:'',event:curEv()?.id||'',ts:Date.now()};const ex=S.exps.some(e=>e.id===x.id);
   modal(`<h3>${ex?'Edit':'New'} expense</h3><div class="row2"><label>Date<input id="x_date" type="date" value="${esc(x.date)}"></label><label>Amount ₱<input id="x_amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.amount)}"></label></div>
   <label>Category<select id="x_cat">${XCATS().map(c=>`<option ${c===x.cat?'selected':''}>${c}</option>`).join('')}</select></label>
   <label>Description<input id="x_desc" value="${esc(x.desc)}" placeholder="2 bags of ice from 7-Eleven"></label><label>Pop-up<select id="x_ev">${evOpts(x.event)}</select></label>
+  <div class="seg paid" id="x_paidseg"><button type="button" data-paidpick="1" class="${x.paid!==false?'on':''}">Paid</button><button type="button" data-paidpick="0" class="${x.paid===false?'on':''}">Not paid yet</button></div>
   <div class="acts">${ex?`<button class="btn danger" data-delexp="${x.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveexp="${x.id}">Save</button></div>`);
 }
 
@@ -1227,7 +1234,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if($('#rs_exp').checked&&paid>0)put('expenses',{id:uid(),date:today(),cat:'Ingredients',desc:`Restock: ${pk} × ${g.name}`,amount:paid,event:$('#rs_ev').value,ts:Date.now()});close();toast(`${g.name} restocked`)}
   else if(d.act==='newExp')expForm();else if(d.editExp)expForm(S.exps.find(x=>x.id===d.editExp));
   else if(d.saveexp){const amt=n($('#x_amt').value);if(amt<=0){toast('Enter the amount');return}const old=S.exps.find(x=>x.id===d.saveexp)||{ts:Date.now()};
-    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value});close()}
+    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value,paid:!document.querySelector('#x_paidseg [data-paidpick="0"].on')});close()}
   else if(d.delexp)confirmBox('Delete this expense?','Delete',()=>del('expenses',d.delexp));
   else if(d.act==='newEv')evForm();else if(d.editEv)evForm(S.events.find(x=>x.id===d.editEv));
   else if(d.saveev){const name=$('#e_name').value.trim();if(!name){toast('Give the pop-up a name');return}const old=S.events.find(x=>x.id===d.saveev)||{};
@@ -1270,6 +1277,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
   else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
   else if(d.act==='backup'){const data={app:'Stoked Admin',exported:new Date().toISOString(),items:S.items,ingredients:S.ings,orders:S.orders,expenses:S.exps,events:S.events,settings:S.sets,notes:S.notes,mods:S.mods};const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`stoked-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}
+  else if(d.paidpick!==undefined){for(const x of document.querySelectorAll('#x_paidseg button'))x.classList.toggle('on',x===b)}
+  else if(d.markpaid){const x=S.exps.find(y=>y.id===d.markpaid);if(x){put('expenses',{...x,paid:true,paidAt:today()});toast('Marked as paid')}}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
     put('notes',{id:uid(),title:`Shopping list for ${cups} cups${curEv()?', '+curEv().name:''}`,body:body+`\n\nTotal: ${peso(el._cost||0)}`,pinned:true,updated:Date.now()});toast('Saved to Notes');location.hash='notes'}
   else if(d.goto){location.hash=d.goto}
