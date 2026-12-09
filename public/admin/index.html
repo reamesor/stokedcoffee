@@ -159,8 +159,8 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <section class="view" id="v-queue">
   <div class="head"><div><h2>Drink queue</h2><div class="mute">Orders at the current pop-up, newest first.</div></div></div>
   <div class="qcols">
-    <div class="panel"><h3>Making <span class="mute" id="qmk"></span></h3><div id="qmaking"></div></div>
-    <div class="panel"><h3>Handed out <span class="mute" id="qdn"></span></h3><div id="qdone"></div></div>
+    <div class="panel qpan qmk"><h3>Making <span id="qmk"></span></h3><div id="qmaking"></div></div>
+    <div class="panel qpan qdn"><h3>Handed out <span id="qdn"></span></h3><div id="qdone"></div></div>
   </div>
 </section>
 
@@ -730,6 +730,31 @@ th .tip{color:inherit}
 .topay{margin-top:4px;border:2px solid var(--bad);color:var(--bad);background:#fff3f0;border-radius:999px;padding:2px 10px;min-height:28px;font:800 12px Archivo,sans-serif;cursor:pointer}
 .topay:hover{background:var(--bad);color:#fff}
 .topaychip{border-color:var(--bad)!important;color:var(--bad)}.topaychip.on{background:var(--bad)!important;color:#fff!important}
+
+.evtop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.evtop div{border:2px solid var(--ink);border-radius:var(--r);padding:8px 10px;background:#fffdf8}.evtop span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.evtop b{font-size:17px}
+.evsec{border-top:2px solid var(--ink);padding:10px 0 8px}
+.evsec-h{display:flex;align-items:center;gap:4px}.evsec-h b{font-size:16px}.evsec-t{margin-left:auto;font-weight:800}
+.evrow{font-size:14px}
+@media(max-width:600px){.evtop{grid-template-columns:1fr 1fr}}
+
+tr.secrow td{background:var(--ink)!important;color:var(--bg);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px;padding:8px 14px}
+@media(max-width:600px){.stack tr.secrow{display:block;margin:16px 0 6px;border:0;background:none;box-shadow:none;padding:0}.stack tr.secrow td{display:block;padding:8px 12px!important;border-radius:var(--r)}.stack tr.secrow td::before{display:none}}
+
+.modal.wide{width:min(760px,calc(100vw - 24px))!important;max-width:760px!important}
+.denoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;margin:10px 0}
+.den{display:grid!important;grid-template-columns:64px minmax(0,1fr) 70px;align-items:center;gap:8px;margin:0!important}.den span{font-weight:800}.den em{font-style:normal;text-align:right;color:var(--mute);font-size:13px}
+.dentot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:10px;margin-top:4px}.dentot b{font-family:'Bagel Fat One',cursive;font-weight:400;font-size:28px}
+
+.ingcalc{display:flex;flex-direction:column;gap:4px}.calc1{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.calc2 b{font-size:16px}
+
+.lbl{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}.opn{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.opn button{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:700 16px Archivo,sans-serif;color:var(--ink);cursor:pointer}.modal .opn button.on{background:var(--ink);color:var(--cream)}.pkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end}@media(max-width:600px){.pkrow{grid-template-columns:1fr}}.onh-tot{margin-top:8px;font-size:13px;color:#555}.onh-tot b{color:var(--ink)}
+.cntin.two select{min-height:44px;flex:1;min-width:0}
+.qempty{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+
+.qpan.qmk{background:var(--heavy),var(--ink);background-blend-mode:multiply;color:#f2eee3}.qpan.qmk>h3,.qpan.qmk .qempty .mute,.qpan.qmk>div>.mute{color:#f2eee3}.qpan.qmk #qmk{opacity:.7}
+.qpan.qdn{background:var(--heavy),var(--or);background-blend-mode:multiply;color:var(--ink)}.qpan.qdn>h3,.qpan.qdn>div>.mute{color:var(--ink)}.qpan.qdn #qdn{opacity:.7}
+.qpan .ocard,.qpan .ocard.making{background:#fffdf8;color:var(--ink);box-shadow:none}.qpan.qdn .ocard{opacity:.92}.qpan.qmk .qempty .btn{background:var(--or);color:var(--ink)}.qpan>h3{margin-bottom:12px}
 </style>
 <script>
 {
@@ -985,11 +1010,11 @@ function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
    ${o.cust?`<div><b>${esc(o.cust)}</b></div>`:''}<ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
    <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}
-   ${o.status!=='void'?`<button class="btn danger" data-void="${o.id}">Void</button>`:`<button class="btn" data-unvoid="${o.id}">Restore</button>`}</div></div>`;
+   ${o.status!=='void'?`<button class="btn danger" data-void="${o.id}">Void</button>`:`<button class="btn" data-unvoid="${o.id}">Restore</button><button class="btn danger" data-delorder="${o.id}">Delete</button>`}</div></div>`;
   const mk=os.filter(o=>o.status==='making'),dn=os.filter(o=>o.status!=='making').slice(0,40);
   $('#qmk').textContent=`(${mk.length})`;$('#qdn').textContent=`(${os.filter(o=>o.status==='done').length})`;
-  $('#qmaking').innerHTML=mk.map(card).join('')||'<div class="mute">Nothing to make right now.</div>';
-  $('#qdone').innerHTML=dn.map(card).join('')||'<div class="mute">No orders handed out yet.</div>';
+  $('#qmaking').innerHTML=mk.map(card).join('')||(os.length?'<div class="mute">All drinks handed out.</div>':'<div class="qempty"><span class="mute">Orders show here after you tap Charge.</span><a class="btn sm" href="#register">Open Register</a></div>');
+  $('#qdone').innerHTML=dn.map(card).join('')||'<div class="mute">Tap <b>Handed out</b> on an order and it moves here.</div>';
 }
 
 /* ---------- menu ---------- */
@@ -1036,15 +1061,17 @@ function modForm(m){m=m||{id:uid(),name:'',price:'',from:'',to:'',active:true};c
   <div class="small mute">Add the new ingredient in Inventory first (for example Oat milk) so it has a cost and stock.</div>
   <label class="chk"><input type="checkbox" id="m_act" ${m.active!==false?'checked':''}>Offer this swap</label>
   <div class="acts">${ex?`<button class="btn danger" data-delmod="${m.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-savemod="${m.id}">Save</button></div>`)}
+const SUPPLY_RE=/\b(cups?|straws?|stickers?|lids?|ice|water|bags?|tissue)\b/i;
+function kindOf(g){return g.kind||(g.unit==='pc'||SUPPLY_RE.test(g.name)?'supply':'ingredient')}
 function cupsFrom(g,h){h=h===undefined?onHand(g):h;return S.items.filter(i=>i.active!==false&&(i.recipe||[]).some(r=>r.ing===g.id)).map(i=>{const r=i.recipe.find(r=>r.ing===g.id);const q=n(r.qty);return{name:i.name,q,cups:q>0?Math.max(0,Math.floor(h/q)):0}}).sort((a,b)=>a.cups-b.cups)}
 function packTxt(g,h){const ps=n(g.packSize);if(!(ps>1))return '';const p=Math.floor(h/ps+1e-9),r=Math.round((h-p*ps)*10)/10;return p===0?(h>0?'less than 1 pack':'0 packs'):`${p} pack${p===1?'':'s'}${r>0?` + ${r.toLocaleString()} ${g.unit}`:''}`}
 function fmtQ(v,u){return (Math.round(v*10)/10).toLocaleString()+' '+u}
 function big(v,u){v=n(v);const b=u==='ml'?'L':u==='g'?'kg':'';return b&&Math.abs(v)>=1000?` <span class="conv">(${(Math.round(v/100)/10).toLocaleString()} ${b})</span>`:''}
-function renderStock(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
-  $('#ingRows').innerHTML=gs.map(g=>{const h=onHand(g),low=h<=n(g.low);
+function renderStock(){const gs=[...S.ings].sort((a,b)=>(kindOf(a)===kindOf(b)?0:kindOf(a)==='ingredient'?-1:1)||a.name.localeCompare(b.name));let lastK='';
+  $('#ingRows').innerHTML=gs.map(g=>{const K=kindOf(g),head=K!==lastK?`<tr class="secrow"><td colspan="7">${K==='ingredient'?'Coffee and ingredients':'Cups and supplies'}</td></tr>`:'';lastK=K;const h=onHand(g),low=h<=n(g.low);
    const uses=cupsFrom(g,h),per=uses.length?uses[0].cups:null;
    const why=uses.length?uses.map(u=>`${u.name}: ${fmtQ(Math.max(0,h),g.unit)} ÷ ${fmtQ(u.q,g.unit)} = ${u.cups} cups`).join('\n'):'';
-   return `<tr><td><b>${esc(g.name)}</b>${g.note?` <button class="tip" type="button" data-tip="${esc(g.note)}" aria-label="Notes">i</button>`:''}${low?'<div class="small" style="color:var(--bad);font-weight:700">Low, restock soon</div>':''}</td><td class="r nw">${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}</td><td class="r nw">${peso(g.packCost)}</td>
+   return head+`<tr><td><b>${esc(g.name)}</b>${g.note?` <button class="tip" type="button" data-tip="${esc(g.note)}" aria-label="Notes">i</button>`:''}${low?'<div class="small" style="color:var(--bad);font-weight:700">Low, restock soon</div>':''}</td><td class="r nw">${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}</td><td class="r nw">${peso(g.packCost)}</td>
    <td class="r nw">₱${unitCost(g).toFixed(unitCost(g)<1?3:2)} / ${esc(g.unit)}</td><td class="r nw" style="${low?'color:var(--bad)':''}"><b>${(Math.round(h*10)/10).toLocaleString()} ${esc(g.unit)}</b>${big(h,g.unit)}${packTxt(g,h)?`<div class="small mute">${packTxt(g,h)}</div>`:''}</td><td class="r enough">${per===null?'<span class="mute">Not in a recipe</span>':`<b>${per} cups <button class="tip" type="button" data-tip="${esc(why)}" aria-label="Show the math">i</button></b>`}</td>
    <td class="r nw"><button class="btn" data-restock="${g.id}">Restock</button> <button class="btn ghost" data-edit-ing="${g.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="7" class="mute">No ingredients yet.</td></tr>';
 }
@@ -1062,29 +1089,35 @@ function renderPlanner(){const el=$('#planOut');if(!el)return;{const pc=$('#plan
 
 function ingForm(g){g=g||{id:uid(),name:'',unit:'g',packSize:'',packCost:'',low:'',stock:0,stockAt:0};const ex=S.ings.some(x=>x.id===g.id);
   modal(`<h3>${ex?'Edit':'New'} ingredient or supply</h3><label>Name<input id="g_name" value="${esc(g.name)}"></label>
+  <label>Section<select id="g_kind"><option value="ingredient" ${kindOf(g)==='ingredient'?'selected':''}>Coffee and ingredients</option><option value="supply" ${kindOf(g)==='supply'?'selected':''}>Cups and supplies</option></select></label>
   <div class="row2"><label>Unit<select id="g_unit">${[['ml','ml (liquid)'],['g','g (solid)'],['pc','pc (pieces)']].map(([u,t])=>`<option value="${u}" ${u===g.unit?'selected':''}>${t}</option>`).join('')}</select></label><label>Pack size (units per pack)<input id="g_size" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.packSize)}"></label></div>
   <div class="row2"><label>Pack cost ₱<input id="g_cost" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.packCost)}"></label><label>Warn me below (units)<input id="g_low" type="number" inputmode="decimal" min="0" step="any" value="${esc(g.low)}"></label></div>
-  <div class="onh"><div class="onh-t">On hand now <button class="tip" type="button" data-tip="Type full packs plus any open or loose amount, or just the total. They fill each other in.">i</button></div>
-    <div class="row3"><label>Full packs<input id="g_packs" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><label><span>Loose, in <i class="g_u">${esc(g.unit)}</i></span><input id="g_loose" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label><label><span>Total, in <i class="g_u">${esc(g.unit)}</i></span><input id="g_stock" type="number" inputmode="decimal" step="any" value="${ex?Math.round(onHand(g)*100)/100:''}"></label></div>
+  <div class="onh"><div class="onh-t">How much do we have?</div>
+    <div id="g_bypack"><div class="pkrow"><label>Full packs<input id="g_packs" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label><div class="lbl">Opened pack<div class="opn" id="g_opn">${[['0','None'],['0.25','¼'],['0.5','½'],['0.75','¾']].map(([v,t])=>`<button type="button" data-opn="${v}">${t}</button>`).join('')}</div></div></div><div class="onh-tot" id="g_tot"></div></div>
+    <label id="g_byunit">How much, in <i class="g_u">${esc(g.unit)}</i><input id="g_stock" type="number" inputmode="decimal" step="any" value="${ex?Math.round(onHand(g)*100)/100:''}"></label>
     </div>
-  <label>Notes (brand, supplier, where it's stored, how many in a box…)<textarea id="g_note" rows="2" placeholder="Shopee: Stoked Supplies store. 1 box = 6 packs. Stored in the blue bin.">${esc(g.note||'')}</textarea></label>
+  <label>Notes<textarea id="g_note" rows="2" placeholder="Brand, supplier, where it's kept">${esc(g.note||'')}</textarea></label>
   <div class="ingcalc" id="g_calc"></div>
   <div class="acts">${ex?`<button class="btn danger" data-deling="${g.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveing="${g.id}">Save</button></div>`);
   const calc=()=>{const el=$('#g_calc');if(!el)return;const h=n($('#g_stock').value),u=$('#g_unit').value,ps=n($('#g_size').value),pc=n($('#g_cost').value);const uses=cupsFrom({...g,unit:u},h);
-    el.innerHTML=(ps?`<div>${fmtQ(h,u)}${big(h,u)} on hand = <b>${(Math.round(h/ps*100)/100).toLocaleString()} packs</b> (1 pack = ${fmtQ(ps,u)}${big(ps,u)})</div>`:'<div>Add the pack size so costs can be worked out.</div>')
-     +(ps&&pc?`<div>Cost: ₱${pc.toLocaleString()} ÷ ${fmtQ(ps,u)} = <b>₱${(pc/ps).toFixed(pc/ps<1?3:2)} per ${u}</b></div>`:'')
-     +(uses.length?`<div style="margin-top:6px"><b>Enough for:</b></div>`+uses.map(x=>`<div>${esc(x.name)}: ${fmtQ(h,u)} ÷ ${fmtQ(x.q,u)} = <b>${x.cups} cups</b></div>`).join('')+(uses.length>1?`<div class="small mute" style="margin-top:4px">Each line assumes you only sell that drink. Mixed sales use it up faster.</div>`:''):'<div class="mute">Not used in any drink recipe yet.</div>')};
+    const pk=ps?Math.round(h/ps*100)/100:0;
+    el.innerHTML=`<div class="calc1"><span>${ps?`<b>${pk.toLocaleString()} pack${pk===1?'':'s'}</b> on hand`:'Add the pack size'}</span>${ps&&pc?`<span class="mute">₱${(pc/ps).toFixed(pc/ps<1?3:2)} per ${u}</span>`:''}</div>`
+     +(uses.length?`<div class="calc2">Enough for <b>${uses[0].cups} cups</b> <button class="tip" type="button" data-tip="${esc(uses.map(x=>`${x.name}: ${fmtQ(h,u)} ÷ ${fmtQ(x.q,u)} = ${x.cups} cups`).join('\n'))}">i</button></div>`:'')};
   const ps=()=>n($('#g_size').value);
-  const fromTotal=()=>{const t=n($('#g_stock').value),p=ps();if(p>0){const k=Math.floor(t/p+1e-9);$('#g_packs').value=$('#g_stock').value===''?'':k;$('#g_loose').value=$('#g_stock').value===''?'':Math.round((t-k*p)*100)/100}};
-  const fromParts=()=>{const p=ps();$('#g_stock').value=Math.round((n($('#g_packs').value)*p+n($('#g_loose').value))*100)/100;calc()};
-  $('#g_packs').addEventListener('input',fromParts);$('#g_loose').addEventListener('input',fromParts);$('#g_stock').addEventListener('input',fromTotal);
-  $('#g_size').addEventListener('input',fromTotal);$('#g_unit').addEventListener('input',()=>document.querySelectorAll('.g_u').forEach(e=>e.textContent=$('#g_unit').value));
+  let opn=0;const setOpn=v=>{opn=v;document.querySelectorAll('#g_opn button').forEach(b=>b.classList.toggle('on',n(b.dataset.opn)===v))};
+  const showTot=()=>{const p=ps(),u=$('#g_unit').value,t=n($('#g_stock').value);$('#g_tot').innerHTML=p&&$('#g_stock').value!==''?`Total: <b>${fmtQ(t,u)}</b>`:''};
+  const fromTotal=()=>{const p=ps();$('#g_bypack').style.display=p>0?'':'none';$('#g_byunit').style.display=p>0?'none':'';if(p>0&&$('#g_stock').value!==''){const t=n($('#g_stock').value),k=Math.floor(t/p+1e-9);$('#g_packs').value=k;setOpn(Math.min(.75,Math.round((t-k*p)/p*4)/4))}else setOpn(0);showTot()};
+  const fromParts=()=>{const p=ps();$('#g_stock').value=Math.round((n($('#g_packs').value)+opn)*p*100)/100;showTot();calc()};
+  $('#g_packs').addEventListener('input',fromParts);$('#g_stock').addEventListener('input',calc);
+  document.querySelectorAll('#g_opn button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setOpn(n(b.dataset.opn));fromParts()}));
+  $('#g_size').addEventListener('input',()=>{if(n($('#g_packs').value)||opn)fromParts();fromTotal()});$('#g_unit').addEventListener('input',()=>document.querySelectorAll('.g_u').forEach(e=>e.textContent=$('#g_unit').value));
   fromTotal();
   for(const id of['#g_stock','#g_size','#g_cost','#g_unit'])$(id)?.addEventListener('input',calc);calc();
 }
+function packFrac(h,ps){const q=Math.round(h/ps*4)/4,w=Math.floor(q),f=['','¼','½','¾'][Math.round((q-w)*4)];return (w||!f?w:'')+f+(q===1?' pack':' packs')}
 function countForm(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
-  modal(`<h3>Count stock</h3><div class="small mute">Type what you actually have. Leave a box empty to keep the app's number. Tip: 1 pack is shown under each item.</div>
-  <div class="cnt">${gs.map(g=>{const h=Math.round(onHand(g)*10)/10;return `<label class="cntrow"><span><b>${esc(g.name)}</b><small>App says ${h.toLocaleString()} ${esc(g.unit)}${big(h,g.unit)}${packTxt(g,h)?` (${packTxt(g,h)})`:''}${n(g.packSize)?`, 1 pack = ${n(g.packSize).toLocaleString()} ${esc(g.unit)}${big(g.packSize,g.unit)}`:''}${g.unit==='ml'?'. Type in ml: 1 L = 1,000 ml':g.unit==='g'?'. Type in g: 1 kg = 1,000 g':''}</small></span>${n(g.packSize)>1?`<span class="cntin two"><input type="number" inputmode="numeric" min="0" step="1" data-cntp="${esc(g.id)}" placeholder="${Math.floor(h/n(g.packSize))}"><em>packs +</em><input type="number" inputmode="decimal" min="0" step="any" data-cntl="${esc(g.id)}" placeholder="0"><em>${esc(g.unit)}</em></span>`:`<span class="cntin"><input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(g.id)}" placeholder="${h}"><em>${esc(g.unit)}</em></span>`}</label>`}).join('')||'<p class="mute">No ingredients yet.</p>'}</div>
+  modal(`<h3>Count stock</h3><div class="small mute">Count what you have. Leave empty to keep the app's number.</div>
+  <div class="cnt">${gs.map(g=>{const h=Math.round(onHand(g)*10)/10;return `<label class="cntrow"><span><b>${esc(g.name)}</b><small>${n(g.packSize)?`Now about <b>${packFrac(h,g.packSize)}</b>, 1 pack = ${fmtQ(n(g.packSize),g.unit)}`:`Now ${fmtQ(h,g.unit)}`}</small></span>${n(g.packSize)>1?`<span class="cntin two"><input type="number" inputmode="numeric" min="0" step="1" data-cntp="${esc(g.id)}" placeholder="${Math.floor(h/n(g.packSize))}"><em>full packs</em><select data-cntl="${esc(g.id)}" aria-label="Opened pack"><option value="0">+ 0</option><option value="0.25">+ ¼ open</option><option value="0.5">+ ½ open</option><option value="0.75">+ ¾ open</option></select></span>`:`<span class="cntin"><input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(g.id)}" placeholder="${h}"><em>${esc(g.unit)}</em></span>`}</label>`}).join('')||'<p class="mute">No ingredients yet.</p>'}</div>
   <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="saveCount">Save count</button></div>`)}
 function restockForm(g){const evs=evOpts(curEv()?.id||'');
   modal(`<h3>Restock ${esc(g.name)}</h3><div class="mute">On hand: ${Math.round(onHand(g)*10)/10} ${esc(g.unit)}. One pack is ${n(g.packSize)} ${esc(g.unit)} at ${peso(g.packCost)}.</div>
@@ -1129,8 +1162,45 @@ function renderEvents(){const cur=setg().currentEvent;const es=[...S.events].sor
    <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>
    ${goalOf(e)?`<div class="kv"><span>Cup target</span><b>${st.cups} of ${goalText(goalOf(e))}</b></div>`:''}<div class="kv"><span>Agreement</span><span style="text-align:right">${esc(termsText(e))}</span></div>${e.agreement?`<div class="small mute" style="padding:6px 0">${esc(e.agreement)}</div>`:""}
    <div class="kv"><span>On the website</span><b>${setg().publicEvent===e.id?(e.date?'Yes, this is the next drop':'Yes, but set a date'):'No'}</b></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${e.id!==cur?`<button class="btn pri" data-setcur="${e.id}">Set as current</button>`:''}${setg().publicEvent!==e.id?`<button class="btn" data-setpub="${e.id}">Show on website</button>`:''}<button class="btn" data-edit-ev="${e.id}">Edit and cash count</button><button class="btn ghost" data-rep="${e.id}">Report</button></div></div>`}).join('')||'<div class="panel">No pop-ups yet. Add your first one.</div>';
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${e.id!==cur?`<button class="btn" data-setcur="${e.id}">Set as current</button>`:''}${setg().publicEvent!==e.id?`<button class="btn" data-setpub="${e.id}">Show on website</button>`:''}<button class="btn pri" data-evdetail="${e.id}">Open costs</button><button class="btn" data-edit-ev="${e.id}">Edit and cash count</button><button class="btn ghost" data-rep="${e.id}">Report</button></div></div>`}).join('')||'<div class="panel">No pop-ups yet. Add your first one.</div>';
 }
+const EV_SECTIONS=[['Staffing',['Staff'],'Staff pay for this pop-up'],['Booth and fair',['Booth or venue'],'Spot, table, booth or fair fees you pay'],['Transport',['Transport'],'Gas, Grab, parking'],['Marketing',['Marketing'],'Prints, posts, freebies'],['Ice and quick buys',['Ice','Ingredients','Cups and supplies'],'Small buys on the day'],['Other',['Other'],''],['Equipment',['Equipment'],'One-time, not taken out of profit'],['Stock purchases',['Stock purchase'],'Counted as ingredients when drinks sell']];
+const DENOMS=[1000,500,200,100,50,20,10,5,1];
+function suggestFloat(e){const g=goalOf(e)||{max:60};const cashOrders=Math.ceil(g.max*0.5);
+  // most cash customers pay with ₱200, ₱500 or ₱1,000; keep enough small bills for about a third of them at once
+  const plan=[[20,10],[50,6],[100,8],[10,10]];const total=sum(plan,([d,q])=>d*q);return{total,plan,cashOrders}}
+function cashSec(e){const os=S.orders.filter(o=>live(o)&&o.event===e.id&&o.pay==='Cash'),cash=sum(os,o=>o.total),fl=n(e.float),exp=fl+cash,sg=suggestFloat(e);
+  const cnt=e.counted===''||e.counted==null?null:n(e.counted),diff=cnt===null?null:cnt-exp;
+  return `<div class="evsec"><div class="evsec-h"><b>Cash drawer</b> <button class="tip" type="button" data-tip="${esc(`Suggested float: ${peso(sg.total)}\n${sg.plan.map(([d,q])=>`${q} × ₱${d}`).join('\n')}\nMost cash customers pay with ₱200, ₱500 or ₱1,000, so bring small bills for change.`)}">i</button><span class="evsec-t">${peso(exp)} expected</span></div>
+   <div class="kv"><span>Starting cash (float)</span><span class="nw"><b>${fl?peso(fl):'Not set'}</b> <button class="lnkbtn" data-cashcount="${e.id}|float">${fl?'Recount':'Count'}</button></span></div>
+   ${!fl?`<div class="small mute" style="margin:-2px 0 6px">Bring about ${peso(sg.total)} in small bills. Tap ⓘ for the breakdown.</div>`:''}
+   <div class="kv"><span>Cash sales</span><b>${peso(cash)}</b></div>
+   <div class="kv"><span>Closing count</span><span class="nw"><b>${cnt===null?'Not counted':peso(cnt)}</b> <button class="lnkbtn" data-cashcount="${e.id}|counted">${cnt===null?'Count':'Recount'}</button></span></div>
+   ${diff!==null?`<div class="kv"><span>${Math.abs(diff)<0.5?'Drawer matches':diff>0?'Over':'Short'}</span><b style="color:${Math.abs(diff)<0.5?'var(--good)':'var(--bad)'}">${Math.abs(diff)<0.5?'✓':peso(Math.abs(diff))}</b></div>`:''}</div>`}
+function cashForm(id,field){const e=S.events.find(x=>x.id===id);if(!e)return;const sg=suggestFloat(e);
+  modal(`<h3>${field==='float'?'Count starting cash':'Count closing cash'}</h3><div class="small mute">${esc(e.name)}. Type how many of each you have.</div>
+  <div class="denoms">${DENOMS.map(d=>`<label class="den"><span>₱${d.toLocaleString()}</span><input type="number" inputmode="numeric" min="0" step="1" data-den="${d}" placeholder="0"><em data-sub="${d}">₱0</em></label>`).join('')}</div>
+  <div class="dentot"><span>Total</span><b id="denTot">₱0.00</b></div>
+  ${field==='float'?`<div class="small mute">Suggested: ${peso(sg.total)} (${sg.plan.map(([d,q])=>`${q} × ₱${d}`).join(', ')})</div>`:''}
+  <div class="acts"><button class="btn" data-evdetail="${id}">Back</button><button class="btn pri" data-savecash="${id}|${field}">Save ${peso(0)}</button></div>`);
+  const calc=()=>{let t=0;for(const el of document.querySelectorAll('[data-den]')){const v=n(el.value)*n(el.dataset.den);t+=v;document.querySelector(`[data-sub="${el.dataset.den}"]`).textContent=peso(v).replace('.00','')}
+    $('#denTot').textContent=peso(t);const sb=document.querySelector('[data-savecash]');sb.textContent='Save '+peso(t);sb.dataset.total=t};
+  $('#modal').oninput=calc;calc()}
+let evdReturn=null;
+function evDetail(id){evdReturn=null;const e=S.events.find(x=>x.id===id);if(!e)return;const st=stats(id),xs=S.exps.filter(x=>x.event===id);
+  const sec=([t,cats,help])=>{const r=xs.filter(x=>cats.includes(x.cat)),tot=sum(r,x=>x.amount),owe=sum(r.filter(x=>x.paid===false),x=>x.amount);
+    return `<div class="evsec"><div class="evsec-h"><b>${t}</b>${help?` <button class="tip" type="button" data-tip="${esc(help)}">i</button>`:''}<span class="evsec-t">${peso(tot)}</span></div>
+    ${r.map(x=>`<div class="kv evrow"><span>${esc(x.desc||x.cat)}${x.paid===false?' <button class="topay" data-markpaid="'+x.id+'">To pay</button>':''}</span><span class="nw"><b>${peso(x.amount)}</b> <button class="lnkbtn" data-edit-exp="${x.id}">Edit</button></span></div>`).join('')}
+    <button class="lnkbtn" data-addexp="${esc(id)}|${esc(cats[0])}">+ Add ${t.toLowerCase()} cost</button>${owe?`<div class="small" style="color:var(--bad);font-weight:700">${peso(owe)} still to pay</div>`:''}</div>`};
+  const fees=eventFees(e);
+  modal(`<h3>${esc(e.name)}</h3><div class="mute small">${e.date?fmtD(e.date):'Date not set'}${e.loc?', '+esc(e.loc):''}</div>
+  <div class="evtop"><div><span>Sales</span><b>${peso(st.rev)}</b></div><div><span>Cups</span><b>${st.cups}</b></div><div><span>Costs</span><b>${peso(st.cogs+st.fees+st.exp)}</b></div><div><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div></div>
+  <div class="evsec"><div class="evsec-h"><b>Agreement with organizer</b> <button class="tip" type="button" data-tip="Worked out from the deal and the cups sold. Change it with Edit and cash count.">i</button><span class="evsec-t">${peso(fees)}</span></div><div class="small">${esc(termsText(e))}</div>${e.agreement?`<div class="small mute">${esc(e.agreement)}</div>`:''}</div>
+  <div class="evsec"><div class="evsec-h"><b>Ingredients used</b> <button class="tip" type="button" data-tip="Recipe cost of every drink sold here, from your Inventory prices.">i</button><span class="evsec-t">${peso(st.cogs)}</span></div><div class="small mute">${st.cups} cups sold</div></div>
+  ${cashSec(e)}
+  ${EV_SECTIONS.map(sec).join('')}
+  <div class="acts"><button class="btn" data-edit-ev="${e.id}">Edit pop-up</button><button class="btn pri" data-close>Done</button></div>`,true);
+  $('#modal').dataset.evd=id}
 function termRow(t){t=t||{type:'per_cup',amount:'',note:''};return `<div class="trow"><select class="tt">${Object.entries(TERM_TYPES).map(([k,v])=>`<option value="${k}" ${k===t.type?'selected':''}>${v}</option>`).join('')}</select><input class="ta" type="number" inputmode="decimal" min="0" step="any" value="${esc(t.amount)}" placeholder="Amount"><input class="tn" value="${esc(t.note||'')}" placeholder="Note"><button class="btn ghost" type="button" data-rmterm aria-label="Remove">✕</button></div>`}
 function readTerms(){return[...document.querySelectorAll('#trows .trow')].map(r=>({type:r.querySelector('.tt').value,amount:n(r.querySelector('.ta').value),note:r.querySelector('.tn').value.trim()})).filter(t=>t.amount>0||t.note)}
 function evForm(e){e=e||{id:uid(),name:'',date:today(),loc:'',feeCup:'',feeFlat:'',float:'',counted:'',notes:''};const ex=S.events.some(x=>x.id===e.id);
@@ -1200,12 +1270,12 @@ function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','P
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){modal(`<h3>Copy this</h3><textarea style="min-height:240px">${esc(t)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)}}
 
 /* ---------- modal + events ---------- */
-function modal(h){$('#modal').innerHTML=h;$('#modal').oninput=null;$('#modal').onchange=null;$('#ov').classList.add('on');setTimeout(()=>$('#modal').querySelector('input,select')?.focus(),30)}
+function modal(h,wide){$('#modal').classList.toggle('wide',!!wide);$('#modal').innerHTML=h;$('#modal').oninput=null;$('#modal').onchange=null;$('#ov').classList.add('on');setTimeout(()=>$('#modal').querySelector('input,select')?.focus(),30)}
 const close=()=>$('#ov').classList.remove('on');
 function confirmBox(msg,yes,fn){modal(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="yesBtn">${esc(yes)}</button></div>`);$('#yesBtn').onclick=()=>{close();fn()}}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if((d.addexp||d.editExp)&&b.closest('.evsec'))evdReturn=$('#modal').dataset.evd;
   if(d.cat){regCat=d.cat;render()}
   else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length);c?c.qty++:cart.push({id:d.add,qty:1,mods:[]});lastSale=null;render()}
   else if(d.mod){const [ix,mid]=d.mod.split(':');const c=cart[+ix];c.mods=(c.mods||[]).filter(x=>x!==mid);if(d.modset!=='0')c.mods.push(mid);render()}
@@ -1215,6 +1285,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='toTicket')$('#ticket').scrollIntoView({behavior:'smooth'});
   else if(d.done||d.undo){const o=S.orders.find(o=>o.id===(d.done||d.undo));put('orders',{...o,status:d.done?'done':'making'})}
   else if(d.void){const o=S.orders.find(o=>o.id===d.void);confirmBox(`Void order #${o.num} (${peso(o.total)})?`,'Void order',()=>put('orders',{...o,status:'void'}))}
+  else if(d.delorder){const o=S.orders.find(o=>o.id===d.delorder);confirmBox(`Delete order #${o.num} for good? It won't count anywhere.`,'Delete',()=>del('orders',o.id))}
   else if(d.unvoid){const o=S.orders.find(o=>o.id===d.unvoid);put('orders',{...o,status:'done'})}
   else if(d.act==='newItem')itemForm();else if(d.editItem)itemForm(itemOf(d.editItem));
   else if(b.hasAttribute('data-addrow')){$('#rrows').insertAdjacentHTML('beforeend',$('#modal')._rrow({ing:'',qty:''}))}
@@ -1224,7 +1295,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.delitem){const i=itemOf(d.delitem);confirmBox(`Delete ${i.name}? Past sales stay in reports.`,'Delete',()=>del('items',i.id))}
   else if(d.act==='newIng')ingForm();else if(d.editIng)ingForm(ingOf(d.editIng));else if(d.restock)restockForm(ingOf(d.restock));
   else if(d.saveing){const name=$('#g_name').value.trim();if(!name){toast('Give it a name');return}const old=ingOf(d.saveing)||{};const st=$('#g_stock').value;
-    const o={...old,id:d.saveing,name,unit:$('#g_unit').value,packSize:n($('#g_size').value),packCost:n($('#g_cost').value),low:n($('#g_low').value),note:$('#g_note').value.trim()};
+    const o={...old,id:d.saveing,name,unit:$('#g_unit').value,packSize:n($('#g_size').value),packCost:n($('#g_cost').value),low:n($('#g_low').value),note:$('#g_note').value.trim(),kind:$('#g_kind').value};
     if(st!==''&&(!old.id||Math.abs(n(st)-onHand(old))>1e-6)){o.stock=n(st);o.stockAt=Date.now()}else if(!old.id){o.stock=0;o.stockAt=Date.now()}
     put('ingredients',o);close()}
   else if(d.deling){const g=ingOf(d.deling);const used=S.items.filter(i=>(i.recipe||[]).some(r=>r.ing===g.id)).map(i=>i.name);
@@ -1234,7 +1305,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if($('#rs_exp').checked&&paid>0)put('expenses',{id:uid(),date:today(),cat:'Ingredients',desc:`Restock: ${pk} × ${g.name}`,amount:paid,event:$('#rs_ev').value,ts:Date.now()});close();toast(`${g.name} restocked`)}
   else if(d.act==='newExp')expForm();else if(d.editExp)expForm(S.exps.find(x=>x.id===d.editExp));
   else if(d.saveexp){const amt=n($('#x_amt').value);if(amt<=0){toast('Enter the amount');return}const old=S.exps.find(x=>x.id===d.saveexp)||{ts:Date.now()};
-    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value,paid:!document.querySelector('#x_paidseg [data-paidpick="0"].on')});close()}
+    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value,paid:!document.querySelector('#x_paidseg [data-paidpick="0"].on')});close();if(evdReturn){const r=evdReturn;evdReturn=null;evDetail(r)}}
   else if(d.delexp)confirmBox('Delete this expense?','Delete',()=>del('expenses',d.delexp));
   else if(d.act==='newEv')evForm();else if(d.editEv)evForm(S.events.find(x=>x.id===d.editEv));
   else if(d.saveev){const name=$('#e_name').value.trim();if(!name){toast('Give the pop-up a name');return}const old=S.events.find(x=>x.id===d.saveev)||{};
@@ -1268,7 +1339,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     put('settings',{...setg(),id:'main',pays:ps,cashBtns:cb,margin:mg||70,warnMargin:wn===''?55:n(wn),expCats:xc});toast('Settings saved')}
   else if(d.act==='countStock')countForm();
   else if(d.act==='saveCount'){let k=0;const now=Date.now();for(const el of document.querySelectorAll('[data-cnt]')){if(el.value==='')continue;const g=ingOf(el.dataset.cnt);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)),stockAt:now});k++}
-    for(const el of document.querySelectorAll('[data-cntp]')){const id=el.dataset.cntp,l=document.querySelector(`[data-cntl="${id}"]`);if(el.value===''&&(!l||l.value===''))continue;const g=ingOf(id);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)*n(g.packSize)+n(l&&l.value)),stockAt:now});k++}close();toast(k?`Stock updated for ${k} item${k>1?'s':''}`:'Nothing changed')}
+    for(const el of document.querySelectorAll('[data-cntp]')){const id=el.dataset.cntp,l=document.querySelector(`[data-cntl="${id}"]`);if(el.value===''&&(!l||n(l.value)===0))continue;const g=ingOf(id);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,(n(el.value)+n(l&&l.value))*n(g.packSize)),stockAt:now});k++}close();toast(k?`Stock updated for ${k} item${k>1?'s':''}`:'Nothing changed')}
   else if(d.ck!==undefined&&d.ck!==''){const ev=curEv();if(!ev){toast('Pick the current pop-up first');return}const c={...(ev.check||{})};if(c[d.ck])delete c[d.ck];else c[d.ck]=true;put('events',{...ev,check:c})}
   else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
@@ -1278,7 +1349,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
   else if(d.act==='backup'){const data={app:'Stoked Admin',exported:new Date().toISOString(),items:S.items,ingredients:S.ings,orders:S.orders,expenses:S.exps,events:S.events,settings:S.sets,notes:S.notes,mods:S.mods};const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`stoked-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}
   else if(d.paidpick!==undefined){for(const x of document.querySelectorAll('#x_paidseg button'))x.classList.toggle('on',x===b)}
-  else if(d.markpaid){const x=S.exps.find(y=>y.id===d.markpaid);if(x){put('expenses',{...x,paid:true,paidAt:today()});toast('Marked as paid')}}
+  else if(d.markpaid){const x=S.exps.find(y=>y.id===d.markpaid);if(x){put('expenses',{...x,paid:true,paidAt:today()});toast('Marked as paid');if(b.closest('.evsec'))evDetail($('#modal').dataset.evd)}}
+  else if(d.evdetail)evDetail(d.evdetail);
+  else if(d.cashcount){const [id,f]=d.cashcount.split('|');cashForm(id,f)}
+  else if(d.savecash){const [id,f]=d.savecash.split('|');const e=S.events.find(x=>x.id===id);if(e){put('events',{...e,[f]:n(b.dataset.total)});toast(f==='float'?'Starting cash saved':'Closing count saved');evDetail(id)}}
+  else if(d.addexp){const [ev,cat]=d.addexp.split('|');expForm({id:uid(),date:today(),cat,desc:'',amount:'',event:ev,ts:Date.now()})}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
     put('notes',{id:uid(),title:`Shopping list for ${cups} cups${curEv()?', '+curEv().name:''}`,body:body+`\n\nTotal: ${peso(el._cost||0)}`,pinned:true,updated:Date.now()});toast('Saved to Notes');location.hash='notes'}
   else if(d.goto){location.hash=d.goto}
