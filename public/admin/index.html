@@ -97,6 +97,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <section class="view" id="v-overview">
   <div class="head"><div><h2 id="ovTitle">Today</h2><div class="mute" id="ovSub"></div></div><div class="acts"><a class="btn pri" href="#register">New order</a><button class="btn" data-act="newExp">Add expense</button></div></div>
   <div class="kpis" id="ovKpis"></div>
+  <div class="panel" id="ovReady" hidden style="margin-bottom:24px"></div>
   <div class="panel" id="ovGoal" hidden style="margin-bottom:24px"></div>
   <div class="grid2" style="margin-bottom:24px"><div class="panel"><div class="ph"><h3>Smart alerts</h3><span class="small mute" id="alertCount"></span></div><div id="ovAlerts"></div></div><div class="panel"><div class="ph"><h3>Live pace</h3><span class="small mute">This pop-up</span></div><div id="ovPace"></div></div></div>
   <div class="panel aicard"><div><h3>Ask Stoked AI</h3><div class="small mute">Advice from your live numbers.</div></div><div class="acts"><button class="btn sm" data-ask="How did the current pop-up go so far?">How are we doing?</button><button class="btn sm" data-ask="What should I restock before the next pop-up?">What to restock?</button><a class="btn pri sm" href="#agent">Open chat</a></div></div>
@@ -170,9 +171,9 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </section>
 
 <section class="view" id="v-stock">
-  <div class="head"><div><h2>Inventory</h2><div class="mute">Stock goes down automatically with every sale, based on each recipe.</div></div><button class="btn pri" data-act="newIng">Add ingredient or supply</button></div>
+  <div class="head"><div><h2>Inventory</h2><div class="mute">Stock goes down automatically with every sale, based on each recipe.</div></div><div class="acts"><button class="btn pri" data-act="countStock">Count stock</button><button class="btn" data-act="newIng">Add ingredient or supply</button></div></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Ingredient</th><th class="r">Pack</th><th class="r">Pack cost</th><th class="r">Cost per unit</th><th class="r">On hand</th><th class="r">Drinks left</th><th></th></tr></thead><tbody id="ingRows"></tbody></table></div>
-  <p class="small mute">Starter ingredient prices are samples. Update them with your supplier receipts.</p>
+  <p class="small mute">Use Count stock before and after each pop-up. Tap Restock when you buy more.</p>
   <div class="panel planner"><div class="ph"><div><h3>Prep planner</h3><div class="small mute">How many cups do you expect? The drink mix follows what actually sold before (or an even mix if nothing has sold yet).</div></div>
     <div class="acts"><input id="planCups" type="number" inputmode="numeric" min="1" value="100" style="width:110px"><span class="small mute">cups</span></div></div>
     <div id="planOut"></div></div>
@@ -629,6 +630,16 @@ main{padding-left:max(var(--gut,16px),env(safe-area-inset-left));padding-right:m
 #v-agent .prompts[hidden]{display:none}
 body[data-view=agent] .orb{display:none!important}
 .tabbar a,.tabbar button{white-space:nowrap}
+
+.cnt{display:flex;flex-direction:column}
+.cntrow{display:grid!important;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair,#1112);font-weight:500}
+.cntrow b{display:block;font-size:15px}.cntrow small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.cntin{display:flex;align-items:center;gap:6px}.cntin input{min-width:0}.cntin em{font-style:normal;font-size:13px;color:var(--mute);min-width:22px}
+@media(max-width:420px){.cntrow{grid-template-columns:minmax(0,1fr) 120px}}
+
+.rdy{text-decoration:none;color:inherit;align-items:flex-start}
+.rdy span:first-child{display:block}.rdy b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bad);color:#fff;font-size:13px;margin-right:8px;vertical-align:top}
+.rdy.ok b{background:var(--good)}.rdy small{display:block;margin:2px 0 0 30px;color:var(--mute);font-size:13px}
 </style>
 <script>
 {
@@ -721,6 +732,15 @@ function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
   $('#ovTitle').textContent=ev?ev.name:'Overview';$('#ovSub').textContent=ev?`${ev.date?fmtD(ev.date):'Date not set'}${ev.loc?', '+ev.loc:''}`:'Pick the current pop-up in Pop-ups to see today here.';
   const k=(l,v,x='')=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
   $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+k('Net profit',peso(s.net),'Each partner '+peso(s.net/2));
+  {const rEl=$('#ovReady');if(rEl){if(ev&&ev.date&&ev.date>=today()&&!s.os.length){
+    const used=new Set();for(const i of S.items)if(i.active!==false)for(const r of i.recipe||[])used.add(r.ing);
+    const ings=S.ings.filter(g=>used.has(g.id)),noStock=ings.filter(g=>onHand(g)<=0),noSize=ings.filter(g=>!n(g.packSize)),days=Math.round((new Date(ev.date+'T00:00:00+08:00')-new Date(today()+'T00:00:00+08:00'))/864e5);
+    const C=[[noStock.length===0,'Stock counted',noStock.length?`${noStock.length} items at 0: ${noStock.slice(0,4).map(g=>g.name).join(', ')}${noStock.length>4?'…':''}`:'All recipe items have stock','stock'],
+      [noSize.length===0,'Pack sizes filled in',noSize.length?noSize.map(g=>g.name).join(', ')+' (cost counted as ₱0)':'Costs are complete','stock'],
+      [n(ev.float)>0,'Starting cash float',n(ev.float)?peso(ev.float):'Enter it in Pop-ups','events'],
+      [!!(ev.loc||ev.area),'Location saved',ev.loc||ev.area||'Add it in Pop-ups (hidden on the website until reveal)','events']];
+    const ok=C.filter(c=>c[0]).length;rEl.hidden=false;
+    rEl.innerHTML=`<div class="ph"><h3>Ready for ${esc(ev.name)}</h3><b>${days<=0?'Today':days===1?'Tomorrow':'In '+days+' days'}, ${ok}/${C.length} done</b></div>`+C.map(([d,t,x,go])=>`<a class="kv rdy ${d?'ok':''}" href="#${go}"><span><b>${d?'✓':'!'}</b> ${esc(t)}<small>${esc(x)}</small></span><span class="lnk">${d?'':'Fix'}</span></a>`).join('')+(noStock.length?'<button class="btn sm" data-act="countStock" style="margin-top:10px">Count stock now</button>':'')}else rEl.hidden=true}}
   const g=goalOf(ev),gEl=$('#ovGoal');if(gEl){if(g){const cp=cupProfit(ev),fixed=eventFixed(ev)+s.exp,pr=c=>c*cp-fixed,be=cp>0?Math.ceil(fixed/cp):0,pct=Math.min(100,Math.round(s.cups/g.max*100)),left=Math.max(0,g.min-s.cups);
     gEl.hidden=false;gEl.innerHTML=`<div class="ph"><h3>Cup target</h3><b>${s.cups} of ${goalText(g)}</b></div><div class="bars"><div class="b" style="grid-template-columns:minmax(0,1fr) auto"><span class="t"><i class="${s.cups>=g.min?'ok':''}" style="width:${pct}%"></i></span><span class="small">${pct}%</span></div></div>
     <div class="kv"><span>${left?'Cups to reach '+g.min:'Low target reached'}</span><b>${left||'Done'}</b></div><div class="kv"><span>Break-even (covers expenses${eventFixed(ev)?' and flat fees':''})</span><b>${be} cups</b></div><div class="kv"><span>Profit at ${g.min} cups</span><b>${peso(pr(g.min))}</b></div>${g.max!==g.min?`<div class="kv"><span>Profit at ${g.max} cups</span><b>${peso(pr(g.max))}</b></div>`:''}<div class="small mute" style="margin-top:6px">Uses the average profit per cup on your menu, ${peso(cp)} after the organizer fee.</div>`}else{gEl.hidden=true}}
@@ -947,6 +967,10 @@ function ingForm(g){g=g||{id:uid(),name:'',unit:'g',packSize:'',packCost:'',low:
   <label>On hand now (units)<input id="g_stock" type="number" inputmode="decimal" step="any" value="${ex?Math.round(onHand(g)*100)/100:''}"></label>
   <div class="acts">${ex?`<button class="btn danger" data-deling="${g.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveing="${g.id}">Save</button></div>`);
 }
+function countForm(){const gs=[...S.ings].sort((a,b)=>a.name.localeCompare(b.name));
+  modal(`<h3>Count stock</h3><div class="small mute">Type what you actually have. Leave a box empty to keep the app's number. Tip: 1 pack is shown under each item.</div>
+  <div class="cnt">${gs.map(g=>{const h=Math.round(onHand(g)*10)/10;return `<label class="cntrow"><span><b>${esc(g.name)}</b><small>App says ${h} ${esc(g.unit)}${n(g.packSize)?`, 1 pack = ${n(g.packSize)} ${esc(g.unit)}`:''}</small></span><span class="cntin"><input type="number" inputmode="decimal" min="0" step="any" data-cnt="${esc(g.id)}" placeholder="${h}"><em>${esc(g.unit)}</em></span></label>`}).join('')||'<p class="mute">No ingredients yet.</p>'}</div>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="saveCount">Save count</button></div>`)}
 function restockForm(g){const evs=evOpts(curEv()?.id||'');
   modal(`<h3>Restock ${esc(g.name)}</h3><div class="mute">On hand: ${Math.round(onHand(g)*10)/10} ${esc(g.unit)}. One pack is ${n(g.packSize)} ${esc(g.unit)} at ${peso(g.packCost)}.</div>
   <div class="row2"><label>Packs bought<input id="rs_packs" type="number" inputmode="decimal" min="0" step="any" value="1"></label><label>Total paid ₱<input id="rs_paid" type="number" inputmode="decimal" min="0" step="any" value="${n(g.packCost)}"></label></div>
@@ -1113,6 +1137,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='saveSettings'){const L=v=>v.split(',').map(x=>x.trim()).filter(Boolean);const ps=L($('#st_pays').value),cb=L($('#st_cash').value).map(n).filter(x=>x>0),xc=L($('#st_xcats').value);
     const mg=n($('#st_margin').value),wn=$('#st_warn').value;if(!ps.length){toast('Add at least one payment method');return}if(mg&&(mg<5||mg>95)){toast('Margin should be between 5 and 95');return}
     put('settings',{...setg(),id:'main',pays:ps,cashBtns:cb,margin:mg||70,warnMargin:wn===''?55:n(wn),expCats:xc});toast('Settings saved')}
+  else if(d.act==='countStock')countForm();
+  else if(d.act==='saveCount'){let k=0;const now=Date.now();for(const el of document.querySelectorAll('[data-cnt]')){if(el.value==='')continue;const g=ingOf(el.dataset.cnt);if(!g)continue;put('ingredients',{...g,stock:Math.max(0,n(el.value)),stockAt:now});k++}close();toast(k?`Stock updated for ${k} item${k>1?'s':''}`:'Nothing changed')}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
     put('notes',{id:uid(),title:`Shopping list for ${cups} cups${curEv()?', '+curEv().name:''}`,body:body+`\n\nTotal: ${peso(el._cost||0)}`,pinned:true,updated:Date.now()});toast('Saved to Notes');location.hash='notes'}
   else if(d.goto){location.hash=d.goto}
