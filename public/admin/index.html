@@ -501,6 +501,17 @@ body[data-view=register] .orb{display:none}
 @media(max-width:700px){.reg{grid-template-columns:minmax(0,1fr)}.ticket{position:static}.mopt{max-width:none}.lnb{flex-wrap:wrap}}
 .ticket{container-type:inline-size}
 @container (max-width:370px){.mopt button{padding:6px 9px}.mopt button b{font-size:13px}.lnb{gap:8px}.ln .qty{gap:6px}}
+
+/* register fills the screen: full-height order panel, larger drink tiles */
+@media(min-width:701px){
+  .ticket{height:calc(100dvh - 48px)}
+  .tiles{gap:16px}
+  .tile{min-height:clamp(132px,21vh,200px);padding:18px}
+  .tile b{font-size:clamp(19px,1.7vw,24px)}
+  .tile .p{font-size:19px}
+  .btn.pri.charge:disabled{background:var(--ink)!important;color:var(--bg)!important;opacity:.3;box-shadow:none}
+}
+@media(min-width:701px) and (max-width:900px){.ticket{height:calc(100dvh - 78px - 76px - env(safe-area-inset-bottom))}.tile{min-height:clamp(120px,16vh,170px)}}
 </style>
 <script>
 {
