@@ -139,6 +139,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
           <div class="exgrid"><input id="cust" placeholder="Customer name" autocomplete="off"><input id="disc" type="number" inputmode="decimal" min="0" placeholder="Discount ₱"><input id="onote" placeholder="Note (less ice, extra hot)" autocomplete="off"></div></details>
         <div class="seg" id="pay"></div>
         <div id="cashbox"><div class="cashrow"><input id="tend" type="number" inputmode="decimal" min="0" placeholder="Cash received ₱"><div class="chg"><span>Change</span><b id="change">₱0.00</b></div></div><div class="quick" id="quick"></div></div>
+        <div id="refbox" hidden><label class="reflbl" for="pref" id="refLbl">Reference no.</label><input id="pref" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From their payment receipt"><div class="small mute">Check the amount and name on their screen, then type the reference no.</div></div>
         <div class="tktot"><span>Total</span><b id="total">₱0.00</b></div>
         <button class="btn pri charge" data-act="charge" id="chargeBtn">Charge</button>
       </div>
@@ -678,6 +679,14 @@ body[data-view=agent] .orb{display:none!important}
   .tabbar{background:#f2eee3!important;background-image:none!important}
   .tabbar a.on,.tabbar button.on{background:var(--heavy),var(--or)!important;background-blend-mode:multiply!important}
 }
+
+#refbox{display:flex;flex-direction:column;gap:6px}#refbox[hidden]{display:none}
+.reflbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#pref{font-size:18px;letter-spacing:.04em}
+.refline{margin:4px 0}.refline.miss,.refsm.miss{color:var(--bad);font-weight:700}
+.refsm{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.lnkbtn{border:0;background:none;padding:6px 4px;min-height:32px;font:700 13px Archivo,sans-serif;text-decoration:underline;color:var(--ink);cursor:pointer}
+body.tkvis .mbar{display:none!important}
 </style>
 <script>
 {
@@ -899,7 +908,7 @@ function renderRegister(){
   {const nm=$('#cust').value.trim(),dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[nm,dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add name, note or discount'}
   {const ps=PAYS();if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
   for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
-  $('#cashbox').hidden=pay!=='Cash';
+  $('#cashbox').hidden=pay!=='Cash';$('#refbox').hidden=pay==='Cash';$('#refLbl').textContent=pay+' reference no.';
   const t=cartTotal();$('#total').textContent=peso(t.total);
   const tend=n($('#tend').value);$('#change').textContent=peso(Math.max(0,tend-t.total));
   const qs=[...new Set([t.total,Math.ceil(t.total/50)*50,Math.ceil(t.total/100)*100,...CASHB().map(n)].filter(x=>x>=t.total&&x>0))].slice(0,5);
@@ -909,14 +918,15 @@ function renderRegister(){
   const L=$('#last');if(lastSale){L.hidden=false;L.innerHTML=`<b>Order #${lastSale.num} saved</b>${lastSale.pay==='Cash'&&lastSale.change>0?`. Give change: <b>${peso(lastSale.change)}</b>`:''}`}else L.hidden=true;
 }
 function cartTotal(){const sub=sum(cart,c=>linePrice(c)*c.qty);const disc=Math.min(n($('#disc').value),sub);return{sub,disc,total:sub-disc}}
-function charge(){
-  if(!cart.length)return;const t=cartTotal();const tend=n($('#tend').value);
+function charge(force){
+  if(!cart.length)return;const t=cartTotal();const tend=n($('#tend').value);const ref=$('#pref').value.trim().toUpperCase();
+  if(pay!=='Cash'&&!ref&&!force){confirmBox(`No ${pay} reference no. yet. Save the order anyway?`,'Save without it',()=>charge(true));return}
   if(pay==='Cash'&&tend&&tend<t.total){toast('Cash received is less than the total');return}
   const ev=curEv();const evId=ev?ev.id:'';
   const lines=cart.map(c=>{const i=itemOf(c.id);const use=lineRecipe(c);return{item:i.id,name:lineName(c),price:linePrice(c),qty:c.qty,cost:+sum(use,r=>unitCost(ingOf(r.ing))*r.qty).toFixed(4),cup:!!i.cup,mods:c.mods||[],use}});
   const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
-  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
-  lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend'])$(s).value='';
+  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,ref:pay==='Cash'?'':ref,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
+  lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend','#pref'])$(s).value='';
   put('orders',o);toast(`Order #${num} saved`);
   if(!ev)setTimeout(()=>toast('Tip: pick the current pop-up in Pop-ups so sales are grouped'),2700);
 }
@@ -925,6 +935,7 @@ function charge(){
 function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
   const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
   const card=o=>`<div class="ocard ${o.status}"><div class="oh"><b>#${o.num}</b><span class="mute small nw">${fmtT(o.ts)}, ${esc(o.pay)}</span></div>
+   ${o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
    ${o.cust?`<div><b>${esc(o.cust)}</b></div>`:''}<ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
    <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}
@@ -1099,13 +1110,15 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
      ${s.disc?`<div class="small mute">Includes ${peso(s.disc)} in discounts.</div>`:''}${s.voids?`<div class="small mute">${s.voids} voided order${s.voids>1?'s':''} left out.</div>`:''}</div>
    <div class="panel"><h3>Best sellers</h3>${top.length?bars(top.map(([k,v])=>[k,v.q]),v=>v+' sold'):'<div class="mute">No sales yet.</div>'}</div>
    <div class="panel"><h3>Payments</h3>${bars(Object.entries(s.pays),peso)}</div>
+   ${(()=>{const nc=s.os.filter(o=>o.pay&&o.pay!=='Cash').sort((a,b)=>a.ts-b.ts);if(!nc.length)return'';const miss=nc.filter(o=>!o.ref).length;
+     return `<div class="panel"><h3>BPI and GCash payments</h3><div class="small mute" style="margin-bottom:8px">Match these against the BPI and GCash apps. ${miss?`<b style="color:var(--bad)">${miss} missing a reference no.</b>`:'All have reference numbers.'}</div>${nc.map(o=>`<div class="kv"><span>#${o.num}, ${fmtT(o.ts)}, ${esc(o.pay)}<small class="refsm ${o.ref?'':'miss'}">${o.ref?'Ref '+esc(o.ref):'No reference no.'}</small></span><span style="text-align:right"><b>${peso(o.total)}</b><br><button class="lnkbtn" data-setref="${o.id}">${o.ref?'Edit':'Add ref'}</button></span></div>`).join('')}</div>`})()}
    <div class="panel"><h3>Drinks by hour</h3>${hrs.length?bars(hrs,v=>v):'<div class="mute">No sales yet.</div>'}</div>
    ${Object.keys(s.xcat).length?`<div class="panel"><h3>Expenses by category</h3>${bars(Object.entries(s.xcat).sort((a,b)=>b[1]-a[1]),peso)}</div>`:''}${cash}</div>`
    :`<div class="panel">No sales or expenses here yet. Ring up orders on the <a href="#register">Register</a> and they show up here.</div>`;
 }
-function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','Payment','Subtotal','Discount','Total','Recipe cost','Status']];
+function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','Payment','Reference no.','Subtotal','Discount','Total','Recipe cost','Status']];
   for(const o of [...S.orders].filter(o=>repEv==='all'||o.event===repEv).sort((a,b)=>a.ts-b.ts)){const d=new Date(o.ts);
-    rows.push([o.num,evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),o.pay,o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
+    rows.push([o.num,evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),o.pay,o.ref||'',o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
   return rows.map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){modal(`<h3>Copy this</h3><textarea style="min-height:240px">${esc(t)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)}}
 
@@ -1182,6 +1195,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
+  else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order #${o.num}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
+  else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
   else if(d.act==='planNote'){const el=$('#planOut');const cups=n($('#planCups').value);const body=(el._list||[]).join('\n')||'Everything is stocked.';
     put('notes',{id:uid(),title:`Shopping list for ${cups} cups${curEv()?', '+curEv().name:''}`,body:body+`\n\nTotal: ${peso(el._cost||0)}`,pinned:true,updated:Date.now()});toast('Saved to Notes');location.hash='notes'}
   else if(d.goto){location.hash=d.goto}
@@ -1226,6 +1241,8 @@ function renderCheck(){const ev=curEv(),c=(ev&&ev.check)||{},items=ckItems(),don
   document.addEventListener('focusin',e=>{if(e.target.id==='ask'){document.body.classList.add('kb');vv()}});
   document.addEventListener('focusout',e=>{if(e.target.id==='ask'){document.body.classList.remove('kb');setTimeout(()=>{vv();scrollTo(0,0)},50)}});
 })();
+
+if('IntersectionObserver' in window){const tk=document.getElementById('ticket');if(tk)new IntersectionObserver(es=>{document.body.classList.toggle('tkvis',es[0].isIntersecting)},{threshold:.15}).observe(tk)}
 merge();route();render();syncNote();
 
 merge();pull();flush();
