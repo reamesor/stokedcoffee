@@ -132,11 +132,12 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
       <div class="tiles" id="tiles"></div>
     </div>
     <aside class="ticket" id="ticket">
-      <div class="tkhead"><h3>Current order</h3><button class="btn ghost sm" data-act="clear">Clear</button></div>
+      <div class="tkhead"><h3>Current order</h3><span class="ccode" title="Cup code. Write it on the cup.">Cup <b id="nextCode">001</b></span><button class="btn ghost sm" data-act="clear">Clear</button></div>
       <div class="lines" id="lines"></div>
       <div class="tkfoot">
-        <details class="extras" id="extras"><summary><span id="extrasSum">Add name, note or discount</span></summary>
-          <div class="exgrid"><input id="cust" placeholder="Customer name" autocomplete="off"><input id="disc" type="number" inputmode="decimal" min="0" placeholder="Discount ₱"><input id="onote" placeholder="Note (less ice, extra hot)" autocomplete="off"></div></details>
+        <input id="cust" class="custin" placeholder="Name for the cup (optional)" autocomplete="off" autocapitalize="words">
+        <details class="extras" id="extras"><summary><span id="extrasSum">Add note or discount</span></summary>
+          <div class="exgrid"><input id="disc" type="number" inputmode="decimal" min="0" placeholder="Discount ₱"><input id="onote" placeholder="Note (less ice, extra hot)" autocomplete="off"></div></details>
         <div class="seg" id="pay"></div>
         <div id="cashbox"><div class="cashrow"><input id="tend" type="number" inputmode="decimal" min="0" placeholder="Cash received ₱"><div class="chg"><span>Change</span><b id="change">₱0.00</b></div></div><div class="quick" id="quick"></div></div>
         <div id="refbox" hidden><label class="reflbl" for="pref" id="refLbl">Reference no.</label><input id="pref" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="From their payment receipt"><div class="small mute">Check the amount and name on their screen, then type the reference no.</div></div>
@@ -755,6 +756,11 @@ tr.secrow td{background:var(--ink)!important;color:var(--bg);font-weight:800;let
 .qpan.qmk{background:var(--heavy),var(--ink);background-blend-mode:multiply;color:#f2eee3}.qpan.qmk>h3,.qpan.qmk .qempty .mute,.qpan.qmk>div>.mute{color:#f2eee3}.qpan.qmk #qmk{opacity:.7}
 .qpan.qdn{background:var(--heavy),var(--or);background-blend-mode:multiply;color:var(--ink)}.qpan.qdn>h3,.qpan.qdn>div>.mute{color:var(--ink)}.qpan.qdn #qdn{opacity:.7}
 .qpan .ocard,.qpan .ocard.making{background:#fffdf8;color:var(--ink);box-shadow:none}.qpan.qdn .ocard{opacity:.92}.qpan.qmk .qempty .btn{background:var(--or);color:var(--ink)}.qpan>h3{margin-bottom:12px}
+
+.ccode{margin-left:auto;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555}.ccode b{font:400 22px 'Bagel Fat One',cursive;color:var(--ink);letter-spacing:0;margin-left:4px;text-transform:none}
+.custin{width:100%;min-height:48px;font-size:17px}
+.lastcode{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lastcode span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.lastcode b{font:400 34px 'Bagel Fat One',cursive;line-height:1}.lastcode em{font-style:normal;font-weight:800;font-size:20px}
+.ocode{display:flex;align-items:baseline;gap:10px;min-width:0}.ocode b{font:400 30px 'Bagel Fat One',cursive!important}.ocode em{font-style:normal;font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>
 {
@@ -864,7 +870,7 @@ function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
     gEl.hidden=false;gEl.innerHTML=`<div class="ph"><h3>Cup target</h3><b>${s.cups} of ${goalText(g)}</b></div><div class="bars"><div class="b" style="grid-template-columns:minmax(0,1fr) auto"><span class="t"><i class="${s.cups>=g.min?'ok':''}" style="width:${pct}%"></i></span><span class="small">${pct}%</span></div></div>
     <div class="kv"><span>${left?'Cups to reach '+g.min:'Low target reached'}</span><b>${left||'Done'}</b></div><div class="kv"><span>Break-even (covers expenses${eventFixed(ev)?' and flat fees':''})</span><b>${be} cups</b></div><div class="kv"><span>Profit at ${g.min} cups</span><b>${peso(pr(g.min))}</b></div>${g.max!==g.min?`<div class="kv"><span>Profit at ${g.max} cups</span><b>${peso(pr(g.max))}</b></div>`:''}<div class="small mute" style="margin-top:6px">Uses the average profit per cup on your menu, ${peso(cp)} after the organizer fee.</div>`}else{gEl.hidden=true}}
   const q=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').sort((a,b)=>a.ts-b.ts);
-  $('#ovQueue').innerHTML=q.length?q.slice(0,6).map(o=>`<div class="kv"><span><b>#${o.num}</b> ${esc(o.cust||'')} <span class="mute small">${(o.lines||[]).map(l=>l.qty+'× '+esc(l.name)).join(', ')}</span></span><button class="btn sm" data-done="${o.id}">Done</button></div>`).join(''):'<p class="mute">No drinks waiting.</p>';
+  $('#ovQueue').innerHTML=q.length?q.slice(0,6).map(o=>`<div class="kv"><span><b>${ocode(o)}</b> ${esc(o.cust||'')} <span class="mute small">${(o.lines||[]).map(l=>l.qty+'× '+esc(l.name)).join(', ')}</span></span><button class="btn sm" data-done="${o.id}">Done</button></div>`).join(''):'<p class="mute">No drinks waiting.</p>';
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).sort((a,b)=>onHand(a)/(n(a.low)||1)-onHand(b)/(n(b.low)||1));
   $('#ovLow').innerHTML=low.length?low.slice(0,6).map(g=>`<div class="kv"><span>${esc(g.name)}</span><span class="nw"><b style="color:var(--bad)">${Math.round(onHand(g)*10)/10} ${esc(g.unit)}</b> <button class="btn sm" data-restock="${g.id}">Restock</button></span></div>`).join(''):'<p class="mute">Everything is stocked.</p>';
   // smart alerts
@@ -976,7 +982,7 @@ function renderRegister(){
     return `<div class="ln"><div class="lnt"><div><b>${esc(i.name)}</b><span>${peso(linePrice(c))} each</span></div><b class="lnp">${peso(linePrice(c)*c.qty)}</b></div>
     <div class="lnb">${opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div></div>`}).join('')
     :`<div class="empty">Tap a drink to start an order.</div>`;
-  {const nm=$('#cust').value.trim(),dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[nm,dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add name, note or discount'}
+  {const dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add note or discount';const ev=curEv();$('#nextCode').textContent=ocode({num:Math.max(0,...S.orders.filter(o=>o.event===(ev?ev.id:'')).map(o=>n(o.num)))+1})}
   {const ps=PAYS();if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
   for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
   $('#cashbox').hidden=pay!=='Cash';$('#refbox').hidden=pay==='Cash';$('#refLbl').textContent=pay+' reference no.';
@@ -986,7 +992,7 @@ function renderRegister(){
   $('#quick').innerHTML=t.total?qs.slice(0,4).map(x=>`<button class="btn sm" data-tend="${x}">${x===t.total?'Exact':peso(x).replace('.00','')}</button>`).join(''):'';
   $('#chargeBtn').textContent=t.total?`Charge ${peso(t.total)}`:'Charge';$('#chargeBtn').disabled=!cart.length;
   const cnt=sum(cart,c=>c.qty);$('#mbarTxt').textContent=cnt?`${cnt} item${cnt>1?'s':''}, ${peso(t.total)}`:'No items yet';
-  const L=$('#last');if(lastSale){L.hidden=false;L.innerHTML=`<b>Order #${lastSale.num} saved</b>${lastSale.pay==='Cash'&&lastSale.change>0?`. Give change: <b>${peso(lastSale.change)}</b>`:''}`}else L.hidden=true;
+  const L=$('#last');if(lastSale){L.hidden=false;L.innerHTML=`<div class="lastcode"><span>Write on the cup</span><b>${ocode(lastSale)}</b>${lastSale.cust?`<em>${esc(lastSale.cust)}</em>`:''}</div>${lastSale.pay==='Cash'&&lastSale.change>0?`. Give change: <b>${peso(lastSale.change)}</b>`:''}`}else L.hidden=true;
 }
 function cartTotal(){const sub=sum(cart,c=>linePrice(c)*c.qty);const disc=Math.min(n($('#disc').value),sub);return{sub,disc,total:sub-disc}}
 function charge(force){
@@ -998,16 +1004,17 @@ function charge(force){
   const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
   const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,ref:pay==='Cash'?'':ref,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
   lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend','#pref'])$(s).value='';
-  put('orders',o);toast(`Order #${num} saved`);
+  put('orders',o);toast(`Cup ${ocode(o)} saved`);
   if(!ev)setTimeout(()=>toast('Tip: pick the current pop-up in Pop-ups so sales are grouped'),2700);
 }
 
 /* ---------- queue ---------- */
+function ocode(o){return String(n(o.num)).padStart(3,'0')}
 function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
   const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
-  const card=o=>`<div class="ocard ${o.status}"><div class="oh"><b>#${o.num}</b><span class="mute small nw">${fmtT(o.ts)}, ${esc(o.pay)}</span></div>
+  const card=o=>`<div class="ocard ${o.status}"><div class="oh"><span class="ocode"><b>${ocode(o)}</b>${o.cust?`<em>${esc(o.cust)}</em>`:''}</span><span class="mute small nw">${fmtT(o.ts)}, ${esc(o.pay)}</span></div>
    ${o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
-   ${o.cust?`<div><b>${esc(o.cust)}</b></div>`:''}<ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
+   <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
    <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}
    ${o.status!=='void'?`<button class="btn danger" data-void="${o.id}">Void</button>`:`<button class="btn" data-unvoid="${o.id}">Restore</button><button class="btn danger" data-delorder="${o.id}">Delete</button>`}</div></div>`;
@@ -1259,7 +1266,7 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
    <div class="panel"><h3>Best sellers</h3>${top.length?bars(top.map(([k,v])=>[k,v.q]),v=>v+' sold'):'<div class="mute">No sales yet.</div>'}</div>
    <div class="panel"><h3>Payments</h3>${bars(Object.entries(s.pays),peso)}</div>
    ${(()=>{const nc=s.os.filter(o=>o.pay&&o.pay!=='Cash').sort((a,b)=>a.ts-b.ts);if(!nc.length)return'';const miss=nc.filter(o=>!o.ref).length;
-     return `<div class="panel"><h3>BPI and GCash payments</h3><div class="small mute" style="margin-bottom:8px">Match these against the BPI and GCash apps. ${miss?`<b style="color:var(--bad)">${miss} missing a reference no.</b>`:'All have reference numbers.'}</div>${nc.map(o=>`<div class="kv"><span>#${o.num}, ${fmtT(o.ts)}, ${esc(o.pay)}<small class="refsm ${o.ref?'':'miss'}">${o.ref?'Ref '+esc(o.ref):'No reference no.'}</small></span><span style="text-align:right"><b>${peso(o.total)}</b><br><button class="lnkbtn" data-setref="${o.id}">${o.ref?'Edit':'Add ref'}</button></span></div>`).join('')}</div>`})()}
+     return `<div class="panel"><h3>BPI and GCash payments</h3><div class="small mute" style="margin-bottom:8px">Match these against the BPI and GCash apps. ${miss?`<b style="color:var(--bad)">${miss} missing a reference no.</b>`:'All have reference numbers.'}</div>${nc.map(o=>`<div class="kv"><span>${ocode(o)}, ${fmtT(o.ts)}, ${esc(o.pay)}<small class="refsm ${o.ref?'':'miss'}">${o.ref?'Ref '+esc(o.ref):'No reference no.'}</small></span><span style="text-align:right"><b>${peso(o.total)}</b><br><button class="lnkbtn" data-setref="${o.id}">${o.ref?'Edit':'Add ref'}</button></span></div>`).join('')}</div>`})()}
    <div class="panel"><h3>Drinks by hour</h3>${hrs.length?bars(hrs,v=>v):'<div class="mute">No sales yet.</div>'}</div>
    ${Object.keys(s.xcat).length?`<div class="panel"><h3>Expenses by category</h3>${bars(Object.entries(s.xcat).sort((a,b)=>b[1]-a[1]),peso)}</div>`:''}
    ${s.gear||s.stockBuy?`<div class="panel"><h3>Other money spent</h3><div class="small mute" style="margin-bottom:8px">Not taken out of profit above. Equipment lasts many pop-ups, and stock is counted as ingredients when each drink sells.</div><div class="kv"><span>Equipment (one-time)</span><b>${peso(s.gear)}</b></div><div class="kv"><span>Stock purchases</span><b>${peso(s.stockBuy)}</b></div><div class="kv"><span>Total cash out</span><b>${peso(s.gear+s.stockBuy+s.exp+s.fees)}</b></div>${s.gear?`<div class="kv"><span>Equipment paid back by profit</span><b>${Math.max(0,Math.min(100,Math.round(s.net/s.gear*100)))}%</b></div>`:''}</div>`:''}${cash}</div>`
@@ -1267,7 +1274,7 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
 }
 function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','Payment','Reference no.','Subtotal','Discount','Total','Recipe cost','Status']];
   for(const o of [...S.orders].filter(o=>repEv==='all'||o.event===repEv).sort((a,b)=>a.ts-b.ts)){const d=new Date(o.ts);
-    rows.push([o.num,evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),o.pay,o.ref||'',o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
+    rows.push([ocode(o),evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),o.pay,o.ref||'',o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
   return rows.map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){modal(`<h3>Copy this</h3><textarea style="min-height:240px">${esc(t)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)}}
 
@@ -1286,8 +1293,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='clear'){cart.length=0;lastSale=null;render()}else if(d.act==='charge')charge();
   else if(d.act==='toTicket')$('#ticket').scrollIntoView({behavior:'smooth'});
   else if(d.done||d.undo){const o=S.orders.find(o=>o.id===(d.done||d.undo));put('orders',{...o,status:d.done?'done':'making'})}
-  else if(d.void){const o=S.orders.find(o=>o.id===d.void);confirmBox(`Void order #${o.num} (${peso(o.total)})?`,'Void order',()=>put('orders',{...o,status:'void'}))}
-  else if(d.delorder){const o=S.orders.find(o=>o.id===d.delorder);confirmBox(`Delete order #${o.num} for good? It won't count anywhere.`,'Delete',()=>del('orders',o.id))}
+  else if(d.void){const o=S.orders.find(o=>o.id===d.void);confirmBox(`Void order ${ocode(o)} (${peso(o.total)})?`,'Void order',()=>put('orders',{...o,status:'void'}))}
+  else if(d.delorder){const o=S.orders.find(o=>o.id===d.delorder);confirmBox(`Delete order ${ocode(o)} for good? It won't count anywhere.`,'Delete',()=>del('orders',o.id))}
   else if(d.unvoid){const o=S.orders.find(o=>o.id===d.unvoid);put('orders',{...o,status:'done'})}
   else if(d.act==='newItem')itemForm();else if(d.editItem)itemForm(itemOf(d.editItem));
   else if(b.hasAttribute('data-addrow')){$('#rrows').insertAdjacentHTML('beforeend',$('#modal')._rrow({ing:'',qty:''}))}
@@ -1346,7 +1353,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
-  else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order #${o.num}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
+  else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order ${ocode(o)}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
   else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
   else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
   else if(d.act==='backup'){const data={app:'Stoked Admin',exported:new Date().toISOString(),items:S.items,ingredients:S.ings,orders:S.orders,expenses:S.exps,events:S.events,settings:S.sets,notes:S.notes,mods:S.mods};const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`stoked-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup downloaded')}
