@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stoked">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stoked">
 <title>Stoked Admin</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f2eee3"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="mobile-web-app-capable" content="yes">
@@ -762,6 +762,22 @@ tr.secrow td{background:var(--ink)!important;color:var(--bg);font-weight:800;let
 .lastcode{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lastcode span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.lastcode b{font:400 34px 'Bagel Fat One',cursive;line-height:1}.lastcode em{font-style:normal;font-weight:800;font-size:20px}
 .ocode{display:flex;align-items:baseline;gap:10px;min-width:0}.ocode b{font:400 30px 'Bagel Fat One',cursive!important}.ocode em{font-style:normal;font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mopt.tmp{max-width:170px;flex:0 1 170px}.mopt.tmp button{align-items:center}.lnb:has(.tmp+.mopt){flex-wrap:wrap;row-gap:10px}.lnb:has(.tmp+.mopt) .tmp{flex:1 1 100%;max-width:none}
+.lnbtn{background:none;border:0;padding:8px 0 2px;min-height:36px;font:700 14px Archivo,sans-serif;color:var(--or2,#9a4f22);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.lnote{width:100%;margin-top:10px;min-height:44px;font-size:16px}.lnn{font-weight:800;color:#9a4f22;font-size:15px;margin-top:2px}
+
+/* iPad landscape and small laptops: slimmer menu, wider ticket, more room for the order */
+@media(min-width:901px) and (max-width:1366px){
+  :root{--side:196px}.side{padding:16px 12px;gap:12px}.side a,.side button{font-size:14px}
+  body[data-view=register] .reg{grid-template-columns:minmax(0,1fr) minmax(380px,42%);gap:20px}
+  body[data-view=register] .main,body[data-view=register] main{padding-left:20px;padding-right:20px}
+  .tile{min-height:clamp(108px,15vh,150px)!important;padding:14px!important}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:14px!important}
+  .tile .tf{flex-wrap:wrap;row-gap:2px}
+  .tkfoot .tktot{display:none}.tkfoot{gap:10px}
+}
+#pay.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+
+/* stop iPhone and iPad from zooming in when typing */
+input,select,textarea{font-size:16px!important}
 </style>
 <script>
 {
@@ -983,7 +999,7 @@ function renderRegister(){
     const opts=ms.map(m=>{const on=(c.mods||[]).includes(m.id),base=ingOf(m.from);return `<div class="mopt" role="group" aria-label="${esc(short(base?.name)||'Option')}"><button class="${on?'':'on'}" data-mod="${ix}:${esc(m.id)}" data-modset="0"><b>${esc(short(base?.name)||'Regular')}</b><small>Included</small></button><button class="${on?'on':''}" data-mod="${ix}:${esc(m.id)}" data-modset="1"><b>${esc(short(m.name))}</b><small>${esc(inner(m.name)||inner(ingOf(m.to)?.name)||'')}${inner(m.name)||inner(ingOf(m.to)?.name)?' ':''}+${peso(m.price).replace('.00','')}</small></button></div>`}).join('');
     const tp=hasTemp(i)?`<div class="mopt tmp" role="group" aria-label="Iced or hot">${['Iced','Hot'].map(t=>`<button class="${(c.temp||'Iced')===t?'on':''}" data-temp="${ix}:${t}"><b>${t}</b></button>`).join('')}</div>`:'';
     return `<div class="ln"><div class="lnt"><div><b>${esc(i.name)}</b><span>${peso(linePrice(c))} each</span></div><b class="lnp">${peso(linePrice(c)*c.qty)}</b></div>
-    <div class="lnb">${tp+opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div></div>`}).join('')
+    <div class="lnb">${tp+opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div>${c.noteOpen||c.note?`<input class="lnote" data-lnote="${ix}" value="${esc(c.note||'')}" placeholder="Note for this drink (less sweet, extra ice)" autocomplete="off">`:`<button class="lnbtn" data-lnopen="${ix}">+ Note for this drink</button>`}</div>`}).join('')
     :`<div class="empty">Tap a drink to start an order.</div>`;
   {const dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add note or discount';const ev=curEv();$('#nextCode').textContent=ocode({num:Math.max(0,...S.orders.filter(o=>o.event===(ev?ev.id:'')).map(o=>n(o.num)))+1})}
   {const ps=PAYS();if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
@@ -1003,7 +1019,7 @@ function charge(force){
   if(pay!=='Cash'&&!ref&&!force){confirmBox(`No ${pay} reference no. yet. Save the order anyway?`,'Save without it',()=>charge(true));return}
   if(pay==='Cash'&&tend&&tend<t.total){toast('Cash received is less than the total');return}
   const ev=curEv();const evId=ev?ev.id:'';
-  const lines=cart.map(c=>{const i=itemOf(c.id);const use=lineRecipe(c);return{item:i.id,name:lineName(c),price:linePrice(c),qty:c.qty,cost:+sum(use,r=>unitCost(ingOf(r.ing))*r.qty).toFixed(4),cup:!!i.cup,mods:c.mods||[],use}});
+  const lines=cart.map(c=>{const i=itemOf(c.id);const use=lineRecipe(c);return{item:i.id,name:lineName(c),price:linePrice(c),qty:c.qty,cost:+sum(use,r=>unitCost(ingOf(r.ing))*r.qty).toFixed(4),cup:!!i.cup,mods:c.mods||[],note:(c.note||'').trim(),use}});
   const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
   const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,ref:pay==='Cash'?'':ref,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
   lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend','#pref'])$(s).value='';
@@ -1017,7 +1033,7 @@ function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
   const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
   const card=o=>`<div class="ocard ${o.status}"><div class="oh"><span class="ocode"><b>${ocode(o)}</b>${o.cust?`<em>${esc(o.cust)}</em>`:''}</span><span class="mute small nw">${fmtT(o.ts)}, ${esc(o.pay)}</span></div>
    ${o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
-   <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
+   <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}${l.note?`<div class="lnn">${esc(l.note)}</div>`:''}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
    <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}
    ${o.status!=='void'?`<button class="btn danger" data-void="${o.id}">Void</button>`:`<button class="btn" data-unvoid="${o.id}">Restore</button><button class="btn danger" data-delorder="${o.id}">Delete</button>`}</div></div>`;
@@ -1289,7 +1305,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventLi
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if((d.addexp||d.editExp)&&b.closest('.evsec'))evdReturn=$('#modal').dataset.evd;
   if(d.cat){regCat=d.cat;render()}
-  else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length&&(c.temp||'Iced')==='Iced');c?c.qty++:cart.push({id:d.add,qty:1,mods:[],temp:'Iced'});lastSale=null;render()}
+  else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length&&!c.note&&!c.noteOpen&&(c.temp||'Iced')==='Iced');c?c.qty++:cart.push({id:d.add,qty:1,mods:[],temp:'Iced'});lastSale=null;render()}
+  else if(d.lnopen){cart[+d.lnopen].noteOpen=true;render();const el=document.querySelector(`[data-lnote="${d.lnopen}"]`);el&&el.focus()}
   else if(d.temp){const [ix,t]=d.temp.split(':');cart[+ix].temp=t;render()}
   else if(d.mod){const [ix,mid]=d.mod.split(':');const c=cart[+ix];c.mods=(c.mods||[]).filter(x=>x!==mid);if(d.modset!=='0')c.mods.push(mid);render()}
   else if(d.inc){cart[+d.inc].qty++;render()}else if(d.dec){const c=cart[+d.dec];if(--c.qty<=0)cart.splice(+d.dec,1);render()}
@@ -1378,6 +1395,7 @@ $('#scrim').addEventListener('click',()=>document.body.classList.remove('drawer'
 document.addEventListener('change',e=>{const c=e.target.closest('[data-notechk]');if(!c)return;const x=S.notes.find(y=>y.id===c.dataset.notechk);if(!x)return;
   const ls=String(x.body).split('\n');const i=+c.dataset.line;ls[i]=ls[i].replace(/\[( |x)\]/i,c.checked?'[x]':'[ ]');put('notes',{...x,body:ls.join('\n'),updated:Date.now()})});
 for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',renderRegister);
+$('#lines').addEventListener('input',e=>{const ix=e.target.dataset&&e.target.dataset.lnote;if(ix!=null&&cart[+ix])cart[+ix].note=e.target.value});
 
 function render(){renderCheck();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
@@ -1430,6 +1448,10 @@ merge();route();render();syncNote();
 merge();pull();flush();
 }
 
+
+/* auto update: when a new version is live, reload while nothing is in the order */
+var BUILD='b20261212c';
+setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/'}).catch(()=>{}));
 
 </script>
