@@ -761,6 +761,7 @@ tr.secrow td{background:var(--ink)!important;color:var(--bg);font-weight:800;let
 .custin{width:100%;min-height:48px;font-size:17px}
 .lastcode{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.lastcode span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.lastcode b{font:400 34px 'Bagel Fat One',cursive;line-height:1}.lastcode em{font-style:normal;font-weight:800;font-size:20px}
 .ocode{display:flex;align-items:baseline;gap:10px;min-width:0}.ocode b{font:400 30px 'Bagel Fat One',cursive!important}.ocode em{font-style:normal;font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mopt.tmp{max-width:170px;flex:0 1 170px}.mopt.tmp button{align-items:center}.lnb:has(.tmp+.mopt){flex-wrap:wrap;row-gap:10px}.lnb:has(.tmp+.mopt) .tmp{flex:1 1 100%;max-width:none}
 </style>
 <script>
 {
@@ -814,7 +815,8 @@ function priceFor(c,m,isCup){const f=isCup?cupFee(curEv()):{fixed:0,pct:0};retur
 const modsFor=it=>S.mods.filter(m=>m.active!==false&&(it.recipe||[]).some(r=>r.ing===m.from));
 const linePrice=c=>{const i=itemOf(c.id);return n(i?.price)+sum(c.mods||[],id=>modOf(id)?.price)};
 const lineRecipe=c=>{const i=itemOf(c.id);let r=(i?.recipe||[]).map(x=>({ing:x.ing,qty:n(x.qty)}));for(const id of c.mods||[]){const m=modOf(id);if(m&&m.to)r=r.map(x=>x.ing===m.from?{ing:m.to,qty:x.qty}:x)}return r};
-const lineName=c=>{const i=itemOf(c.id);const ms=(c.mods||[]).map(id=>modOf(id)?.name).filter(Boolean);return (i?.name||'')+(ms.length?' ('+ms.join(', ')+')':'')};
+var HOTICE=/americano|caf[eé] latte|spanish latte|^latte/i;function hasTemp(i){return !!i&&HOTICE.test(i.name||'')}
+const lineName=c=>{const i=itemOf(c.id);const ms=[...(hasTemp(i)?[c.temp||'Iced']:[]),...(c.mods||[]).map(id=>modOf(id)?.name).filter(Boolean)];return (i?.name||'')+(ms.length?' ('+ms.join(', ')+')':'')};
 function onHand(i){let u=n(i.stock);const at=n(i.stockAt);for(const o of S.orders){if(!live(o)||n(o.ts)<=at)continue;for(const l of o.lines||[])for(const r of l.use||[])if(r.ing===i.id)u-=n(r.qty)*n(l.qty)}return u}
 function canMake(it){let m=Infinity;for(const r of it.recipe||[]){const i=ingOf(r.ing);if(!i||n(r.qty)<=0)continue;m=Math.min(m,Math.floor(onHand(i)/n(r.qty)))}return m}
 
@@ -979,8 +981,9 @@ function renderRegister(){
   const short=x=>String(x||'').replace(/\s*\(.*?\)\s*/g,' ').trim(),inner=x=>(String(x||'').match(/\((.*?)\)/)||[])[1]||'';
   $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';const ms=modsFor(i);
     const opts=ms.map(m=>{const on=(c.mods||[]).includes(m.id),base=ingOf(m.from);return `<div class="mopt" role="group" aria-label="${esc(short(base?.name)||'Option')}"><button class="${on?'':'on'}" data-mod="${ix}:${esc(m.id)}" data-modset="0"><b>${esc(short(base?.name)||'Regular')}</b><small>Included</small></button><button class="${on?'on':''}" data-mod="${ix}:${esc(m.id)}" data-modset="1"><b>${esc(short(m.name))}</b><small>${esc(inner(m.name)||inner(ingOf(m.to)?.name)||'')}${inner(m.name)||inner(ingOf(m.to)?.name)?' ':''}+${peso(m.price).replace('.00','')}</small></button></div>`}).join('');
+    const tp=hasTemp(i)?`<div class="mopt tmp" role="group" aria-label="Iced or hot">${['Iced','Hot'].map(t=>`<button class="${(c.temp||'Iced')===t?'on':''}" data-temp="${ix}:${t}"><b>${t}</b></button>`).join('')}</div>`:'';
     return `<div class="ln"><div class="lnt"><div><b>${esc(i.name)}</b><span>${peso(linePrice(c))} each</span></div><b class="lnp">${peso(linePrice(c)*c.qty)}</b></div>
-    <div class="lnb">${opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div></div>`}).join('')
+    <div class="lnb">${tp+opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div></div>`}).join('')
     :`<div class="empty">Tap a drink to start an order.</div>`;
   {const dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add note or discount';const ev=curEv();$('#nextCode').textContent=ocode({num:Math.max(0,...S.orders.filter(o=>o.event===(ev?ev.id:'')).map(o=>n(o.num)))+1})}
   {const ps=PAYS();if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
@@ -1286,7 +1289,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventLi
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if((d.addexp||d.editExp)&&b.closest('.evsec'))evdReturn=$('#modal').dataset.evd;
   if(d.cat){regCat=d.cat;render()}
-  else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length);c?c.qty++:cart.push({id:d.add,qty:1,mods:[]});lastSale=null;render()}
+  else if(d.add){const c=cart.find(c=>c.id===d.add&&!(c.mods||[]).length&&(c.temp||'Iced')==='Iced');c?c.qty++:cart.push({id:d.add,qty:1,mods:[],temp:'Iced'});lastSale=null;render()}
+  else if(d.temp){const [ix,t]=d.temp.split(':');cart[+ix].temp=t;render()}
   else if(d.mod){const [ix,mid]=d.mod.split(':');const c=cart[+ix];c.mods=(c.mods||[]).filter(x=>x!==mid);if(d.modset!=='0')c.mods.push(mid);render()}
   else if(d.inc){cart[+d.inc].qty++;render()}else if(d.dec){const c=cart[+d.dec];if(--c.qty<=0)cart.splice(+d.dec,1);render()}
   else if(d.pay){pay=d.pay;render()}else if(d.tend){$('#tend').value=d.tend;render()}
