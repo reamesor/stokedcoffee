@@ -53,15 +53,15 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
   <button class="evcard" data-goto="events"><span class="dot" id="conn"></span><span><small>Now at</small><b id="evname">No pop-up selected</b></span></button>
   <nav id="nav">
     <p>Sell</p>
-    <a href="#overview">Overview</a><a href="#register">Register</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a><a href="#sales">Sales</a>
+    <a href="#overview">Overview</a><a href="#register">Register</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a>
     <p>Manage</p>
     <a href="#menu">Menu and costs</a><a href="#stock">Inventory<span class="badge warn" id="lowbadge" hidden></span></a><a href="#expenses">Expenses</a><a href="#events">Pop-ups</a><a href="#check">Checklist<span class="badge warn" id="ckbadge" hidden></span></a><a href="#notes">Notes</a><a href="#settings">Shop settings</a>
     <p>Insights</p>
-    <a href="#agent">Stoked AI<span class="badge">AI</span></a><a href="#report">Report</a>
+    <a href="#agent">Stoked AI<span class="badge">AI</span></a><a href="#sales">Sales</a><a href="#report">Report</a>
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 8:40 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 8:50 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -210,7 +210,7 @@ If several drinks use it, this shows the one that runs out first." aria-label="H
   <div class="head"><div><h2>Sales</h2><div class="mute">Every order, newest first. Tap Edit to fix one.</div></div><div class="slbar"><input id="slQ" type="search" placeholder="Search name, code or drink" autocomplete="off"><select id="slEv" aria-label="Pop-up"></select></div></div>
   <div class="kpis" id="slSum"></div>
   <div class="chips" id="slPay" style="margin:4px 0 12px"></div>
-  <div class="scroll"><table class="stack sltbl"><thead><tr><th>Cup</th><th>Time</th><th>Name</th><th>Drinks</th><th>Payment</th><th class="r">Total</th><th class="r">Running</th><th></th></tr></thead><tbody id="slRows"></tbody></table></div>
+  <div class="scroll"><table class="stack sltbl"><thead><tr><th>Cup</th><th>Bought</th><th>Name</th><th>Drinks</th><th>Payment</th><th class="r">Total</th><th class="r">Running</th><th></th></tr></thead><tbody id="slRows"></tbody></table></div>
 </section>
 <section class="view" id="v-report">
   <div class="head"><div><h2 id="repTitle">Report</h2><div class="mute" id="repSub"></div></div>
@@ -1491,7 +1491,7 @@ function renderSales(){const sel=$('#slEv');if(!sel)return;const ev=curEv();if(s
   $('#slPay').innerHTML=['All',...Object.keys(pays)].map(m=>`<button class="chip ${slPayF===m?'on':''}" data-slpay="${esc(m)}">${esc(m)}${m==='All'?'':' '+peso(pays[m]).replace('.00','')}</button>`).join('');
   let run=0;const rows=all.map(o=>{if(live(o))run+=n(o.total);return{o,run}});
   const shown=rows.filter(({o})=>(slPayF==='All'||payParts(o).some(p=>p[0]===slPayF))&&(!q||[ocode(o),o.cust,o.payer,o.ref,...(o.lines||[]).map(l=>l.name)].join(' ').toLowerCase().includes(q))).reverse();
-  $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw">${fmtT(o.ts)}${slEv==='all'?`<div class="small mute">${esc(fmtD(new Date(o.ts).toISOString().slice(0,10)))}</div>`:''}</td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
+  $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw"><b>${new Date(o.ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit'})}</b><div class="small mute">${new Date(o.ts).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div></td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
 }
 /* ---------- pop-up checklist ---------- */
 var CK_DEFAULT=['# Coffee equipment','Espresso machine cleaned and tested','Grinder','Espresso beans','Tamper, scale and milk pitchers','Water for the machine','Extension cord and power strip','# Drink supplies','Fresh milk','Oatside oat milk','Condensed milk','Butterscotch sauce, honey, cinnamon','Orange juice and tonic water','Whip cream and muscovado','Ice and cooler','Iced cups with lids','Hot cups with lids','Straws and stickers','# Cart and booth','Cart or table','Canopy or shade','Stoked signage and menu board','Trash bags','Cloths, wipes and sanitizer','Tissues','# Selling','iPad charged, Stoked app open','Power bank and chargers','Cash float and coins','GCash and BPI QR codes'];
@@ -1539,7 +1539,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261212i';
+var BUILD='b20261212j';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
