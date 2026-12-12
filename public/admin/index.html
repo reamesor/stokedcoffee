@@ -974,7 +974,7 @@ function renderRegister(){
   const sq=($('#search')?.value||'').trim().toLowerCase();
   const its=S.items.filter(i=>i.active!==false&&(regCat==='All'||(i.cat||'Other')===regCat)&&(!sq||i.name.toLowerCase().includes(sq))).sort((a,b)=>((a.cat==='Add-ons')-(b.cat==='Add-ons'))||(a.cat||'').localeCompare(b.cat||'')||n(a.sort)-n(b.sort)||a.name.localeCompare(b.name));
   $('#tiles').innerHTML=its.length?its.map(i=>{const q=sum(cart.filter(c=>c.id===i.id),c=>c.qty);const cm=canMake(i);
-    return `<button class="tile ${i.soldOut?'out':''}" data-add="${esc(i.id)}"><b>${esc(i.name)}</b><span class="tf"><span class="p">${peso(i.price)}</span>${i.soldOut?'<span class="st bad">Sold out</span>':cm===Infinity?'':`<span class="st ${cm<5?'bad':''}">${Math.max(0,cm)} left</span>`}</span>${q?`<span class="q">${q}</span>`:''}</button>`}).join('')
+    return `<button class="tile ${i.soldOut?'out':''}" data-add="${esc(i.id)}"><b>${esc(i.name)}</b><span class="tf"><span class="p">${peso(i.price)}</span>${i.soldOut?'<span class="st bad">Sold out</span>':cm===Infinity||cm<=0?'':`<span class="st ${cm<5?'bad':''}">${Math.max(0,cm)} left</span>`}</span>${q?`<span class="q">${q}</span>`:''}</button>`}).join('')
     :`<div class="panel">No menu items yet. Add drinks in <a href="#menu">Menu and costs</a>.</div>`;
   const short=x=>String(x||'').replace(/\s*\(.*?\)\s*/g,' ').trim(),inner=x=>(String(x||'').match(/\((.*?)\)/)||[])[1]||'';
   $('#lines').innerHTML=cart.length?cart.map((c,ix)=>{const i=itemOf(c.id);if(!i)return'';const ms=modsFor(i);
