@@ -1028,10 +1028,12 @@ function charge(force){
 }
 
 /* ---------- queue ---------- */
+function payParts(o){return o.split&&Object.keys(o.split).length?Object.entries(o.split).map(([k,v])=>[k,n(v)]):[[o.pay,n(o.total)]]}
+function payText(o){return o.split?payParts(o).map(([k,v])=>`${k} ${peso(v).replace('.00','')}`).join(' + '):o.pay}
 function ocode(o){return String(n(o.num)).padStart(3,'0')}
 function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
   const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
-  const card=o=>`<div class="ocard ${o.status}"><div class="oh"><span class="ocode"><b>${ocode(o)}</b>${o.cust?`<em>${esc(o.cust)}</em>`:''}</span><span class="mute small nw">${fmtT(o.ts)}, ${esc(o.pay)}</span></div>
+  const card=o=>`<div class="ocard ${o.status}"><div class="oh"><span class="ocode"><b>${ocode(o)}</b>${o.cust?`<em>${esc(o.cust)}</em>`:''}</span><span class="mute small nw">${fmtT(o.ts)}, ${esc(payText(o))} <button class="lnkbtn" data-setpay="${o.id}">Edit</button></span></div>
    ${o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
    <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}${l.note?`<div class="lnn">${esc(l.note)}</div>`:''}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
@@ -1197,7 +1199,7 @@ const DENOMS=[1000,500,200,100,50,20,10,5,1];
 function suggestFloat(e){const g=goalOf(e)||{max:60};const cashOrders=Math.ceil(g.max*0.5);
   // most cash customers pay with ₱200, ₱500 or ₱1,000; keep enough small bills for about a third of them at once
   const plan=[[20,10],[50,6],[100,8],[10,10]];const total=sum(plan,([d,q])=>d*q);return{total,plan,cashOrders}}
-function cashSec(e){const os=S.orders.filter(o=>live(o)&&o.event===e.id&&o.pay==='Cash'),cash=sum(os,o=>o.total),fl=n(e.float),exp=fl+cash,sg=suggestFloat(e);
+function cashSec(e){const os=S.orders.filter(o=>live(o)&&o.event===e.id&&payParts(o).some(p=>p[0]==='Cash')),cash=sum(os,o=>sum(payParts(o).filter(p=>p[0]==='Cash'),p=>p[1])),fl=n(e.float),exp=fl+cash,sg=suggestFloat(e);
   const cnt=e.counted===''||e.counted==null?null:n(e.counted),diff=cnt===null?null:cnt-exp;
   return `<div class="evsec"><div class="evsec-h"><b>Cash drawer</b> <button class="tip" type="button" data-tip="${esc(`Suggested float: ${peso(sg.total)}\n${sg.plan.map(([d,q])=>`${q} × ₱${d}`).join('\n')}\nMost cash customers pay with ₱200, ₱500 or ₱1,000, so bring small bills for change.`)}">i</button><span class="evsec-t">${peso(exp)} expected</span></div>
    <div class="kv"><span>Starting cash (float)</span><span class="nw"><b>${fl?peso(fl):'Not set'}</b> <button class="lnkbtn" data-cashcount="${e.id}|float">${fl?'Recount':'Count'}</button></span></div>
@@ -1257,7 +1259,7 @@ function stats(evId){const all=evId==='all';
   const fees=sum(evs,eventFees);
   const xs=S.exps.filter(x=>all||x.event===evId),xin=xs.filter(x=>!OUTSIDE.includes(x.cat)),exp=sum(xin,x=>x.amount),gear=sum(xs.filter(x=>x.cat==='Equipment'),x=>x.amount),stockBuy=sum(xs.filter(x=>x.cat==='Stock purchase'),x=>x.amount);
   const net=rev-cogs-fees-exp;const pays={},top={},hrs={},xcat={};
-  for(const o of os){pays[o.pay]=(pays[o.pay]||0)+n(o.total);const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
+  for(const o of os){for(const [k,v] of payParts(o))pays[k]=(pays[k]||0)+v;const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
     for(const l of o.lines||[]){const t=top[l.name]||(top[l.name]={q:0,r:0,p:0});t.q+=n(l.qty);t.r+=n(l.price)*n(l.qty);t.p+=(n(l.price)-n(l.cost))*n(l.qty)}}
   for(const x of xin)xcat[x.cat]=(xcat[x.cat]||0)+n(x.amount);
   return{gear,stockBuy,os,rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
@@ -1293,7 +1295,7 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
 }
 function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','Payment','Reference no.','Subtotal','Discount','Total','Recipe cost','Status']];
   for(const o of [...S.orders].filter(o=>repEv==='all'||o.event===repEv).sort((a,b)=>a.ts-b.ts)){const d=new Date(o.ts);
-    rows.push([ocode(o),evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),o.pay,o.ref||'',o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
+    rows.push([ocode(o),evName(o.event),d.toLocaleDateString('en-PH'),fmtT(o.ts),o.cust,(o.lines||[]).map(l=>l.qty+'x '+l.name).join('; '),payText(o),o.ref||'',o.sub,o.disc,o.total,sum(o.lines,l=>n(l.cost)*n(l.qty)).toFixed(2),o.status])}
   return rows.map(r=>r.map(v=>{v=String(v??'');return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){modal(`<h3>Copy this</h3><textarea style="min-height:240px">${esc(t)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)}}
 
@@ -1374,6 +1376,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
+  else if(d.setpay){const o=S.orders.find(x=>x.id===d.setpay);if(!o)return;const pp=Object.fromEntries(payParts(o));
+    modal(`<h3>Payment for ${ocode(o)}</h3><div class="mute">Total ${peso(o.total)}. Split it if they paid with two methods.</div>${PAYS().map(m=>`<label>${esc(m)} ₱<input type="number" inputmode="decimal" min="0" step="any" data-payamt="${esc(m)}" value="${pp[m]||''}"></label>`).join('')}<label>Reference no. (GCash or BPI)<input id="sp_ref" value="${esc(o.ref||'')}" autocapitalize="characters"></label><div class="small" id="sp_sum"></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-savepay="${o.id}">Save</button></div>`);
+    const upd=()=>{const t=sum([...document.querySelectorAll('[data-payamt]')],i=>n(i.value)),d=t-n(o.total);$('#sp_sum').innerHTML=`Adds up to <b>${peso(t)}</b>${Math.abs(d)<.01?' ✓':d<0?` <b style="color:var(--bad)">${peso(-d)} short</b>`:` (${peso(d)} change)`}`};$('#modal').oninput=upd;upd()}
+  else if(d.savepay){const o=S.orders.find(x=>x.id===d.savepay);const parts=[...document.querySelectorAll('[data-payamt]')].map(i=>[i.dataset.payamt,n(i.value)]).filter(p=>p[1]>0);if(!parts.length){toast('Type an amount');return}
+    const t=sum(parts,p=>p[1]),cashP=parts.find(p=>p[0]==='Cash'),nonCash=t-(cashP?cashP[1]:0),chg=Math.max(0,t-n(o.total));
+    const split=parts.length>1?Object.fromEntries(parts.map(([k,v])=>[k,k==='Cash'?Math.max(0,v-chg):v])):null;
+    put('orders',{...o,pay:parts.length>1?'Split':parts[0][0],split,ref:nonCash>0?$('#sp_ref').value.trim():'',tend:t,change:chg});close();toast('Payment updated')}
   else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order ${ocode(o)}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
   else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
   else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
