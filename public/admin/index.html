@@ -1002,9 +1002,9 @@ function renderRegister(){
     <div class="lnb">${tp+opts||'<span></span>'}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div>${c.noteOpen||c.note?`<input class="lnote" data-lnote="${ix}" value="${esc(c.note||'')}" placeholder="Note for this drink (less sweet, extra ice)" autocomplete="off">`:`<button class="lnbtn" data-lnopen="${ix}">+ Note for this drink</button>`}</div>`}).join('')
     :`<div class="empty">Tap a drink to start an order.</div>`;
   {const dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Add note or discount';const ev=curEv();$('#nextCode').textContent=ocode({num:Math.max(0,...S.orders.filter(o=>o.event===(ev?ev.id:'')).map(o=>n(o.num)))+1})}
-  {const ps=PAYS();if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
+  {const ps=[...PAYS(),LATER];if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
   for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
-  $('#cashbox').hidden=pay!=='Cash';$('#refbox').hidden=pay==='Cash';$('#refLbl').textContent=pay+' reference no.';
+  $('#cashbox').hidden=pay!=='Cash';$('#refbox').hidden=pay==='Cash';$('#refLbl').textContent=pay===LATER?'Who will pay?':pay+' reference no.';$('#pref').placeholder=pay===LATER?'Sonnet':'From their payment receipt';$('#refbox .small').textContent=pay===LATER?'Saved as To collect. Mark it paid in Queue once they pay.':'Check the amount and name on their screen, then type the reference no.';
   const t=cartTotal();$('#total').textContent=peso(t.total);
   const tend=n($('#tend').value);$('#change').textContent=peso(Math.max(0,tend-t.total));
   const qs=[...new Set([t.total,Math.ceil(t.total/50)*50,Math.ceil(t.total/100)*100,...CASHB().map(n)].filter(x=>x>=t.total&&x>0))].slice(0,5);
@@ -1016,25 +1016,27 @@ function renderRegister(){
 function cartTotal(){const sub=sum(cart,c=>linePrice(c)*c.qty);const disc=Math.min(n($('#disc').value),sub);return{sub,disc,total:sub-disc}}
 function charge(force){
   if(!cart.length)return;const t=cartTotal();const tend=n($('#tend').value);const ref=$('#pref').value.trim().toUpperCase();
+  if(pay===LATER&&!ref){toast('Type who will pay');$('#pref').focus();return}
   if(pay!=='Cash'&&!ref&&!force){confirmBox(`No ${pay} reference no. yet. Save the order anyway?`,'Save without it',()=>charge(true));return}
   if(pay==='Cash'&&tend&&tend<t.total){toast('Cash received is less than the total');return}
   const ev=curEv();const evId=ev?ev.id:'';
   const lines=cart.map(c=>{const i=itemOf(c.id);const use=lineRecipe(c);return{item:i.id,name:lineName(c),price:linePrice(c),qty:c.qty,cost:+sum(use,r=>unitCost(ingOf(r.ing))*r.qty).toFixed(4),cup:!!i.cup,mods:c.mods||[],note:(c.note||'').trim(),use}});
   const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
-  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,ref:pay==='Cash'?'':ref,tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
+  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,ref:pay==='Cash'||pay===LATER?'':ref,payer:pay===LATER?ref:'',tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
   lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend','#pref'])$(s).value='';
   put('orders',o);toast(`Cup ${ocode(o)} saved`);
   if(!ev)setTimeout(()=>toast('Tip: pick the current pop-up in Pop-ups so sales are grouped'),2700);
 }
 
 /* ---------- queue ---------- */
+var LATER='Pay later';
 function payParts(o){return o.split&&Object.keys(o.split).length?Object.entries(o.split).map(([k,v])=>[k,n(v)]):[[o.pay,n(o.total)]]}
 function payText(o){return o.split?payParts(o).map(([k,v])=>`${k} ${peso(v).replace('.00','')}`).join(' + '):o.pay}
 function ocode(o){return String(n(o.num)).padStart(3,'0')}
 function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
   const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
   const card=o=>`<div class="ocard ${o.status}"><div class="oh"><span class="ocode"><b>${ocode(o)}</b>${o.cust?`<em>${esc(o.cust)}</em>`:''}</span><span class="mute small nw">${fmtT(o.ts)}, ${esc(payText(o))} <button class="lnkbtn" data-setpay="${o.id}">Edit</button></span></div>
-   ${o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
+   ${o.pay===LATER?`<div class="small refline miss">To collect from <b>${esc(o.payer||'?')}</b> <button class="lnkbtn" data-setpay="${o.id}">Mark paid</button></div>`:o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
    <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}${l.note?`<div class="lnn">${esc(l.note)}</div>`:''}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
    <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}
@@ -1286,7 +1288,8 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
      ${s.disc?`<div class="small mute">Includes ${peso(s.disc)} in discounts.</div>`:''}${s.voids?`<div class="small mute">${s.voids} voided order${s.voids>1?'s':''} left out.</div>`:''}</div>
    <div class="panel"><h3>Best sellers</h3>${top.length?bars(top.map(([k,v])=>[k,v.q]),v=>v+' sold'):'<div class="mute">No sales yet.</div>'}</div>
    <div class="panel"><h3>Payments</h3>${bars(Object.entries(s.pays),peso)}</div>
-   ${(()=>{const nc=s.os.filter(o=>o.pay&&o.pay!=='Cash').sort((a,b)=>a.ts-b.ts);if(!nc.length)return'';const miss=nc.filter(o=>!o.ref).length;
+   ${(()=>{const tc=s.os.filter(o=>o.pay===LATER||(o.split&&o.split[LATER]));if(!tc.length)return'';return `<div class="panel"><h3>To collect</h3><div class="small mute" style="margin-bottom:8px">Orders someone will pay later. Mark them paid in Queue.</div>${tc.map(o=>`<div class="kv"><span><b>${ocode(o)}</b> ${esc(o.payer||'')}</span><b>${peso(o.split?o.split[LATER]:o.total)}</b></div>`).join('')}</div>`})()}
+   ${(()=>{const nc=s.os.filter(o=>o.pay&&o.pay!=='Cash'&&o.pay!==LATER).sort((a,b)=>a.ts-b.ts);if(!nc.length)return'';const miss=nc.filter(o=>!o.ref).length;
      return `<div class="panel"><h3>BPI and GCash payments</h3><div class="small mute" style="margin-bottom:8px">Match these against the BPI and GCash apps. ${miss?`<b style="color:var(--bad)">${miss} missing a reference no.</b>`:'All have reference numbers.'}</div>${nc.map(o=>`<div class="kv"><span>${ocode(o)}, ${fmtT(o.ts)}, ${esc(o.pay)}<small class="refsm ${o.ref?'':'miss'}">${o.ref?'Ref '+esc(o.ref):'No reference no.'}</small></span><span style="text-align:right"><b>${peso(o.total)}</b><br><button class="lnkbtn" data-setref="${o.id}">${o.ref?'Edit':'Add ref'}</button></span></div>`).join('')}</div>`})()}
    <div class="panel"><h3>Drinks by hour</h3>${hrs.length?bars(hrs,v=>v):'<div class="mute">No sales yet.</div>'}</div>
    ${Object.keys(s.xcat).length?`<div class="panel"><h3>Expenses by category</h3>${bars(Object.entries(s.xcat).sort((a,b)=>b[1]-a[1]),peso)}</div>`:''}
@@ -1377,12 +1380,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
   else if(d.setpay){const o=S.orders.find(x=>x.id===d.setpay);if(!o)return;const pp=Object.fromEntries(payParts(o));
-    modal(`<h3>Payment for ${ocode(o)}</h3><div class="mute">Total ${peso(o.total)}. Split it if they paid with two methods.</div>${PAYS().map(m=>`<label>${esc(m)} ₱<input type="number" inputmode="decimal" min="0" step="any" data-payamt="${esc(m)}" value="${pp[m]||''}"></label>`).join('')}<label>Reference no. (GCash or BPI)<input id="sp_ref" value="${esc(o.ref||'')}" autocapitalize="characters"></label><div class="small" id="sp_sum"></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-savepay="${o.id}">Save</button></div>`);
+    modal(`<h3>Payment for ${ocode(o)}</h3><div class="mute">Total ${peso(o.total)}. Split it if they paid with two methods.</div>${[...PAYS(),LATER].map(m=>`<label>${esc(m)} ₱<input type="number" inputmode="decimal" min="0" step="any" data-payamt="${esc(m)}" value="${pp[m]||''}"></label>`).join('')}<label>Who will pay later<input id="sp_payer" value="${esc(o.payer||'')}" placeholder="Sonnet"></label><label>Reference no. (GCash or BPI)<input id="sp_ref" value="${esc(o.ref||'')}" autocapitalize="characters"></label><div class="small" id="sp_sum"></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-savepay="${o.id}">Save</button></div>`);
     const upd=()=>{const t=sum([...document.querySelectorAll('[data-payamt]')],i=>n(i.value)),d=t-n(o.total);$('#sp_sum').innerHTML=`Adds up to <b>${peso(t)}</b>${Math.abs(d)<.01?' ✓':d<0?` <b style="color:var(--bad)">${peso(-d)} short</b>`:` (${peso(d)} change)`}`};$('#modal').oninput=upd;upd()}
   else if(d.savepay){const o=S.orders.find(x=>x.id===d.savepay);const parts=[...document.querySelectorAll('[data-payamt]')].map(i=>[i.dataset.payamt,n(i.value)]).filter(p=>p[1]>0);if(!parts.length){toast('Type an amount');return}
     const t=sum(parts,p=>p[1]),cashP=parts.find(p=>p[0]==='Cash'),nonCash=t-(cashP?cashP[1]:0),chg=Math.max(0,t-n(o.total));
     const split=parts.length>1?Object.fromEntries(parts.map(([k,v])=>[k,k==='Cash'?Math.max(0,v-chg):v])):null;
-    put('orders',{...o,pay:parts.length>1?'Split':parts[0][0],split,ref:nonCash>0?$('#sp_ref').value.trim():'',tend:t,change:chg});close();toast('Payment updated')}
+    put('orders',{...o,pay:parts.length>1?'Split':parts[0][0],split,payer:parts.some(p=>p[0]===LATER)?$('#sp_payer').value.trim():'',ref:nonCash>0&&!parts.every(p=>p[0]===LATER)?$('#sp_ref').value.trim():'',tend:t,change:chg});close();toast('Payment updated')}
   else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order ${ocode(o)}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
   else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
   else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
