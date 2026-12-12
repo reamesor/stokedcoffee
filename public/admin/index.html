@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 7:20 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 8:10 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -779,6 +779,9 @@ tr.secrow td{background:var(--ink)!important;color:var(--bg);font-weight:800;let
 /* stop iPhone and iPad from zooming in when typing */
 input,select,textarea{font-size:16px!important}
 .ver{font-size:12px;color:#777;padding:4px 12px}
+
+/* installed app on iPad: keep the logo and top content below the status bar */
+@media(min-width:901px){.side{padding-top:calc(16px + env(safe-area-inset-top))!important}main{padding-top:calc(20px + env(safe-area-inset-top))!important}.ticket{top:calc(24px + env(safe-area-inset-top))!important}}
 </style>
 <script>
 {
@@ -1463,7 +1466,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261212g';
+var BUILD='b20261212h';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
