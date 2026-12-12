@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 6:55 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 7:20 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -832,7 +832,7 @@ function priceFor(c,m,isCup){const f=isCup?cupFee(curEv()):{fixed:0,pct:0};retur
 const modsFor=it=>S.mods.filter(m=>m.active!==false&&(it.recipe||[]).some(r=>r.ing===m.from));
 const linePrice=c=>{const i=itemOf(c.id);return n(i?.price)+sum(c.mods||[],id=>modOf(id)?.price)};
 const lineRecipe=c=>{const i=itemOf(c.id);let r=(i?.recipe||[]).map(x=>({ing:x.ing,qty:n(x.qty)}));for(const id of c.mods||[]){const m=modOf(id);if(m&&m.to)r=r.map(x=>x.ing===m.from?{ing:m.to,qty:x.qty}:x)}return r};
-var HOTICE=/americano|caf[eé] latte|spanish latte|^latte/i;function hasTemp(i){return !!i&&HOTICE.test(i.name||'')}
+var HOTICE=/americano|caf[eé] latte|stoked latte|spanish latte|^latte/i;function hasTemp(i){return !!i&&HOTICE.test(i.name||'')}
 const lineName=c=>{const i=itemOf(c.id);const ms=[...(hasTemp(i)?[c.temp||'Iced']:[]),...(c.mods||[]).map(id=>modOf(id)?.name).filter(Boolean)];return (i?.name||'')+(ms.length?' ('+ms.join(', ')+')':'')};
 function onHand(i){let u=n(i.stock);const at=n(i.stockAt);for(const o of S.orders){if(!live(o)||n(o.ts)<=at)continue;for(const l of o.lines||[])for(const r of l.use||[])if(r.ing===i.id)u-=n(r.qty)*n(l.qty)}return u}
 function canMake(it){let m=Infinity;for(const r of it.recipe||[]){const i=ingOf(r.ing);if(!i||n(r.qty)<=0)continue;m=Math.min(m,Math.floor(onHand(i)/n(r.qty)))}return m}
@@ -1463,7 +1463,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261212f';
+var BUILD='b20261212g';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 

@@ -14,7 +14,7 @@ const instagram = "https://instagram.com/stokedcoffee_";
 const drinks = [
   { id: "espresso", name: "Espresso", note: "SMALL CUP. BIG ENERGY.", text: "For the straight-up coffee person. A short, bold pour that gets right to the point.", mood: "Short & strong", number: "01", category: "everyday" },
   { id: "americano", name: "Americano", note: "TAKE THE LONG WAY.", text: "An easy-going classic with coffee at its heart. Made for sipping while the day does its thing.", mood: "Long & bold", number: "02", category: "everyday" },
-  { id: "latte", name: "Latte", note: "YOUR SOFT LANDING.", text: "Smooth, familiar, and always a good idea. The one you come back to, wherever we turn up.", mood: "Smooth & mellow", number: "03", category: "everyday" },
+  { id: "latte", name: "Stoked Latte", note: "YOUR SOFT LANDING.", text: "Smooth, familiar, and always a good idea. The one you come back to, wherever we turn up.", mood: "Smooth & mellow", number: "03", category: "everyday" },
   { id: "cappuccino", name: "Cappuccino", note: "A LITTLE LIFT.", text: "That classic coffee-and-foam kind of comfort. A good excuse to take a moment for yourself.", mood: "Light & foamy", number: "04", category: "everyday" },
   { id: "cortado", name: "Cortado", note: "MEET IN THE MIDDLE.", text: "A little milk, plenty of coffee character. Small enough to slow down and enjoy every sip.", mood: "Balanced & compact", number: "05", category: "everyday" },
   { id: "midnight", name: "Midnight Campfire", note: "PREVIEW / REVEAL STILL TO COME.", text: "A first look at the Midnight Campfire Latte. The signature line-up is still under wraps; availability and the full reveal follow the pop-up.", mood: "Signature preview", number: "06", category: "signature" }
