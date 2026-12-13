@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:10 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:20 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1089,6 +1089,9 @@ function actLabel(a){const i=a.input||{};switch(a.tool){
   case 'set_price':return `Change ${i.drink} price to ${peso(i.price)}`;
   case 'set_sold_out':return `${i.sold_out?'Mark sold out':'Back on sale'}: ${i.drink}`;
   case 'set_stock':return `Set ${i.ingredient} on hand to ${i.amount}`;
+  case 'save_ingredient':{const g=fuzzy(S.ings,i.name);return `${g?'Update':'Add'} ingredient ${i.name}${i.pack_size?`: ${i.pack_size}${i.unit||g?.unit||''} pack`:''}${i.pack_cost?` for ${peso(i.pack_cost)}`:''}`}
+  case 'save_drink':{const it=fuzzy(S.items,i.name);return `${it?'Update':'Add'} drink ${i.name}${i.price?' at '+peso(i.price):''}${i.recipe?` with ${i.recipe.length} recipe items`:''}${i.category?' ('+i.category+')':''}`}
+  case 'set_cup_target':return `Cup target ${i.min} to ${i.max}${i.pop_up?' for '+i.pop_up:''}`;
   case 'mark_paid':return `Mark cup ${i.cup}${i.pop_up?' at '+i.pop_up:''} paid by ${i.method}`;
   default:return a.tool}}
 function doAct(a){const i=a.input||{};
@@ -1097,18 +1100,25 @@ function doAct(a){const i=a.input||{};
   if(a.tool==='set_price'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,price:n(i.price)});return true}
   if(a.tool==='set_sold_out'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,soldOut:!!i.sold_out});return true}
   if(a.tool==='set_stock'){const g=fuzzy(S.ings,i.ingredient);if(!g)return 'Ingredient not found';put('ingredients',{...g,stock:n(i.amount),stockAt:Date.now()});return true}
+  if(a.tool==='save_ingredient'){const g=fuzzy(S.ings,i.name);const exact=g&&g.name.toLowerCase()===String(i.name).toLowerCase();const base=exact?g:{id:uid(),name:i.name,unit:i.unit||'g',packSize:0,packCost:0,low:0,stock:0,stockAt:Date.now()};
+    put('ingredients',{...base,unit:i.unit||base.unit,...(i.pack_size!=null?{packSize:n(i.pack_size)}:{}),...(i.pack_cost!=null?{packCost:n(i.pack_cost)}:{}),...(i.low!=null?{low:n(i.low)}:{}),...(i.supply!=null?{kind:i.supply?'supply':'ingredient'}:{})});return true}
+  if(a.tool==='save_drink'){const it=fuzzy(S.items,i.name);const exact=it&&it.name.toLowerCase()===String(i.name).toLowerCase();let rec;
+    if(Array.isArray(i.recipe)){rec=[];for(const r of i.recipe){const g=fuzzy(S.ings,r.ingredient);if(!g)return `Add the ingredient "${r.ingredient}" first`;rec.push({ing:g.id,qty:n(r.qty)})}}
+    const base=exact?it:{id:uid(),name:i.name,cat:i.category||'Specials',price:0,recipe:[],cup:true,active:true,sort:S.items.length+1};
+    put('items',{...base,...(i.category?{cat:i.category}:{}),...(i.price!=null?{price:n(i.price)}:{}),...(rec?{recipe:rec}:{})});return true}
+  if(a.tool==='set_cup_target'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();if(!ev)return 'Pop-up not found';put('events',{...ev,goalMin:n(i.min),goalMax:n(i.max)});return true}
   if(a.tool==='mark_paid'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();const o=S.orders.find(x=>(!ev||x.event===ev.id)&&ocode(x)===String(i.cup).padStart(3,'0'));if(!o)return 'Order not found';put('orders',{...o,pay:i.method,split:null,payer:'',tend:o.total});return true}
   return 'Unknown action'}
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,3}\s?(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*•]\s+(.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>')}
 function renderAgent(){for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
 function renderChatInto(el,pr){if(!el)return;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div>${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(actLabel(a))}</span>${a.state==='done'?'<b>Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${chat.indexOf(m)}|${ai}">Skip</button><button class="btn sm pri" data-aido="${chat.indexOf(m)}|${ai}">Do it</button></span>`}</div>`).join('')}</div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
+  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div>${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(a.label||actLabel(a))}</span>${a.state==='done'?'<b>Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${chat.indexOf(m)}|${ai}">Skip</button><button class="btn sm pri" data-aido="${chat.indexOf(m)}|${ai}">Do it</button></span>`}</div>`).join('')}</div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
   pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=el.scrollHeight}
 async function askAI(q){q=q.trim();if(!q)return;chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Thinking…',pending:true});renderAgent();
-  try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending).map(m=>({role:m.role,content:m.content})),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply,actions:(j.actions||[]).map(a=>({...a,state:''}))}}
+  try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending).map(m=>({role:m.role,content:m.content})),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply,actions:(j.actions||[]).map(a=>({...a,state:'',label:actLabel(a)}))}}
   catch(e){chat[chat.length-1]={role:'assistant',content:(e.status===401?'Please log in again.':e.message)}}
   try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value;$('#ask').value='';$('#ask').style.height='';askAI(v)});
@@ -1836,7 +1846,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213k';
+var BUILD='b20261213l';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 

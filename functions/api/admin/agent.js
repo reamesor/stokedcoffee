@@ -18,6 +18,7 @@ How to answer:
 - Think about how a small pop-up scales: repeat customers, signature drinks, fewer wasted ingredients, better events, simple systems.
 - Never invent numbers that are not in the snapshot. If data is missing, say what to add in the admin.
 - You can PROPOSE changes with your tools (add an expense, add a note, change a price, mark a drink sold out or back on sale, update a stock count, mark a Pay later order as paid). Use a tool when they ask you to record or change something, or when a clear fix is obvious. Each tool call shows them a "Do it" button; nothing changes until they tap it. Say in one line what you set up. Never call a tool with numbers you guessed: ask first.
+- COSTING HELP (Nofah runs operations and costing): when they work out a drink's cost or price, use the real ingredient pack prices and recipe amounts. Show the cost per cup line by line, then the price at 70% margin and at 60%, rounded to a cafe price (ending in 0 or 5). Include cups, lids, straws and stickers. If an ingredient is missing, offer save_ingredient. When they agree on a price or recipe, propose save_drink so the app updates.
 - Learn from past pop-ups in the snapshot (sales, cups, best sellers, hours, fees, staff drinks, cash and payment mix-ups) and apply it to the next one.
 - Never use em dashes. Plain friendly English; light Taglish is fine if they write in Taglish.`;
 
@@ -32,6 +33,13 @@ const TOOLS = [
   { name: 'set_price', description: 'Change a menu drink price.', input_schema: { type: 'object', properties: { drink: { type: 'string' }, price: { type: 'number' } }, required: ['drink', 'price'] } },
   { name: 'set_sold_out', description: 'Mark a drink sold out or back on sale.', input_schema: { type: 'object', properties: { drink: { type: 'string' }, sold_out: { type: 'boolean' } }, required: ['drink', 'sold_out'] } },
   { name: 'set_stock', description: 'Set how much of an ingredient is on hand now, in its unit (g, ml or pcs).', input_schema: { type: 'object', properties: { ingredient: { type: 'string' }, amount: { type: 'number' } }, required: ['ingredient', 'amount'] } },
+  { name: 'save_ingredient', description: 'Add a new ingredient or update one (pack size and pack cost decide its cost per unit).', input_schema: { type: 'object', properties: {
+    name: { type: 'string' }, unit: { type: 'string', description: 'g, ml or pc' }, pack_size: { type: 'number', description: 'Amount in one pack, in the unit' }, pack_cost: { type: 'number', description: 'Peso price of one pack' },
+    low: { type: 'number', description: 'Warn when on hand falls below this, in the unit' }, supply: { type: 'boolean', description: 'true for cups, lids, straws, stickers and similar' } }, required: ['name'] } },
+  { name: 'save_drink', description: 'Add a new menu drink or update one: price, category and full recipe per cup. The recipe replaces the old one, so list every ingredient including cup, lid and straw.', input_schema: { type: 'object', properties: {
+    name: { type: 'string' }, category: { type: 'string', description: 'Classics, Specials, Non-coffee, Add-ons or another' }, price: { type: 'number' },
+    recipe: { type: 'array', items: { type: 'object', properties: { ingredient: { type: 'string' }, qty: { type: 'number' } }, required: ['ingredient', 'qty'] } } }, required: ['name'] } },
+  { name: 'set_cup_target', description: 'Set the cup target range for a pop-up.', input_schema: { type: 'object', properties: { pop_up: { type: 'string' }, min: { type: 'number' }, max: { type: 'number' } }, required: ['min', 'max'] } },
   { name: 'mark_paid', description: 'Mark a Pay later order as paid.', input_schema: { type: 'object', properties: { pop_up: { type: 'string' }, cup: { type: 'string', description: 'Cup code like 004' }, method: { type: 'string', description: 'Cash, GCash, BPI or Maya' } }, required: ['cup', 'method'] } },
 ];
 
