@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:00 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:10 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -169,6 +169,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 
 <section class="view" id="v-menu">
   <div class="head"><div><h2>Menu and recipe costs</h2><div class="mute">Each drink's cost comes from its recipe and your ingredient prices.</div></div><button class="btn pri" data-act="newItem">Add menu item</button></div>
+  <div id="dataCheck"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Category</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Profit</th><th class="r">Margin</th><th>Status</th><th></th></tr></thead><tbody id="menuRows"></tbody></table></div>
   <p class="small mute">Tap Edit on a drink to change its price or recipe. The suggested price is shown there.</p>
   <div class="panel" style="margin-top:24px"><div class="ph"><div><h3>Swaps and customizations</h3><div class="small mute">Shown on the order for drinks that use the ingredient being swapped. Stock and cost follow the swap.</div></div><button class="btn sm" data-act="newMod">Add swap</button></div><div id="modRows"></div></div>
@@ -925,6 +926,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 
 .aiact{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fffdf8;font-weight:700;font-size:14px}
 .aiact.done{opacity:.7;border-style:dashed}.aiact.skip{opacity:.5}.aiactb{display:flex;gap:8px}
+
+.dcheck{border-color:var(--bad,#b3261e);margin-bottom:16px}.dcheck .kv{gap:12px;align-items:center}.dcheck .kv span{font-weight:600}
+.dok{margin:0 0 14px;font-weight:700;font-size:14px;color:var(--good,#2e7d32)}
 </style>
 <script>
 {
@@ -1228,7 +1232,23 @@ function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
 }
 
 /* ---------- menu ---------- */
-function renderMenu(){const its=[...S.items].sort((a,b)=>((a.cat==='Add-ons')-(b.cat==='Add-ons'))||(a.cat||'').localeCompare(b.cat||'')||n(a.sort)-n(b.sort)||a.name.localeCompare(b.name));
+
+/* ---------- data check: catches costing and setup mistakes so numbers stay right ---------- */
+function dataIssues(){const I=[];const go=(t,where,act)=>I.push({t,where,act});
+  for(const g of S.ings){if(!(n(g.packSize)>0))go(`${g.name}: no pack size, so its cost is ₱0`,'stock',`data-edit-ing="${g.id}"`);else if(!(n(g.packCost)>0))go(`${g.name}: no pack cost, so its cost is ₱0`,'stock',`data-edit-ing="${g.id}"`);
+    if(onHand(g)<0)go(`${g.name}: stock is below zero (${Math.round(onHand(g))}${g.unit}). Count it`,'stock','data-act="countStock"')}
+  for(const i of S.items){if(i.active===false)continue;const r=i.recipe||[];
+    if(!(n(i.price)>0))go(`${i.name}: no price`,'menu',`data-edit-item="${i.id}"`);
+    if(!r.length){go(`${i.name}: no recipe, so cost shows ₱0 and profit looks too high`,'menu',`data-edit-item="${i.id}"`);continue}
+    const miss=r.filter(x=>!ingOf(x.ing));if(miss.length)go(`${i.name}: recipe uses an ingredient that was deleted`,'menu',`data-edit-item="${i.id}"`);
+    const zero=r.filter(x=>ingOf(x.ing)&&!(unitCost(ingOf(x.ing))>0)).map(x=>ingOf(x.ing).name);if(zero.length)go(`${i.name}: ${zero.join(', ')} has no cost yet`,'menu',`data-edit-item="${i.id}"`);
+    if(i.cup&&!r.some(x=>{const g=ingOf(x.ing);return g&&/\bcups?\b/i.test(g.name)}))go(`${i.name}: no cup in the recipe, so the cup cost is missing`,'menu',`data-edit-item="${i.id}"`);
+    if(n(i.price)>0&&r.length){const m=(n(i.price)-itemCost(i))/n(i.price)*100;if(m<0)go(`${i.name}: costs more to make than its price`,'menu',`data-edit-item="${i.id}"`)}}
+  const ev=curEv();if(ev){if(!ev.date)go(`${ev.name}: no date`,'events',`data-edit-ev="${ev.id}"`);if(!goalOf(ev))go(`${ev.name}: no cup target`,'events',`data-edit-ev="${ev.id}"`)}
+  return I}
+function renderDataCheck(){const el=$('#dataCheck');if(!el)return;const I=dataIssues();
+  el.innerHTML=I.length?`<div class="panel dcheck"><div class="ph"><h3>${I.length} thing${I.length>1?'s':''} to fix so the numbers are right</h3><button class="tip" type="button" data-tip="The app checks costs, recipes, prices and stock every time something changes. Fix these and every report, margin and profit stays correct.">i</button></div>${I.slice(0,12).map(x=>`<div class="kv"><span>${esc(x.t)}</span><button class="btn sm" ${x.act}>Fix</button></div>`).join('')}${I.length>12?`<div class="small mute">and ${I.length-12} more</div>`:''}</div>`:`<div class="dok">✓ All costs, recipes and prices check out</div>`}
+function renderMenu(){renderDataCheck();const its=[...S.items].sort((a,b)=>((a.cat==='Add-ons')-(b.cat==='Add-ons'))||(a.cat||'').localeCompare(b.cat||'')||n(a.sort)-n(b.sort)||a.name.localeCompare(b.name));
   $('#menuRows').innerHTML=its.map(i=>{const c=itemCost(i),p=n(i.price),pr=p-c,m=p?pr/p*100:0;
    return `<tr><td><b>${esc(i.name)}</b>${(i.recipe||[]).length?'':'<div class="small" style="color:var(--bad)">No recipe yet</div>'}</td><td>${esc(i.cat||'Other')}</td><td class="r nw">${peso(p)}</td><td class="r nw">${peso(c)}</td><td class="r nw"><b>${peso(pr)}</b></td>
    <td class="r nw" style="color:${m<WARN()?'var(--bad)':'var(--good)'}"><b>${m.toFixed(0)}%</b></td><td>${i.active===false?'Hidden':i.soldOut?'<b style="color:var(--bad)">Sold out</b>':'On sale'}</td><td class="r nw"><button class="btn" data-soldout="${i.id}">${i.soldOut?'Back in stock':'Sold out'}</button> <button class="btn ghost" data-edit-item="${i.id}">Edit</button></td></tr>`}).join('')||'<tr><td colspan="9" class="mute">No menu items yet.</td></tr>';
@@ -1816,7 +1836,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213j';
+var BUILD='b20261213k';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
