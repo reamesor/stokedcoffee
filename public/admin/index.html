@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 8:20 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 8:25 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1520,10 +1520,10 @@ function loadJs(u){return new Promise((ok,no)=>{if(document.querySelector(`scrip
 async function osPdf(el,ev){const btn=el.querySelector('[data-ospdf]');const t0=btn.textContent;btn.textContent='Making PDF…';btn.disabled=true;
   try{await loadJs('/admin/vendor/html2canvas.min.js');await loadJs('/admin/vendor/jspdf.umd.min.js');
     const sheet=el.querySelector('.ossheet');const w0=sheet.style.width;sheet.style.width='800px';sheet.style.maxWidth='800px';sheet.classList.add('wide');
-    const c=await html2canvas(sheet,{scale:2,backgroundColor:'#ffffff',useCORS:true});sheet.style.width=w0;sheet.style.maxWidth='';sheet.classList.remove('wide');
+    const top0=sheet.getBoundingClientRect().top;const cuts=[...sheet.querySelectorAll('.oshead,.oskpi,thead tr,tbody tr,tfoot tr,.osacct,.osfoot')].map(e=>Math.round((e.getBoundingClientRect().bottom-top0+2)*2));const c=await html2canvas(sheet,{scale:2,backgroundColor:'#ffffff',useCORS:true});sheet.style.width=w0;sheet.style.maxWidth='';sheet.classList.remove('wide');
     const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'pt',format:'a4'});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=28,iw=pw-m*2;
-    const pxPerPt=c.width/iw,sliceH=Math.floor((ph-m*2)*pxPerPt);let y=0,first=true;
-    while(y<c.height){const h=Math.min(sliceH,c.height-y);const part=document.createElement('canvas');part.width=c.width;part.height=h;part.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);
+    const pxPerPt=c.width/iw,sliceH=Math.floor((ph-m*2)*pxPerPt);let y=0,first=true;if(c.height<=sliceH*1.35){const k=Math.min(1,sliceH/c.height),w=iw*k;pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',m+(iw-w)/2,m,w,c.height/pxPerPt*k);y=c.height}
+    while(y<c.height-4){let h=Math.min(sliceH,c.height-y);if(y+h<c.height){const ok=cuts.filter(v=>v>y+40&&v<=y+sliceH);if(ok.length)h=Math.max(...ok)-y}const part=document.createElement('canvas');part.width=c.width;part.height=h;part.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);
       if(!first)pdf.addPage();pdf.addImage(part.toDataURL('image/jpeg',0.92),'JPEG',m,m,iw,h/pxPerPt);first=false;y+=h}
     const name=`Stoked Coffee sales summary ${(ev.name||'pop-up').replace(/[^A-Za-z0-9 ]/g,'')}.pdf`;const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name})}
@@ -1598,7 +1598,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213b';
+var BUILD='b20261213c';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
