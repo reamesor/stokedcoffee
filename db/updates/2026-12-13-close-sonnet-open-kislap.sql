@@ -1,0 +1,6 @@
+-- Close out Sonnet and make CSA Kislap the current pop-up and next drop. Safe to run twice.
+-- Sonnet starting cash: P2,000 withdrawn + P300 coins from Joyce + about P149 coins from the car = P2,449. Closing count P4,379.
+UPDATE docs SET data=json_set(data,'$.float',2449,'$.counted',4379,'$.notes',COALESCE(NULLIF(json_extract(data,'$.notes'),''),'')||CASE WHEN instr(COALESCE(json_extract(data,'$.notes'),''),'Starting cash')>0 THEN '' ELSE 'Starting cash: P2,000 withdrawn + P300 coins from Joyce + about P149 coins from the car (not counted at the start). Return P2,000 to Maer and P300 to Joyce.' END), updated=CAST(strftime('%s','now') AS INTEGER)*1000
+  WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE 'sonnet music%';
+UPDATE docs SET data=json_set(data,'$.currentEvent',(SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE '%kislap%' ORDER BY updated DESC LIMIT 1),'$.publicEvent',(SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE '%kislap%' ORDER BY updated DESC LIMIT 1)), updated=CAST(strftime('%s','now') AS INTEGER)*1000
+  WHERE col='settings' AND id='main' AND deleted=0 AND (SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE '%kislap%' LIMIT 1) IS NOT NULL;
