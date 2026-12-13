@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:40 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:50 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -110,7 +110,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 
 <section class="view" id="v-agent">
   <div class="agent">
-    <div class="agtop"><div class="agtitle"><span class="agmark">✦</span><b>Stoked AI</b></div><div class="agright"><div class="whoami" id="whoami"></div><button class="newchat" data-act="agentClear"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>New chat</button></div></div>
+    <div class="agtop"><div class="agtitle"><span class="agmark">✦</span><b>Stoked AI</b></div><div class="agright"><div class="whoami" id="whoami"></div><button class="newchat" data-act="agentClear"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span class="nctxt">New chat</span></button></div></div>
     <div class="chat" id="chat"></div><button class="jumpdown" type="button" data-jump="#chat" hidden aria-label="Jump to latest">↓</button>
     <div class="composer">
       <div class="prompts" id="prompts"></div>
@@ -1099,6 +1099,29 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 #v-agent .composer{padding-top:8px!important;margin-top:0!important;gap:6px!important}
 #v-agent .aifine{margin-top:4px!important}
 .atools{margin-top:4px}
+#v-agent .chat.isempty{justify-content:flex-start!important;overflow-y:auto}
+#v-agent .chat.isempty .aiempty{margin:auto!important;padding:12px 8px 16px}
+.aiempty p{flex:none}
+.aiempty.hasrem .agmark{display:none}
+.aiempty.hasrem h3{font-size:26px!important;margin-top:2px}
+.aiempty.hasrem p{font-size:14px}
+.remind{margin-bottom:14px!important;padding:12px 14px!important;width:100%}
+.rbody{font-size:14px!important;line-height:1.5!important;margin-bottom:8px!important}
+.remind .chip{min-height:36px;padding:6px 14px;font-size:14px}
+.newchat:focus{outline:none}.newchat:focus-visible{outline:2px solid #db804a;outline-offset:2px}
+@media(max-height:820px){#v-agent .aiempty .agmark{width:52px;height:52px;font-size:22px}#v-agent .aiempty h3{font-size:28px}}
+@media(max-width:600px){
+ #v-agent .agtop{gap:8px;flex-wrap:nowrap}
+ #v-agent .agtitle b{font-size:18px!important;white-space:nowrap}
+ #whoami button{padding:5px 10px!important;gap:0;min-height:34px;font-size:13px}
+ #whoami .wav{display:none}
+ .newchat{width:40px;height:40px;min-height:40px;padding:0!important;justify-content:center}
+ .newchat svg{display:block!important}.nctxt{display:none}
+ #v-agent .prompts{display:flex!important;grid-template-columns:none;overflow-x:auto!important;flex-wrap:nowrap;scrollbar-width:none}
+ #v-agent .prompts::-webkit-scrollbar{display:none}
+ #v-agent .prompts .chip{flex:none;white-space:nowrap;padding:8px 12px;font-size:13px}
+}
+@media(max-width:360px){#v-agent .agtitle b{display:none}}
 </style>
 <script>
 {
@@ -1323,11 +1346,11 @@ var stickBottom=false;
 function renderChatInto(el,pr){if(!el)return;const prevTop=el.scrollTop,atBottom=stickBottom||el.scrollHeight-el.scrollTop-el.clientHeight<60;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';const who=whoMe();
   el.innerHTML=chat.length?`<div class="cwrap">${chat.map((m,mi)=>m.role==='user'?`<div class="msg user">${(m.files||[]).length?`<div class="ufiles">${m.files.map(f=>f.thumb?`<img src="${f.thumb}" alt="${esc(f.name)}">`:`<span class="fchip">${f.kind==='pdf'?'PDF':'File'} <b>${esc(f.name)}</b></span>`).join('')}</div>`:''}${m.content?`<div>${esc(m.content)}</div>`:''}</div>`:`<div class="msg assistant${m.pending?' pending':''}"><div class="ahead"><span class="spark${m.pending?' spin':''}">✦</span><span class="aname">Stoked AI</span>${m.model?`<span class="amodel">${modelName(m.model)}</span>`:''}</div>${m.pending&&!m.content?`<div class="funthink"><span class="dots"><i></i><i></i><i></i></span><span class="funtxt">${FUN[(m.fi||0)%FUN.length]}…</span></div>`:`<div class="abody">${md(m.content)}${m.pending?'<span class="caret"></span>':''}</div>`}${(m.actions||[]).length?`<div class="aiacts">${(m.actions||[]).filter(a=>!a.state).length>1&&!m.pending?`<div class="aiallrow"><span>${(m.actions||[]).filter(a=>!a.state).length} changes ready</span><button class="btn sm pri" data-aiall="${mi}">Yes to all</button></div>`:''}${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span class="aitxt"><small class="aiverb">${ACTVERB[a.tool]||'Change'}</small><span>${esc(String(a.label||actLabel(a)).replace(/^(Add note|Add to checklist): /,''))}</span></span>${a.state==='done'?'<b class="aidone">✓ Done</b>':a.state==='skip'?'<b class="aiskipd">Skipped</b>':`<span class="aiactb"><button class="btn sm ghost" data-aiskip="${mi}|${ai}">No</button><button class="btn sm pri" data-aido="${mi}|${ai}">Yes</button></span>`}</div>`).join('')}</div>`:''}${!m.pending&&m.content?`<div class="atools"><button class="lnkbtn" data-copyai="${mi}">Copy</button></div>`:''}</div>`).join('')}</div>`
-   :`<div class="aiempty">${(()=>{const R=S.notes.filter(x=>who&&(x.forWho===who||new RegExp('^For '+who,'i').test(x.title||'')));return R.length?`<div class="remind"><b>Waiting for you, ${esc(who)}</b>${R.map(x=>`<div class="rbody">${esc(x.body||'').replace(/\n/g,'<br>')}</div><button class="chip" data-fillask="Answers for the reminder: 1) cups total paid ₱ , 2) iced with lid: , 3) cocoa brand: , grams per pack: , grams per cup: ">Answer these</button>`).join('')}</div>`:''})()}<span class="agmark big">✦</span><h3>${greet}${who?', '+esc(who):''}</h3><p>${FUNNY[Math.floor(Date.now()/3.6e6)%FUNNY.length]}</p></div>`;
+   :`<div class="aiempty${S.notes.some(x=>who&&(x.forWho===who||new RegExp('^For '+who,'i').test(x.title||'')))?' hasrem':''}">${(()=>{const R=S.notes.filter(x=>who&&(x.forWho===who||new RegExp('^For '+who,'i').test(x.title||'')));return R.length?`<div class="remind"><b>Waiting for you, ${esc(who)}</b>${R.map(x=>`<div class="rbody">${esc(x.body||'').replace(/\n/g,'<br>')}</div><button class="chip" data-fillask="Answers for the reminder: 1) cups total paid ₱ , 2) iced with lid: , 3) cocoa brand: , grams per pack: , grams per cup: ">Answer these</button>`).join('')}</div>`:''})()}<span class="agmark big">✦</span><h3>${greet}${who?', '+esc(who):''}</h3><p>${FUNNY[Math.floor(Date.now()/3.6e6)%FUNNY.length]}</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
   const P=who==='Nofah'?['Cost out the Dark Cocoa and suggest a price','What should I restock for Kislap?','Which drinks have the weakest margin?','Plan prep for 60 cups at Kislap']:PROMPTS.slice(0,4);
-  pr.innerHTML=(pr.id==='prompts2'?P.slice(0,3):P).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=atBottom?el.scrollHeight:prevTop;const jb=el.parentElement&&el.parentElement.querySelector('.jumpdown');if(jb)jb.hidden=atBottom||!chat.length}
+  pr.innerHTML=(pr.id==='prompts2'?P.slice(0,3):P).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=!chat.length?0:atBottom?el.scrollHeight:prevTop;const jb=el.parentElement&&el.parentElement.querySelector('.jumpdown');if(jb)jb.hidden=atBottom||!chat.length}
 async function askAI(q,files){q=q.trim();files=files||[];if(!q&&!files.length)return;chat.push({role:'user',content:q,files:files.map(f=>({name:f.name,kind:f.kind,thumb:f.thumb||''}))});const msg={role:'assistant',content:'',pending:true,fi:Math.floor(Math.random()*FUN.length),actions:[]};chat.push(msg);stickBottom=true;renderAgent();stickBottom=false;
   clearInterval(funTimer);funTimer=setInterval(()=>{if(msg.pending&&!msg.content){msg.fi++;renderAgent()}},1400);
   const ctx=(whoMe()?'ASKING NOW: '+whoMe()+(whoMe()==='Nofah'?' (operations, costing, stock and finances)':' (Maerianne, creative, partnerships, cashier on the iPad)')+'\n':'')+snapshot();
@@ -2101,7 +2124,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213z';
+var BUILD='b20261214a';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
