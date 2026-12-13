@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:55 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:05 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -110,7 +110,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 
 <section class="view" id="v-agent">
   <div class="agent">
-    <div class="agtop"><div class="agtitle"><span class="agmark">✦</span><b>Stoked AI</b></div><div class="agright"><div class="whoami" id="whoami"></div><button class="btn sm ghost" data-act="agentClear">New chat</button></div></div>
+    <div class="agtop"><div class="agtitle"><span class="agmark">✦</span><b>Stoked AI</b></div><div class="agright"><div class="whoami" id="whoami"></div><button class="newchat" data-act="agentClear"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>New chat</button></div></div>
     <div class="chat" id="chat"></div>
     <div class="composer">
       <div class="prompts" id="prompts"></div>
@@ -1038,6 +1038,28 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 #askForm2 .clip{width:36px;height:36px;color:#f2eee3b3;margin-left:-8px}#askForm2 .clip:hover{background:#ffffff14;color:#db804a}
 .atray.mini{margin:0;gap:6px}.atray.mini .tfile{background:#ffffff0d;border-color:#ffffff26;color:#f2eee3;padding:4px 5px 4px 4px}.atray.mini .tfile img,.atray.mini .tico{width:30px;height:30px}.atray.mini .tfile button{background:#ffffff1a;color:#f2eee3}
 .chat.mini .ufiles img{width:84px;height:84px}
+
+/* agent header: sleek switch */
+.agright{display:flex;align-items:center;gap:10px}
+#whoami{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:#111;border:0!important;box-shadow:0 0 0 1px #db804a55,0 0 18px #db804a22;overflow:visible}
+#whoami .wpill{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:#db804a;box-shadow:0 0 14px #db804a99;transition:transform .25s cubic-bezier(.3,1.4,.5,1),opacity .2s;opacity:0}
+#whoami[data-on="0"] .wpill{opacity:1}#whoami[data-on="1"] .wpill{opacity:1;transform:translateX(100%)}
+#whoami button{position:relative;z-index:1;display:flex;align-items:center;gap:7px;border:0!important;background:transparent!important;color:#f2eee3b3!important;font:800 14px Archivo,sans-serif;padding:7px 14px 7px 7px;min-height:38px;border-radius:999px;cursor:pointer;box-shadow:none!important}
+#whoami button.on{color:#111!important}
+.wav{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#ffffff1a;color:#f2eee3}
+#whoami button.on .wav{background:#111;color:#db804a}
+.newchat{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #1113;background:#fffdf8;color:#111;font:800 14px Archivo,sans-serif;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.newchat:hover{border-color:#db804a;box-shadow:0 0 14px #db804a40}
+#v-agent .aiempty{text-align:center;margin:0 auto;max-width:560px}
+#v-agent .aiempty p{max-width:460px;margin:8px auto 0}
+/* mini panel: never cut */
+.aipanel>*{flex:none}
+.aipanel .chat.mini{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.prompts.mini{flex:none;align-items:center;min-height:34px;overflow-y:hidden}
+.prompts.mini .chip{height:32px;line-height:1}
+.chat.mini .aiact{flex-wrap:wrap;gap:8px}.chat.mini .aiact>span:first-child{flex:1 1 180px;min-width:0}
+.chat.mini .mdtable{max-width:100%}
+@media(max-width:600px){.agright{gap:6px}#whoami button{padding:6px 10px 6px 6px;font-size:13px}.newchat{padding:0 12px;min-height:38px}.newchat svg{display:none}}
 </style>
 <script>
 {
@@ -1251,15 +1273,16 @@ function md(src){const lines=esc(String(src||'')).split('\n');let out='',i=0;
     let para=l;i++;while(i<lines.length&&lines[i].trim()&&!/^(\s*[-*•]\s|\s*\d+[.)]\s|#{1,4}\s|\s*\||\s*```)/.test(lines[i])){para+='<br>'+lines[i];i++}
     out+=`<p>${inl(para)}</p>`}
   return out}
+var FUNNY=['Your caffeinated business partner. I know the menu, the costs, the stock, and exactly how many Buttercreams you drank yourselves.','I run on espresso and spreadsheets. Mostly spreadsheets. Okay, only spreadsheets.','Ask me anything. Margins, restocks, prices. I promise not to judge the oat milk budget.','Fully steamed and ready. Tell me what you restocked and I will do the typing.','Your third co-founder. I take no profit split and I never drink the stock.','I counted every bean so you don\'t have to. What are we brewing today?'];
 var FUN=['Grinding the numbers','Pulling a shot of insight','Steaming the margins','Counting the beans','Tasting the recipe costs','Reading the sales receipts','Brewing a plan','Checking the ice cooler','Frothing some ideas','Weighing every gram'];
 var funTimer=null;
 function modelName(m){return /claude-fable/.test(m)?'Claude Fable':/claude-opus/.test(m)?'Claude Opus':/claude-sonnet/.test(m)?'Claude Sonnet':m?'free AI':''}
 function whoMe(){try{return localStorage.getItem('stoked_me')||''}catch(e){return ''}}
-function renderAgent(){const w=$('#whoami');if(w)w.innerHTML=['Sor','Nofah'].map(x=>`<button class="${whoMe()===x?'on':''}" data-me="${x}">${x}</button>`).join('');for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
+function renderAgent(){const w=$('#whoami');if(w){w.dataset.on=whoMe()==='Nofah'?'1':whoMe()==='Sor'?'0':'';w.innerHTML='<i class="wpill"></i>'+['Sor','Nofah'].map(x=>`<button class="${whoMe()===x?'on':''}" data-me="${x}"><span class="wav">${x[0]}</span>${x}</button>`).join('')}for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
 function renderChatInto(el,pr){if(!el)return;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';const who=whoMe();
   el.innerHTML=chat.length?`<div class="cwrap">${chat.map((m,mi)=>m.role==='user'?`<div class="msg user">${(m.files||[]).length?`<div class="ufiles">${m.files.map(f=>f.thumb?`<img src="${f.thumb}" alt="${esc(f.name)}">`:`<span class="fchip">${f.kind==='pdf'?'PDF':'File'} <b>${esc(f.name)}</b></span>`).join('')}</div>`:''}${m.content?`<div>${esc(m.content)}</div>`:''}</div>`:`<div class="msg assistant${m.pending?' pending':''}"><div class="ahead"><span class="spark${m.pending?' spin':''}">✦</span><span class="aname">Stoked AI</span>${m.model?`<span class="amodel">${modelName(m.model)}</span>`:''}</div>${m.pending&&!m.content?`<div class="funthink"><span class="dots"><i></i><i></i><i></i></span><span class="funtxt">${FUN[(m.fi||0)%FUN.length]}…</span></div>`:`<div class="abody">${md(m.content)}${m.pending?'<span class="caret"></span>':''}</div>`}${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(a.label||actLabel(a))}</span>${a.state==='done'?'<b>✓ Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${mi}|${ai}">Skip</button><button class="btn sm pri" data-aido="${mi}|${ai}">Do it</button></span>`}</div>`).join('')}${!m.pending&&m.content?`<div class="atools"><button class="lnkbtn" data-copyai="${mi}">Copy</button></div>`:''}</div>`).join('')}</div>`
-   :`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}${who?', '+esc(who):''}</h3><p>Your Stoked business partner. I know your menu, costs, stock and every pop-up.</p></div>`;
+   :`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}${who?', '+esc(who):''}</h3><p>${FUNNY[Math.floor(Date.now()/3.6e6)%FUNNY.length]}</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
   const P=who==='Nofah'?['Cost out the Dark Cocoa and suggest a price','What should I restock for Kislap?','Which drinks have the weakest margin?','Plan prep for 60 cups at Kislap']:PROMPTS.slice(0,4);
@@ -2025,7 +2048,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213u';
+var BUILD='b20261213v';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
