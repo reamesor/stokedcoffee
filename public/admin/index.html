@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:05 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:15 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1060,6 +1060,19 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .chat.mini .aiact{flex-wrap:wrap;gap:8px}.chat.mini .aiact>span:first-child{flex:1 1 180px;min-width:0}
 .chat.mini .mdtable{max-width:100%}
 @media(max-width:600px){.agright{gap:6px}#whoami button{padding:6px 10px 6px 6px;font-size:13px}.newchat{padding:0 12px;min-height:38px}.newchat svg{display:none}}
+
+.dcbar{border:2px solid var(--ink);border-radius:var(--r);background:#fffdf8;margin-bottom:16px;overflow:hidden}
+.dcbar.open{border-color:var(--bad)}
+.dcbar.quiet{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-width:1.5px;border-color:#1112;font-weight:600;font-size:14px}
+.dchead{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 16px;border:0;background:transparent;text-align:left;cursor:pointer;font:inherit}
+.dchead b{font-size:15px}.dchead small{font-weight:600}
+.dccount{min-width:28px;height:28px;border-radius:999px;background:var(--bad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;padding:0 8px}
+.dcchev{margin-left:auto;font-weight:800;font-size:14px;text-decoration:underline}
+.dclist{padding:0 16px 10px;border-top:1px solid #1112}
+.dcrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #11111112;font-weight:600}
+.dcbtns{display:flex;gap:6px;flex:none}
+.dcfoot{padding-top:8px;text-align:right}
+@media(max-width:600px){.dcrow{flex-direction:column;align-items:stretch}.dcbtns{justify-content:flex-end}.dchead b{font-size:14px}}
 </style>
 <script>
 {
@@ -1456,8 +1469,13 @@ function dataIssues(){const I=[];const go=(t,where,act)=>I.push({t,where,act});
     if(n(i.price)>0&&r.length){const m=(n(i.price)-itemCost(i))/n(i.price)*100;if(m<0)go(`${i.name}: costs more to make than its price`,'menu',`data-edit-item="${i.id}"`)}}
   const ev=curEv();if(ev){if(!ev.date)go(`${ev.name}: no date`,'events',`data-edit-ev="${ev.id}"`);if(!goalOf(ev))go(`${ev.name}: no cup target`,'events',`data-edit-ev="${ev.id}"`)}
   return I}
-function renderDataCheck(){const el=$('#dataCheck');if(!el)return;const I=dataIssues();
-  el.innerHTML=I.length?`<div class="panel dcheck"><div class="ph"><h3>${I.length} thing${I.length>1?'s':''} to fix so the numbers are right</h3><button class="tip" type="button" data-tip="The app checks costs, recipes, prices and stock every time something changes. Fix these and every report, margin and profit stays correct.">i</button></div>${I.slice(0,12).map(x=>`<div class="kv"><span>${esc(x.t)}</span><button class="btn sm" ${x.act}>Fix</button></div>`).join('')}${I.length>12?`<div class="small mute">and ${I.length-12} more</div>`:''}</div>`:`<div class="dok">✓ All costs, recipes and prices check out</div>`}
+function snoozes(){try{return JSON.parse(localStorage.getItem('stoked_snooze')||'{}')}catch(e){return {}}}
+function renderDataCheck(){const el=$('#dataCheck');if(!el)return;const all=dataIssues(),sz=snoozes(),now=Date.now();
+  const I=all.filter(x=>!(sz[x.t]>now)),later=all.length-I.length;let open=false;try{open=localStorage.getItem('stoked_dc_open')==='1'}catch(e){}
+  if(!all.length){el.innerHTML=`<div class="dok">✓ All costs, recipes and prices check out</div>`;return}
+  if(!I.length){el.innerHTML=`<div class="dcbar quiet"><span>✓ Nothing to fix right now. ${later} saved for later.</span><button class="lnkbtn" data-dcunsnooze="1">Show them</button></div>`;return}
+  el.innerHTML=`<div class="dcbar ${open?'open':''}"><button class="dchead" data-dctoggle="1" aria-expanded="${open}"><span class="dccount">${I.length}</span><b>thing${I.length>1?'s':''} to fix so the numbers are right</b>${later?`<small class="mute">${later} for later</small>`:''}<span class="dcchev">${open?'Hide':'Show'}</span></button>
+   ${open?`<div class="dclist">${I.slice(0,12).map(x=>`<div class="dcrow"><span>${esc(x.t)}</span><span class="dcbtns"><button class="btn sm ghost" data-dclater="${esc(x.t)}">Later</button><button class="btn sm" ${x.act}>Fix</button></span></div>`).join('')}${I.length>12?`<div class="small mute">and ${I.length-12} more</div>`:''}<div class="dcfoot"><button class="lnkbtn" data-dclaterall="1">Remind me tomorrow for all</button></div></div>`:''}</div>`}
 function renderMenu(){renderDataCheck();const its=[...S.items].sort((a,b)=>((a.cat==='Add-ons')-(b.cat==='Add-ons'))||(a.cat||'').localeCompare(b.cat||'')||n(a.sort)-n(b.sort)||a.name.localeCompare(b.name));
   $('#menuRows').innerHTML=its.map(i=>{const c=itemCost(i),p=n(i.price),pr=p-c,m=p?pr/p*100:0;
    return `<tr><td><b>${esc(i.name)}</b>${(i.recipe||[]).length?'':'<div class="small" style="color:var(--bad)">No recipe yet</div>'}</td><td>${esc(i.cat||'Other')}</td><td class="r nw">${peso(p)}</td><td class="r nw">${peso(c)}</td><td class="r nw"><b>${peso(pr)}</b></td>
@@ -1773,6 +1791,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
   else if(d.me){try{localStorage.setItem('stoked_me',d.me)}catch(e){}syncChat(true);renderAgent();toast('Stoked AI knows it is '+d.me)}
+  else if(d.dctoggle){try{localStorage.setItem('stoked_dc_open',localStorage.getItem('stoked_dc_open')==='1'?'0':'1')}catch(e){}renderDataCheck()}
+  else if(d.dclater||d.dclaterall){const sz=snoozes(),until=Date.now()+20*3600e3;for(const x of (d.dclaterall?dataIssues().map(x=>x.t):[d.dclater]))sz[x]=until;try{localStorage.setItem('stoked_snooze',JSON.stringify(sz))}catch(e){}renderDataCheck();toast('Okay, I\'ll remind you tomorrow')}
+  else if(d.dcunsnooze){try{localStorage.removeItem('stoked_snooze');localStorage.setItem('stoked_dc_open','1')}catch(e){}renderDataCheck()}
   else if(d.copyai){const m=chat[+d.copyai];if(m&&navigator.clipboard)navigator.clipboard.writeText(m.content).then(()=>toast('Copied'))}
   else if(d.aido||d.aiskip){const [mi,ai]=(d.aido||d.aiskip).split('|').map(Number);const a=chat[mi]&&chat[mi].actions&&chat[mi].actions[ai];if(!a)return;
     if(d.aiskip)a.state='skip';else{const r=doAct(a);if(r===true){a.state='done';toast('Done')}else{toast(r);return}}
@@ -2048,7 +2069,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213v';
+var BUILD='b20261213w';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
