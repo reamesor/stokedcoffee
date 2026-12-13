@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:20 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:40 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -111,11 +111,11 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <section class="view" id="v-agent">
   <div class="agent">
     <div class="agtop"><div class="agtitle"><span class="agmark">✦</span><b>Stoked AI</b></div><div class="agright"><div class="whoami" id="whoami"></div><button class="newchat" data-act="agentClear"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>New chat</button></div></div>
-    <div class="chat" id="chat"></div>
+    <div class="chat" id="chat"></div><button class="jumpdown" type="button" data-jump="#chat" hidden aria-label="Jump to latest">↓</button>
     <div class="composer">
       <div class="prompts" id="prompts"></div>
       <div class="atray" id="atray" hidden></div><form class="askbar" id="askForm"><input type="file" id="afile" multiple hidden accept="image/*,application/pdf,.txt,.csv,.md,.json,.tsv"><button type="button" class="clip" id="aclip" aria-label="Attach a file or photo"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><textarea id="ask" rows="1" placeholder="Ask Stoked AI" enterkeyhint="send"></textarea><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
-      <div class="aifine">Reads your live numbers. Changes nothing until you tap Do it.</div>
+      <div class="aifine">Reads your live numbers. Changes nothing until you tap Yes.</div>
     </div>
   </div>
 </section>
@@ -265,7 +265,7 @@ If several drinks use it, this shows the one that runs out first." aria-label="H
 <button class="orb" id="orb" aria-label="Ask Stoked AI" data-act="orb"><span class="ring"></span><span class="core">✦</span></button>
 <aside class="aipanel" id="aipanel" aria-label="Stoked AI chat">
   <div class="aph"><div class="aphl"><span class="spark live">✦</span><div><b>Stoked AI</b><span class="aphs"><i></i>Online, reads your live numbers</span></div></div><div class="acts"><button class="btn sm ghost" data-act="agentClear">New</button><button class="btn sm" data-act="orb" aria-label="Close">✕</button></div></div>
-  <div class="chat mini" id="chat2"></div>
+  <div class="chat mini" id="chat2"></div><button class="jumpdown" type="button" data-jump="#chat2" hidden aria-label="Jump to latest">↓</button>
   <div class="prompts mini" id="prompts2"></div>
   <div class="atray mini" id="atray2" hidden></div><form class="askbar" id="askForm2"><button type="button" class="clip" id="aclip2" aria-label="Attach a file or photo"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><textarea id="ask2" rows="1" placeholder="Ask Stoked AI"></textarea><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
 </aside>
@@ -1073,6 +1073,32 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .dcbtns{display:flex;gap:6px;flex:none}
 .dcfoot{padding-top:8px;text-align:right}
 @media(max-width:600px){.dcrow{flex-direction:column;align-items:stretch}.dcbtns{justify-content:flex-end}.dchead b{font-size:14px}}
+
+.jumpdown{position:sticky;bottom:8px;align-self:center;margin:-46px auto 8px;width:38px;height:38px;border-radius:50%;border:1px solid #1113;background:#fffdf8;color:#111;font-size:18px;font-weight:800;box-shadow:0 4px 14px #0002;cursor:pointer;z-index:2;display:grid;place-items:center}
+.jumpdown[hidden]{display:none}
+.aipanel .jumpdown{background:#222;color:#f2eee3;border-color:#ffffff30}
+.chat{overflow-anchor:none}
+
+.aiacts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.aiallrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.aiact{display:flex!important;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px!important}
+.aitxt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.aiverb{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#db804a}
+.aitxt>span{font-weight:700;font-size:15px;line-height:1.35}
+.aiactb{display:flex;gap:6px;flex:none}.aiactb .btn{min-width:56px}
+.aiact.done{opacity:.7;border-style:solid!important;border-color:#2e7d3260!important;background:#2e7d320d}
+.aiact.skip{opacity:.5}
+.aidone{color:#2e7d32}.aiskipd{color:#777}
+.chat.mini .aiallrow{color:#f2eee3}.chat.mini .aitxt>span{font-size:14px}
+@media(max-width:600px){.aiact{flex-direction:column;align-items:stretch}.aiactb{justify-content:flex-end}}
+.remind{text-align:left;background:#fffdf8;border:1.5px solid #db804a;border-radius:16px;padding:14px 16px;margin:0 auto 22px;max-width:520px;box-shadow:0 0 22px #db804a26}
+.remind b{display:block;color:#db804a;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}.rbody{font-size:15px;line-height:1.55;font-weight:600;margin-bottom:10px}
+.chat.mini .remind{background:#ffffff0a;color:#f2eee3}
+#v-agent .cwrap{padding-bottom:6px}
+#v-agent .chat{padding-bottom:0!important;margin-bottom:0!important}
+#v-agent .composer{padding-top:8px!important;margin-top:0!important;gap:6px!important}
+#v-agent .aifine{margin-top:4px!important}
+.atools{margin-top:4px}
 </style>
 <script>
 {
@@ -1286,21 +1312,23 @@ function md(src){const lines=esc(String(src||'')).split('\n');let out='',i=0;
     let para=l;i++;while(i<lines.length&&lines[i].trim()&&!/^(\s*[-*•]\s|\s*\d+[.)]\s|#{1,4}\s|\s*\||\s*```)/.test(lines[i])){para+='<br>'+lines[i];i++}
     out+=`<p>${inl(para)}</p>`}
   return out}
+var ACTVERB={add_note:'Save a note',add_expense:'Log an expense',restock:'Restock',edit_record:'Change',delete_record:'Delete',set_price:'Change price',mark_paid:'Mark as paid',set_stock:'Update stock',save_ingredient:'Save ingredient',save_drink:'Save drink',set_cup_target:'Set cup target',set_sold_out:'Sold out',add_checklist_item:'Add to checklist',update_pop_up:'Update pop-up'};
 var FUNNY=['Your caffeinated business partner. I know the menu, the costs, the stock, and exactly how many Buttercreams you drank yourselves.','I run on espresso and spreadsheets. Mostly spreadsheets. Okay, only spreadsheets.','Ask me anything. Margins, restocks, prices. I promise not to judge the oat milk budget.','Fully steamed and ready. Tell me what you restocked and I will do the typing.','Your third co-founder. I take no profit split and I never drink the stock.','I counted every bean so you don\'t have to. What are we brewing today?'];
 var FUN=['Grinding the numbers','Pulling a shot of insight','Steaming the margins','Counting the beans','Tasting the recipe costs','Reading the sales receipts','Brewing a plan','Checking the ice cooler','Frothing some ideas','Weighing every gram'];
 var funTimer=null;
 function modelName(m){return /claude-fable/.test(m)?'Claude Fable':/claude-opus/.test(m)?'Claude Opus':/claude-sonnet/.test(m)?'Claude Sonnet':m?'free AI':''}
 function whoMe(){try{return localStorage.getItem('stoked_me')||''}catch(e){return ''}}
 function renderAgent(){const w=$('#whoami');if(w){w.dataset.on=whoMe()==='Nofah'?'1':whoMe()==='Sor'?'0':'';w.innerHTML='<i class="wpill"></i>'+['Sor','Nofah'].map(x=>`<button class="${whoMe()===x?'on':''}" data-me="${x}"><span class="wav">${x[0]}</span>${x}</button>`).join('')}for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
-function renderChatInto(el,pr){if(!el)return;
+var stickBottom=false;
+function renderChatInto(el,pr){if(!el)return;const prevTop=el.scrollTop,atBottom=stickBottom||el.scrollHeight-el.scrollTop-el.clientHeight<60;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';const who=whoMe();
-  el.innerHTML=chat.length?`<div class="cwrap">${chat.map((m,mi)=>m.role==='user'?`<div class="msg user">${(m.files||[]).length?`<div class="ufiles">${m.files.map(f=>f.thumb?`<img src="${f.thumb}" alt="${esc(f.name)}">`:`<span class="fchip">${f.kind==='pdf'?'PDF':'File'} <b>${esc(f.name)}</b></span>`).join('')}</div>`:''}${m.content?`<div>${esc(m.content)}</div>`:''}</div>`:`<div class="msg assistant${m.pending?' pending':''}"><div class="ahead"><span class="spark${m.pending?' spin':''}">✦</span><span class="aname">Stoked AI</span>${m.model?`<span class="amodel">${modelName(m.model)}</span>`:''}</div>${m.pending&&!m.content?`<div class="funthink"><span class="dots"><i></i><i></i><i></i></span><span class="funtxt">${FUN[(m.fi||0)%FUN.length]}…</span></div>`:`<div class="abody">${md(m.content)}${m.pending?'<span class="caret"></span>':''}</div>`}${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(a.label||actLabel(a))}</span>${a.state==='done'?'<b>✓ Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${mi}|${ai}">Skip</button><button class="btn sm pri" data-aido="${mi}|${ai}">Do it</button></span>`}</div>`).join('')}${!m.pending&&m.content?`<div class="atools"><button class="lnkbtn" data-copyai="${mi}">Copy</button></div>`:''}</div>`).join('')}</div>`
-   :`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}${who?', '+esc(who):''}</h3><p>${FUNNY[Math.floor(Date.now()/3.6e6)%FUNNY.length]}</p></div>`;
+  el.innerHTML=chat.length?`<div class="cwrap">${chat.map((m,mi)=>m.role==='user'?`<div class="msg user">${(m.files||[]).length?`<div class="ufiles">${m.files.map(f=>f.thumb?`<img src="${f.thumb}" alt="${esc(f.name)}">`:`<span class="fchip">${f.kind==='pdf'?'PDF':'File'} <b>${esc(f.name)}</b></span>`).join('')}</div>`:''}${m.content?`<div>${esc(m.content)}</div>`:''}</div>`:`<div class="msg assistant${m.pending?' pending':''}"><div class="ahead"><span class="spark${m.pending?' spin':''}">✦</span><span class="aname">Stoked AI</span>${m.model?`<span class="amodel">${modelName(m.model)}</span>`:''}</div>${m.pending&&!m.content?`<div class="funthink"><span class="dots"><i></i><i></i><i></i></span><span class="funtxt">${FUN[(m.fi||0)%FUN.length]}…</span></div>`:`<div class="abody">${md(m.content)}${m.pending?'<span class="caret"></span>':''}</div>`}${(m.actions||[]).length?`<div class="aiacts">${(m.actions||[]).filter(a=>!a.state).length>1&&!m.pending?`<div class="aiallrow"><span>${(m.actions||[]).filter(a=>!a.state).length} changes ready</span><button class="btn sm pri" data-aiall="${mi}">Yes to all</button></div>`:''}${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span class="aitxt"><small class="aiverb">${ACTVERB[a.tool]||'Change'}</small><span>${esc(String(a.label||actLabel(a)).replace(/^(Add note|Add to checklist): /,''))}</span></span>${a.state==='done'?'<b class="aidone">✓ Done</b>':a.state==='skip'?'<b class="aiskipd">Skipped</b>':`<span class="aiactb"><button class="btn sm ghost" data-aiskip="${mi}|${ai}">No</button><button class="btn sm pri" data-aido="${mi}|${ai}">Yes</button></span>`}</div>`).join('')}</div>`:''}${!m.pending&&m.content?`<div class="atools"><button class="lnkbtn" data-copyai="${mi}">Copy</button></div>`:''}</div>`).join('')}</div>`
+   :`<div class="aiempty">${(()=>{const R=S.notes.filter(x=>who&&(x.forWho===who||new RegExp('^For '+who,'i').test(x.title||'')));return R.length?`<div class="remind"><b>Waiting for you, ${esc(who)}</b>${R.map(x=>`<div class="rbody">${esc(x.body||'').replace(/\n/g,'<br>')}</div><button class="chip" data-fillask="Answers for the reminder: 1) cups total paid ₱ , 2) iced with lid: , 3) cocoa brand: , grams per pack: , grams per cup: ">Answer these</button>`).join('')}</div>`:''})()}<span class="agmark big">✦</span><h3>${greet}${who?', '+esc(who):''}</h3><p>${FUNNY[Math.floor(Date.now()/3.6e6)%FUNNY.length]}</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
   const P=who==='Nofah'?['Cost out the Dark Cocoa and suggest a price','What should I restock for Kislap?','Which drinks have the weakest margin?','Plan prep for 60 cups at Kislap']:PROMPTS.slice(0,4);
-  pr.innerHTML=(pr.id==='prompts2'?P.slice(0,3):P).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=el.scrollHeight}
-async function askAI(q,files){q=q.trim();files=files||[];if(!q&&!files.length)return;chat.push({role:'user',content:q,files:files.map(f=>({name:f.name,kind:f.kind,thumb:f.thumb||''}))});const msg={role:'assistant',content:'',pending:true,fi:Math.floor(Math.random()*FUN.length),actions:[]};chat.push(msg);renderAgent();
+  pr.innerHTML=(pr.id==='prompts2'?P.slice(0,3):P).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=atBottom?el.scrollHeight:prevTop;const jb=el.parentElement&&el.parentElement.querySelector('.jumpdown');if(jb)jb.hidden=atBottom||!chat.length}
+async function askAI(q,files){q=q.trim();files=files||[];if(!q&&!files.length)return;chat.push({role:'user',content:q,files:files.map(f=>({name:f.name,kind:f.kind,thumb:f.thumb||''}))});const msg={role:'assistant',content:'',pending:true,fi:Math.floor(Math.random()*FUN.length),actions:[]};chat.push(msg);stickBottom=true;renderAgent();stickBottom=false;
   clearInterval(funTimer);funTimer=setInterval(()=>{if(msg.pending&&!msg.content){msg.fi++;renderAgent()}},1400);
   const ctx=(whoMe()?'ASKING NOW: '+whoMe()+(whoMe()==='Nofah'?' (operations, costing, stock and finances)':' (Maerianne, creative, partnerships, cashier on the iPad)')+'\n':'')+snapshot();
   const body=JSON.stringify({stream:true,messages:chat.filter(m=>m!==msg&&!m.pending).map((m,i,a)=>i===a.length-1&&files.length?{role:m.role,content:m.content,files:files.map(f=>({name:f.name,kind:f.kind,media:f.media,data:f.data,text:f.text}))}:{role:m.role,content:m.content}),context:ctx});
@@ -1311,7 +1339,7 @@ async function askAI(q,files){q=q.trim();files=files||[];if(!q&&!files.length)re
       for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
         while((k=buf.indexOf('\n\n'))>=0){const line=buf.slice(0,k);buf=buf.slice(k+2);if(!line.startsWith('data:'))continue;let ev;try{ev=JSON.parse(line.slice(5))}catch(e){continue}
           if(ev.t==='model')msg.model=ev.d;else if(ev.t==='text'){msg.content+=ev.d;paint()}else if(ev.t==='action'){msg.actions.push({tool:ev.tool,input:ev.input,state:'',label:actLabel({tool:ev.tool,input:ev.input})});paint()}else if(ev.t==='error'){msg.content+=(msg.content?'\n\n':'')+ev.d}}}
-      if(!msg.content&&msg.actions.length)msg.content='Here is what I set up. Tap Do it to apply.'}
+      if(!msg.content&&msg.actions.length)msg.content='Here is what I set up. Tap Yes to save.'}
     else{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Stoked AI is busy. Try again.');msg.content=j.reply||'';msg.model=j.model||'';msg.actions=(j.actions||[]).map(a=>({...a,state:'',label:actLabel(a)}))}}
   catch(e){msg.content=e.message||'Something went wrong. Try again.'}
   clearInterval(funTimer);msg.pending=false;delete msg.fi;
@@ -1326,6 +1354,7 @@ async function addFiles(list){for(const f of [...list]){if(ATT.length>=6){toast(
     else if(f.size<2e6){ATT.push({name:f.name,kind:'text',text:await f.text()})}
     else toast('That file type is not supported yet')}catch(e){toast(e.message||'Could not add that file')}}
   renderTray()}
+for(const c of ['#chat','#chat2'])$(c)&&$(c).addEventListener('scroll',e=>{const el=e.target,jb=el.parentElement.querySelector('.jumpdown');if(jb)jb.hidden=el.scrollHeight-el.scrollTop-el.clientHeight<60},{passive:true});
 $('#aclip').addEventListener('click',()=>$('#afile').click());$('#aclip2').addEventListener('click',()=>$('#afile').click());
 $('#ask2').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
 $('#atray2').addEventListener('click',e=>{const b=e.target.closest('[data-unatt]');if(b){ATT.splice(+b.dataset.unatt,1);renderTray()}});
@@ -1794,7 +1823,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.dctoggle){try{localStorage.setItem('stoked_dc_open',localStorage.getItem('stoked_dc_open')==='1'?'0':'1')}catch(e){}renderDataCheck()}
   else if(d.dclater||d.dclaterall){const sz=snoozes(),until=Date.now()+20*3600e3;for(const x of (d.dclaterall?dataIssues().map(x=>x.t):[d.dclater]))sz[x]=until;try{localStorage.setItem('stoked_snooze',JSON.stringify(sz))}catch(e){}renderDataCheck();toast('Okay, I\'ll remind you tomorrow')}
   else if(d.dcunsnooze){try{localStorage.removeItem('stoked_snooze');localStorage.setItem('stoked_dc_open','1')}catch(e){}renderDataCheck()}
+  else if(d.jump){const c=$(d.jump);if(c)c.scrollTo({top:c.scrollHeight,behavior:'smooth'})}
+  else if(d.fillask){const t=$('#ask')&&location.hash.includes('agent')?$('#ask'):$('#ask2');t.value=d.fillask;t.focus();t.dispatchEvent(new Event('input'))}
   else if(d.copyai){const m=chat[+d.copyai];if(m&&navigator.clipboard)navigator.clipboard.writeText(m.content).then(()=>toast('Copied'))}
+  else if(d.aiall){const m=chat[+d.aiall];let bad='';for(const a of (m&&m.actions)||[]){if(a.state)continue;const r=doAct(a);if(r===true)a.state='done';else bad=r}toast(bad||'All done');saveChat();renderAgent()}
   else if(d.aido||d.aiskip){const [mi,ai]=(d.aido||d.aiskip).split('|').map(Number);const a=chat[mi]&&chat[mi].actions&&chat[mi].actions[ai];if(!a)return;
     if(d.aiskip)a.state='skip';else{const r=doAct(a);if(r===true){a.state='done';toast('Done')}else{toast(r);return}}
     saveChat();renderAgent()}
@@ -2069,7 +2101,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213x';
+var BUILD='b20261213z';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 

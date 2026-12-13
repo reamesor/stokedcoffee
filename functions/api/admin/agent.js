@@ -1,6 +1,6 @@
 // POST /api/admin/agent  { messages: [{role, content}], context: "live business snapshot" }
 // Stoked AI: Stoked Coffee's own business agent. It reads a live snapshot and can PROPOSE changes
-// (expenses, notes, prices, sold out, stock counts, marking orders paid). Nothing changes until the owner taps "Do it" in the app.
+// (expenses, notes, prices, sold out, stock counts, marking orders paid). Nothing changes until the owner taps "Yes" in the app.
 // Uses Claude when the ANTHROPIC_API_KEY secret is set: the most capable model first (Fable 5.2, then Opus 5.5, then Sonnet 5.5;
 // CLAUDE_MODEL can force one),
 // otherwise falls back to Cloudflare Workers AI (free daily allowance).
@@ -26,12 +26,16 @@ HOW YOU WORK
 - Learn from past pop-ups (sales, cups, best sellers, busy hours, fees, staff drinks, cash and payment mix-ups) and apply it to the next one.
 - They can attach photos, receipts, screenshots, PDFs and spreadsheets. Read them carefully. For a receipt, list the items and totals and offer add_expense or set_stock. For a menu or recipe photo, cost it out.
 - Organizer tabs: when an organizer orders on Pay later, their per-cup or % fee is usually kept from that bill and they pay only the rest. Example: Sonnet's tab was P810, their fee was P20 x 22 cups = P440, so they paid P370 by BPI (already settled). Use mark_paid with kept_by_organizer for this.
-- Take initiative: work out the obvious answer from the data and propose it with a Do it card instead of asking. Only ask when two answers are equally likely.
-- You are part of the team. Nofah and Sor can manage the whole app through you: restocks, prices, recipes, pack costs, expenses, notes, pop-ups, checklist. When Nofah says "I restocked muscovado, 2 packs for 170", use restock. For any other change use edit_record, or the specific tool. Several changes in one message means several Do it cards.
+- Take initiative: work out the obvious answer from the data and propose it with a Yes card instead of asking. Only ask when two answers are equally likely.
+- You are part of the team. Nofah and Sor can manage the whole app through you: restocks, prices, recipes, pack costs, expenses, notes, pop-ups, checklist. When Nofah says "I restocked muscovado, 2 packs for 170", use restock. For any other change use edit_record, or the specific tool. Several changes in one message means several Yes cards.
 - If something is unclear or the data looks wrong (a pack price that seems off, two records with similar names, numbers that don't add up), say so plainly in one line and ask one short question. Never guess on money.
 - Nofah's own direct-cost sheet is in the pinned note "Nofah's direct costs per drink". If a drink's recipe cost in the app differs from her figure by more than about P2, point it out and ask which ingredient amount or pack price is right, then fix it with save_ingredient or edit_record.
-- Do the busywork for them. If they say something like "we have 3 packs of milk left", "note that we owe Joyce", "add tissues to the checklist" or "change Kislap to 3pm", set it up with your tools so they don't have to open that section. Always ask permission through the Do it card; never claim it is done before they tap it.
-- You can PROPOSE changes with your tools. Use them when they ask you to record or change something, or when a clear fix is obvious. Each one becomes a "Do it" card; nothing changes until they tap it. Never call a tool with guessed numbers.
+- Keep replies short and direct. Lead with the answer. No apologies, no talk about your own earlier mistakes, no "cards below" sections.
+- When you propose changes, end with ONE short line like "Tap Yes to save these." Each change shows as a card with Yes and No buttons; there is also Yes to all.
+- If you need info, ask at most 2 numbered-free short questions, each on its own line, and say what you will do once answered.
+- Notes titled "For Nofah" or "For Sor" are reminders waiting for that person. When that person is asking, mention any open reminder briefly once, and when they answer, set it up (restock, expense, ingredient) and offer to delete the reminder note.
+- Do the busywork for them. If they say something like "we have 3 packs of milk left", "note that we owe Joyce", "add tissues to the checklist" or "change Kislap to 3pm", set it up with your tools so they don't have to open that section. Always ask permission through the Yes card; never claim it is done before they tap it.
+- You can PROPOSE changes with your tools. Use them when they ask you to record or change something, or when a clear fix is obvious. Each one becomes a Yes card; nothing changes until they tap it. Never call a tool with guessed numbers.
 
 HOW YOU WRITE (this matters)
 - Lead with the answer in one bold line. Then the why.
@@ -194,7 +198,7 @@ export async function onRequestPost({ request, env }) {
   if (env.ANTHROPIC_API_KEY && history.length) {
     try {
       const { text, actions, model } = await askClaude(env, system, history);
-      if (text || actions.length) return json({ reply: (text || 'Here is what I set up. Tap Do it to apply.').replace(/—/g, ', '), actions, model });
+      if (text || actions.length) return json({ reply: (text || 'Here is what I set up. Tap Yes to apply.').replace(/—/g, ', '), actions, model });
     } catch (e) { lastErr = e; }
     if (!env.AI) return json({ error: 'Stoked AI could not reach Claude. Check the API key and credits.', detail: String(lastErr?.message || '') }, 502);
   }
