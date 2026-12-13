@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:25 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:35 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -264,10 +264,10 @@ If several drinks use it, this shows the one that runs out first." aria-label="H
 </div></div>
 <button class="orb" id="orb" aria-label="Ask Stoked AI" data-act="orb"><span class="ring"></span><span class="core">✦</span></button>
 <aside class="aipanel" id="aipanel" aria-label="Stoked AI chat">
-  <div class="aph"><div><b>Stoked AI</b><span class="small mute">Reads your live numbers</span></div><div class="acts"><button class="btn sm ghost" data-act="agentClear">New</button><button class="btn sm" data-act="orb" aria-label="Close">✕</button></div></div>
+  <div class="aph"><div class="aphl"><span class="spark live">✦</span><div><b>Stoked AI</b><span class="aphs"><i></i>Online, reads your live numbers</span></div></div><div class="acts"><button class="btn sm ghost" data-act="agentClear">New</button><button class="btn sm" data-act="orb" aria-label="Close">✕</button></div></div>
   <div class="chat mini" id="chat2"></div>
   <div class="prompts mini" id="prompts2"></div>
-  <form class="askbar" id="askForm2"><textarea id="ask2" rows="1" placeholder="Ask Stoked AI…"></textarea><button class="btn pri" type="submit">Ask</button></form>
+  <form class="askbar" id="askForm2"><textarea id="ask2" rows="1" placeholder="Ask Stoked AI"></textarea><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
 </aside>
 <nav class="tabbar" aria-label="Quick menu"><a href="#overview"><i>◎</i>Overview</a><a href="#register"><i>＋</i>Register</a><a href="#queue"><i>☰</i>Queue<span class="badge" id="qbadge2" hidden></span></a><a href="#agent"><i>✦</i>Stoked AI</a><button data-act="more"><i>⋯</i>More</button></nav>
 
@@ -991,6 +991,49 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 #v-agent .prompts[hidden]{display:none!important}
 .msg.assistant.pending{opacity:1!important}
 .evpill.upcoming .dot{background:#999!important;box-shadow:none!important}
+
+/* ---------- Stoked AI, futuristic pass ---------- */
+.msg.user{background:#111!important;color:#f2eee3!important;box-shadow:0 0 0 1px #db804a33,0 6px 18px #0000001f}
+.cwrap{gap:18px}
+.spark{box-shadow:0 0 0 2px #db804a40,0 0 14px #db804a66}
+.spark.live{animation:sparkglow 2.4s ease-in-out infinite}
+@keyframes sparkglow{50%{box-shadow:0 0 0 3px #db804a60,0 0 22px #db804aaa}}
+#v-agent .agtop .agmark,.aiempty .agmark{box-shadow:0 0 0 3px #db804a40,0 0 26px #db804a80}
+#v-agent .aiempty h3{background:linear-gradient(90deg,#111,#db804a 60%,#111);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:sheen 6s linear infinite}
+@keyframes sheen{to{background-position:-200% 0}}
+#v-agent .prompts{gap:8px}
+#v-agent .prompts .chip{min-height:0;padding:10px 12px;font-size:14px;position:relative;overflow:hidden}
+#v-agent .prompts .chip::before{content:'✦';color:#db804a;margin-right:8px}
+.aiact{border-color:#db804a!important;background:linear-gradient(90deg,#db804a14,#fffdf8)}
+/* mini panel: dark glass */
+.aipanel{background:radial-gradient(120% 60% at 100% 0,#db804a2e,transparent 60%),#121212!important;color:#f2eee3;border:1px solid #db804a66!important;border-radius:24px!important;box-shadow:0 0 0 1px #0006,0 20px 60px #0007,0 0 40px #db804a33!important;padding:14px!important;gap:10px}
+.aph{padding:2px 2px 10px;border-bottom:1px solid #ffffff14}
+.aphl{display:flex;gap:10px;align-items:center}.aphl .spark{width:34px;height:34px;font-size:16px}
+.aph b{color:#f2eee3;font-size:20px!important}
+.aphs{display:flex;align-items:center;gap:6px;font-size:12px;color:#f2eee3a6;margin-top:3px}.aphs i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.aipanel .acts .btn{background:#ffffff12!important;color:#f2eee3!important;border:1px solid #ffffff26!important;box-shadow:none!important;min-height:36px}
+.chat.mini{background:transparent!important;border:0!important;padding:4px 2px!important;min-height:120px}
+.chat.mini .cwrap{gap:14px;padding:4px 0 8px}
+.chat.mini .msg.user{background:#db804a!important;color:#111!important;font-size:14.5px;padding:9px 14px!important;box-shadow:none;max-width:85%}
+.chat.mini .abody{color:#f2eee3;font-size:14.5px;line-height:1.55}
+.chat.mini .aname{color:#f2eee3}.chat.mini .amodel{background:#ffffff14;color:#f2eee3b3}
+.chat.mini .abody code{background:#ffffff1a}
+.chat.mini .mdtable{background:#ffffff08;border-color:#ffffff1f}.chat.mini .mdtable th{background:#ffffff0d;color:#f2eee3b3;border-color:#ffffff1f}.chat.mini .mdtable td{border-color:#ffffff12}
+.chat.mini .abody hr{border-color:#ffffff1f}
+.chat.mini .funthink{color:#f2eee3b3}
+.chat.mini .aiact{background:#ffffff0a;color:#f2eee3;border-color:#db804a!important}
+.chat.mini .aiact .btn:not(.pri){background:transparent;color:#f2eee3;border-color:#ffffff40}
+.chat.mini .lnkbtn{color:#f2eee3b3}
+.chat.mini .aiempty{color:#f2eee3;padding:16px 4px}.chat.mini .aiempty h3{color:#f2eee3;font-size:24px}.chat.mini .aiempty p{color:#f2eee3a6;font-size:14px}
+.prompts.mini{display:flex!important;gap:6px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-bottom:2px}
+.prompts.mini::-webkit-scrollbar{display:none}
+.prompts.mini .chip{flex:none;white-space:nowrap;font-size:12.5px!important;font-weight:600;padding:7px 12px!important;min-height:0!important;border-radius:999px!important;background:#ffffff0f!important;color:#f2eee3!important;border:1px solid #ffffff26!important;box-shadow:none!important}
+.prompts.mini .chip:hover{border-color:#db804a!important;color:#db804a!important}
+#askForm2{display:flex;align-items:flex-end;gap:8px;background:#ffffff0d;border:1px solid #ffffff26;border-radius:18px;padding:6px 6px 6px 14px;box-shadow:none}
+#askForm2:focus-within{border-color:#db804a;box-shadow:0 0 18px #db804a40}
+#ask2{flex:1;background:transparent!important;border:0!important;color:#f2eee3;font:500 16px Archivo,sans-serif;resize:none;outline:0;padding:8px 0;min-height:24px;box-shadow:none!important}
+#ask2::placeholder{color:#f2eee380}
+#askForm2 .send{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#db804a;color:#111;display:grid;place-items:center;box-shadow:0 0 14px #db804a80;cursor:pointer}
 </style>
 <script>
 {
@@ -1086,7 +1129,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
   $('#ovTitle').textContent=ev?ev.name:'Overview';$('#ovSub').textContent=ev?`${ev.date?fmtD(ev.date):'Date not set'}${ev.loc?', '+ev.loc:''}`:'Pick the current pop-up in Pop-ups to see today here.';
   const k=(l,v,x='')=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
-  $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+(s.os.length?k('Net profit',peso(s.net),'Each partner '+peso(s.net/2)):k('Spent so far',peso(s.exp+eventFixed(ev||{})),s.exp?`Profit starts once cups sell${cupProfit(ev)>0?`, about ${Math.ceil((s.exp+eventFixed(ev||{}))/cupProfit(ev))} cups to cover it`:''}`:'Nothing spent yet'));
+  $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':s.feesDue?peso(s.feesDue)+' fee due':'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+(s.os.length?k('Net profit',peso(s.net),'Each partner '+peso(s.net/2)):k('Spent so far',peso(s.exp+eventFixed(ev||{})),s.exp?`Profit starts once cups sell${cupProfit(ev)>0?`, about ${Math.ceil((s.exp+eventFixed(ev||{}))/cupProfit(ev))} cups to cover it`:''}`:'Nothing spent yet'));
   {const rEl=$('#ovReady');if(rEl){if(ev&&ev.date&&ev.date>=today()&&!s.os.length){
     const used=new Set();for(const i of S.items)if(i.active!==false)for(const r of i.recipe||[])used.add(r.ing);
     const ings=S.ings.filter(g=>used.has(g.id)),noStock=ings.filter(g=>onHand(g)<=0),noSize=ings.filter(g=>!n(g.packSize)),days=Math.round((new Date(ev.date+'T00:00:00+08:00')-new Date(today()+'T00:00:00+08:00'))/864e5);
@@ -1517,7 +1560,7 @@ function renderEvents(){const cur=setg().currentEvent;const es=[...S.events].sor
   $('#evCards').innerHTML=es.map(e=>{const st=stats(e.id);return `<div class="panel" style="${e.id===cur?'outline:2.5px solid var(--or)':''}">
    <div class="tot"><h3 style="margin:0">${esc(e.name)}</h3><span class="evst ${evStatus(e)}">${EV_ST[evStatus(e)]}${e.id===cur?', current':''}</span></div>
    <div class="mute small" style="margin-bottom:8px">${e.date?fmtD(e.date):'Date not set'}${e.loc?', '+esc(e.loc):''}</div>
-   <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>
+   <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>${st.feesDue?`<div class="kv"><span>Fee to pay <small class="muted">counts in profit once it opens</small></span><b>${peso(st.feesDue)}</b></div>`:''}
    ${goalOf(e)?`<div class="kv"><span>Cup target</span><b>${st.cups} of ${goalText(goalOf(e))}</b></div>`:''}<div class="kv"><span>Agreement</span><span style="text-align:right">${esc(termsText(e))}</span></div>${e.agreement?`<div class="small mute" style="padding:6px 0">${esc(e.agreement)}</div>`:""}
    <div class="evseg" role="group" aria-label="Status of ${esc(e.name)}">${Object.entries(EV_ST).map(([k,v])=>`<button class="${evStatus(e)===k?'on':''}" data-evst="${e.id}:${k}" aria-pressed="${evStatus(e)===k}">${v}</button>`).join('')}</div>
    <div class="kv"><span>On the website</span><b>${setg().publicEvent===e.id?(e.date?'Yes, this is the next drop':'Yes, but set a date'):'No'}</b></div>
@@ -1585,13 +1628,13 @@ function stats(evId){const all=evId==='all';
   const os=S.orders.filter(o=>live(o)&&(all||o.event===evId));
   const rev=sum(os,o=>o.total),sub=sum(os,o=>o.sub),disc=sum(os,o=>o.disc),cogs=sum(os,o=>sum(o.lines,l=>n(l.cost)*n(l.qty))),cups=sum(os.filter(o=>!o.staff),o=>sum(o.lines,l=>l.cup?l.qty:0)),staffN=sum(os.filter(o=>o.staff),o=>sum(o.lines,l=>l.cup?l.qty:0)),staffCost=sum(os.filter(o=>o.staff),o=>sum(o.lines,l=>n(l.cost)*n(l.qty)));
   const evs=all?S.events:S.events.filter(e=>e.id===evId);
-  const fees=sum(evs,eventFees);
+  const fees=sum(evs.filter(e=>evStatus(e)!=='upcoming'||S.orders.some(o=>live(o)&&o.event===e.id)),eventFees),feesDue=sum(evs,eventFees)-fees;
   const xs=S.exps.filter(x=>all||x.event===evId),xin=xs.filter(x=>!OUTSIDE.includes(x.cat)),exp=sum(xin,x=>x.amount),gear=sum(xs.filter(x=>x.cat==='Equipment'),x=>x.amount),stockBuy=sum(xs.filter(x=>x.cat==='Stock purchase'),x=>x.amount);
   const net=rev-cogs-fees-exp;const pays={},top={},hrs={},xcat={};
   for(const o of os){for(const [k,v] of payParts(o))pays[k]=(pays[k]||0)+v;if(o.staff)continue;const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
     for(const l of o.lines||[]){const t=top[l.name]||(top[l.name]={q:0,r:0,p:0});t.q+=n(l.qty);t.r+=n(l.price)*n(l.qty);t.p+=(n(l.price)-n(l.cost))*n(l.qty)}}
   for(const x of xin)xcat[x.cat]=(xcat[x.cat]||0)+n(x.amount);
-  return{staffN,staffCost,gear,stockBuy,os:os.filter(o=>!o.staff),rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
+  return{feesDue,staffN,staffCost,gear,stockBuy,os:os.filter(o=>!o.staff),rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
 function bars(rows,fmt,cls){const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])));return `<div class="bars">${rows.map(r=>`<div class="b"><span>${esc(r[0])}</span><span class="t"><i class="${r[2]||cls||''}" style="width:${Math.abs(r[1])/mx*100}%"></i></span><b class="nw r">${fmt(r[1])}</b></div>`).join('')}</div>`}
 function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='all'&&!S.events.some(e=>e.id===repEv))repEv='all';
   $('#repSel').innerHTML=`<option value="all">All pop-ups</option>`+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}" ${e.id===repEv?'selected':''}>${esc(e.name)}</option>`).join('');
@@ -1962,7 +2005,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213r';
+var BUILD='b20261213s';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
