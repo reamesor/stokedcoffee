@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:10 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:20 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -882,6 +882,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
 .strow{display:flex;gap:8px;margin-bottom:8px}.strow input{flex:1}.strow .x{width:44px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;font-weight:700;cursor:pointer}
 @media(max-width:600px){.eqfacts{grid-template-columns:1fr 1fr}.eqfacts div:first-child{grid-column:1/-1}.eqline{grid-template-columns:1fr;gap:6px}.row3{grid-template-columns:1fr 1fr}.row3 label:first-child{grid-column:1/-1}}
+
+.ckgrp>.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.ckgrp>.ph h3{margin:0}
+.eqedit{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:#555;margin-right:4px}
 </style>
 <script>
 {
@@ -1496,6 +1499,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.eqcopy){const src=S.events.find(e=>e.id===d.eqcopy),ev=eqEv();if(src&&ev){put('events',{...ev,equip:eqItems(src).map(x=>({...x,id:uid()})),eqInfo:{...(src.eqInfo||{})}});close();toast('Copied from '+src.name)}}
   else if(d.act==='eqClear'){const ev=eqEv();if(ev)confirmBox('Clear the equipment list for this pop-up?','Clear list',()=>put('events',{...ev,equip:[]}))}
   else if(d.act==='eqInfo')eqInfoForm();
+  else if(d.eqsec){const ev=eqEv(),c=d.eqsec,cnt=eqItems(ev).filter(x=>(x.cat||'Other')===c).length;
+    modal(`<h3>Edit section</h3><label>Section name<input id="q_sec" value="${esc(c)}"></label><div class="small mute">${cnt} item${cnt===1?'':'s'} in this section. Tap an item in the list to rename or remove it.</div><div class="acts"><button class="btn danger" data-eqsecdel="${esc(c)}" style="margin-right:auto">Delete section</button><button class="btn" data-close>Cancel</button><button class="btn pri" data-eqsecsave="${esc(c)}">Save</button></div>`)}
+  else if(d.eqsecsave){const ev=eqEv(),nm=$('#q_sec').value.trim();if(!nm){toast('Name the section');return}put('events',{...ev,equip:eqItems(ev).map(x=>(x.cat||'Other')===d.eqsecsave?{...x,cat:nm}:x)});close();toast('Section renamed')}
+  else if(d.eqsecdel){const ev=eqEv(),c=d.eqsecdel;close();confirmBox(`Delete the "${c}" section and all its items?`,'Delete',()=>{put('events',{...ev,equip:eqItems(ev).filter(x=>(x.cat||'Other')!==c)});toast('Section deleted')})}
   else if(d.act==='eqInfoSave'){const ev=eqEv();const g=id=>$(id).value.trim();put('events',{...ev,eqInfo:{biz:g('#q_biz'),contact:g('#q_ct'),phone:g('#q_ph'),vehicle:[g('#q_car'),g('#q_col'),g('#q_plate').toUpperCase()].filter(Boolean).join(', '),staff:[...document.querySelectorAll('.q_st')].map(i=>i.value.trim()).filter(Boolean).join(', ')}});close();toast('Details saved')}
   else if(d.act==='eqSheet')eqSheet();
   else if(d.recv){const e=S.events.find(x=>x.id===d.recv);const st=stats(e.id);const nm=Object.keys(st.pays).filter(m=>m!=='Cash'&&m!==LATER);const rv=e.recv||{};
@@ -1640,7 +1647,7 @@ function renderEquip(){const sel=$('#eqEv');if(!sel)return;const ev=eqEv();
   <div class="eqline"><span>Vehicle</span>${inf.vehicle?`<b>${esc(inf.vehicle)}</b>`:'<em>Add the car</em>'}</div>
   <div class="eqline"><span>Staff</span>${staffList(inf.staff).length?`<div class="chips2">${staffList(inf.staff).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>`:'<em>Add staff</em>'}</div>`;
   if(!list.length){$('#eqList').innerHTML=`<div class="panel eqempty"><b>No equipment for ${esc(ev.name)} yet.</b><div class="small mute">Start from the Stoked list and edit it, or copy a list from another pop-up.</div><div class="acts"><button class="btn pri" data-act="eqDefault">Start from Stoked list</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}</div></div>`;return}
-  $('#eqList').innerHTML=eqGroups(list).map(([c,xs])=>`<div class="panel ckgrp"><h3>${esc(c)}</h3>${xs.map(x=>`<button class="ckrow eqrow" data-eq="${esc(x.id)}"><span class="eqn"><span>${esc(x.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="eqm">${eqPlugs(x)?`<span class="eqw ${n(x.watts)>0?'':'need'}">${n(x.watts)>0?n(x.watts).toLocaleString()+' W':'Add watts'}</span>`:''}<span>×${Math.max(1,n(x.qty))}</span></span></button>`).join('')}</div>`).join('')+`<div class="panel eqempty"><div class="acts"><button class="btn" data-act="eqAdd">Add item</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}<button class="btn ghost" data-act="eqClear">Clear list</button></div></div>`}
+  $('#eqList').innerHTML=eqGroups(list).map(([c,xs])=>`<div class="panel ckgrp"><div class="ph"><h3>${esc(c)}</h3><button class="btn sm" data-eqsec="${esc(c)}">Edit</button></div>${xs.map(x=>`<button class="ckrow eqrow" data-eq="${esc(x.id)}"><span class="eqn"><span>${esc(x.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="eqm"><span class="eqedit">Edit</span>${eqPlugs(x)?`<span class="eqw ${n(x.watts)>0?'':'need'}">${n(x.watts)>0?n(x.watts).toLocaleString()+' W':'Add watts'}</span>`:''}<span>×${Math.max(1,n(x.qty))}</span></span></button>`).join('')}</div>`).join('')+`<div class="panel eqempty"><div class="acts"><button class="btn" data-act="eqAdd">Add item</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}<button class="btn ghost" data-act="eqClear">Clear list</button></div></div>`}
 function eqForm(x){const ev=eqEv();x=x||{id:uid(),name:'',cat:'Booth and furniture',qty:1,watts:'',note:''};const ex=eqItems(ev).some(y=>y.id===x.id);
   modal(`<h3>${ex?'Edit':'Add'} equipment</h3><label>Item<input id="q_name" value="${esc(x.name)}" placeholder="Espresso machine"></label>
   <label>Section<input id="q_cat" list="q_cats" value="${esc(x.cat||'')}"><datalist id="q_cats">${eqCatsOf(eqItems(ev)).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
@@ -1719,7 +1726,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213e';
+var BUILD='b20261213f';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
