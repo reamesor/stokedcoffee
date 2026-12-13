@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:00 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:30 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -121,7 +121,8 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </section>
 
 <section class="view" id="v-notes">
-  <div class="head"><div><h2>Notes</h2><div class="mute">Shared with everyone on the admin: supplier contacts, recipes, prep checklists. Start a line with [ ] to make a checkbox.</div></div><div class="acts"><input id="noteSearch" placeholder="Search notes" autocomplete="off" style="width:220px"><button class="btn pri" data-act="newNote">New note</button></div></div>
+  <div class="head"><div><h2>Notes</h2><div class="mute">Shared notes for the team. Start a line with [ ] to make a checkbox.</div></div><div class="acts"><input id="noteSearch" placeholder="Search notes" autocomplete="off" style="width:220px"><button class="btn pri" data-act="newNote">New note</button></div></div>
+  <div class="chips notecats" id="noteCats"></div>
   <div class="notes" id="noteList"></div>
 </section>
 
@@ -889,6 +890,10 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 
 .ckgrp>.ph{display:flex;align-items:center;justify-content:space-between;gap:10px}.ckgrp>.ph h3{margin:0}
 .eqedit{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:#555;margin-right:4px}
+
+.notecats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.ncat{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;margin-bottom:6px}
+.ncpick{display:flex;flex-wrap:wrap;gap:8px}.ncpick button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:700 14px Archivo,sans-serif;color:var(--ink);cursor:pointer}.modal .ncpick button.on{background:var(--ink);color:var(--cream,#f2eee3)}
 </style>
 <script>
 {
@@ -1056,16 +1061,25 @@ $('#ask').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.
 $('#ask').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm').requestSubmit()}});
 
 /* ---------- notes ---------- */
+var NOTE_CATS=['Staff and free drinks','To buy','To return or pay','Roles and tasks','Content and marketing','Suppliers and contacts','Recipes','Other'];var noteCat='All';
+function noteCatOf(x){if(x.cat)return x.cat;const t=(x.title+' '+x.body).toLowerCase();if(/coffee|drink|drank/.test(x.title.toLowerCase()))return 'Staff and free drinks';if(/return|utang|owe/.test(t))return 'To return or pay';if(/shop|buy|list|grocer/.test(x.title.toLowerCase()))return 'To buy';if(/role|task/.test(x.title.toLowerCase()))return 'Roles and tasks';if(/content|post|reel/.test(x.title.toLowerCase()))return 'Content and marketing';if(/supplier|contact/.test(t))return 'Suppliers and contacts';if(/recipe/.test(t))return 'Recipes';return 'Other'}
 function renderNotes(){const q=($('#noteSearch')?.value||'').toLowerCase();
-  const ns=[...S.notes].filter(x=>!q||(x.title+' '+x.body).toLowerCase().includes(q)).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||n(b.updated)-n(a.updated));
+  const counts={};for(const x of S.notes){const c=noteCatOf(x);counts[c]=(counts[c]||0)+1}
+  $('#noteCats').innerHTML=['All',...NOTE_CATS.filter(c=>counts[c])].map(c=>`<button class="chip ${noteCat===c?'on':''}" data-notecat="${esc(c)}">${esc(c)}${c==='All'?'':` <span class="mute">${counts[c]}</span>`}</button>`).join('');
+  const ns=[...S.notes].filter(x=>(noteCat==='All'||noteCatOf(x)===noteCat)&&(!q||(x.title+' '+x.body).toLowerCase().includes(q))).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||n(b.updated)-n(a.updated));
   $('#noteList').innerHTML=ns.map(x=>{const lines=String(x.body||'').split('\n').map((l,i)=>{const m=l.match(/^\s*\[( |x)\]\s?(.*)$/i);
       return m?`<label class="chkline ${m[1]!==' '?'done':''}"><input type="checkbox" data-notechk="${x.id}" data-line="${i}" ${m[1]!==' '?'checked':''}><span>${esc(m[2])}</span></label>`:`<p>${esc(l)||'&nbsp;'}</p>`}).join('');
-    return `<article class="panel notecard">${x.pinned?'<span class="pin">Pinned</span>':''}<div class="ph"><h3>${esc(x.title||'Untitled')}</h3><button class="btn sm" data-editnote="${x.id}">Edit</button></div><div class="nbody">${lines}</div><div class="small mute">${x.updated?'Updated '+new Date(x.updated).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}</div></article>`}).join('')||'<div class="panel"><p class="mute">No notes yet. Move your iPhone notes here: suppliers, recipes, prep lists.</p></div>';}
-function noteForm(x){x=x||{id:uid(),title:'',body:'',pinned:false};const ex=S.notes.some(y=>y.id===x.id);
-  modal(`<h3>${ex?'Edit':'New'} note</h3><label>Title<input id="n_title" value="${esc(x.title)}" placeholder="Pop-up prep list"></label>
+    return `<article class="panel notecard">${x.pinned?'<span class="pin">Pinned</span>':''}<span class="ncat">${esc(noteCatOf(x))}</span><div class="ph"><h3>${esc(x.title||'Untitled')}</h3><button class="btn sm" data-editnote="${x.id}">Edit</button></div><div class="nbody">${lines}</div><div class="small mute">${x.updated?'Updated '+new Date(x.updated).toLocaleString('en-PH',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}</div></article>`}).join('')||'<div class="panel"><p class="mute">No notes yet. Move your iPhone notes here: suppliers, recipes, prep lists.</p></div>';}
+function noteForm(x){x=x||{id:uid(),title:'',body:'',pinned:false,cat:noteCat!=='All'?noteCat:''};const ex=S.notes.some(y=>y.id===x.id);const cur=x.cat||(ex?noteCatOf(x):(noteCat!=='All'?noteCat:'Other'));
+  modal(`<h3>${ex?'Edit':'New'} note</h3><div class="fsec">Category</div><div class="ncpick" id="n_cat">${NOTE_CATS.map(c=>`<button type="button" class="${c===cur?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="small mute" id="n_hint"></div>
+  <label>Title<input id="n_title" value="${esc(x.title)}" placeholder="Pop-up prep list"></label>
   <label>Note<textarea id="n_body" style="min-height:220px" placeholder="[ ] Ice (3 bags)&#10;[ ] Cups and lids&#10;Supplier: ...">${esc(x.body)}</textarea></label>
   <label class="chk"><input type="checkbox" id="n_pin" ${x.pinned?'checked':''}>Pin to top</label>
-  <div class="acts">${ex?`<button class="btn danger" data-delnote="${x.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-savenote="${x.id}">Save</button></div>`)}
+  <div class="acts">${ex?`<button class="btn danger" data-delnote="${x.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-savenote="${x.id}">Save</button></div>`);
+  const HINT={'Staff and free drinks':'For drinks you, staff or friends had. One line each, like: 1 Buttercream, Nof. These are not sales.','To buy':'One item per line. Start with [ ] to tick it off when bought.','To return or pay':'Money to give back or pay later. Start with [ ] to tick it off.'};
+  const pick=$('#n_cat');const setH=()=>{$('#n_hint').textContent=HINT[pick.querySelector('.on')?.dataset.c]||''};setH();
+  pick.onclick=e=>{const b=e.target.closest('button');if(!b)return;pick.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b));setH()}}
 
 /* ---------- login ---------- */
 function showLogin(){$('#loginOv').classList.add('on');setTimeout(()=>$('#loginPw').focus(),50)}
@@ -1475,7 +1489,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='copyCsv')copy(csv(),'Orders copied. Paste into Google Sheets.');
   else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
-  else if(d.savenote){const o=S.notes.find(x=>x.id===d.savenote)||{};put('notes',{...o,id:d.savenote,title:$('#n_title').value.trim(),body:$('#n_body').value,pinned:$('#n_pin').checked,updated:Date.now()});close()}
+  else if(d.notecat){noteCat=d.notecat;renderNotes()}
+  else if(d.savenote){const o=S.notes.find(x=>x.id===d.savenote)||{};put('notes',{...o,id:d.savenote,cat:$('#n_cat .on')?.dataset.c||'Other',title:$('#n_title').value.trim(),body:$('#n_body').value,pinned:$('#n_pin').checked,updated:Date.now()});close()}
   else if(d.delnote)confirmBox('Delete this note?','Delete',()=>del('notes',d.delnote));
   else if(d.ask){if(!document.body.classList.contains('aiopen')&&!location.hash.includes('agent'))document.body.classList.add('aiopen');askAI(d.ask)}
   else if(d.act==='orb'){document.body.classList.toggle('aiopen');if(document.body.classList.contains('aiopen')){renderAgent();setTimeout(()=>$('#ask2').focus(),60)}}else if(d.act==='agentClear'){chat=[];try{localStorage.removeItem(AIK)}catch(e){}renderAgent()}
@@ -1734,7 +1749,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213f';
+var BUILD='b20261213g';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
