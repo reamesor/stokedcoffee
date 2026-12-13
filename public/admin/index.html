@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:15 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:20 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1790,7 +1790,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='copyCsv')copy(csv(),'Orders copied. Paste into Google Sheets.');
   else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
-  else if(d.me){try{localStorage.setItem('stoked_me',d.me)}catch(e){}syncChat(true);renderAgent();toast('Stoked AI knows it is '+d.me)}
+  else if(d.me){try{localStorage.setItem('stoked_me',d.me)}catch(e){}syncChat(true);renderAgent()}
   else if(d.dctoggle){try{localStorage.setItem('stoked_dc_open',localStorage.getItem('stoked_dc_open')==='1'?'0':'1')}catch(e){}renderDataCheck()}
   else if(d.dclater||d.dclaterall){const sz=snoozes(),until=Date.now()+20*3600e3;for(const x of (d.dclaterall?dataIssues().map(x=>x.t):[d.dclater]))sz[x]=until;try{localStorage.setItem('stoked_snooze',JSON.stringify(sz))}catch(e){}renderDataCheck();toast('Okay, I\'ll remind you tomorrow')}
   else if(d.dcunsnooze){try{localStorage.removeItem('stoked_snooze');localStorage.setItem('stoked_dc_open','1')}catch(e){}renderDataCheck()}
@@ -2069,7 +2069,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213w';
+var BUILD='b20261213x';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
