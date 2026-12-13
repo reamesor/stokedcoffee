@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
- title: "STOKED COFFEE — Good coffee. No fixed address.",
+ title: "STOKED COFFEE: Good coffee. No fixed address.",
  description: "A coffee pop-up for good days. Explore everyday favourites, meet the Midnight Campfire Latte, and catch the next Stoked Coffee pour.",
  icons: {
   icon: [

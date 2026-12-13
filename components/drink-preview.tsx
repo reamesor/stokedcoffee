@@ -10,7 +10,7 @@ export function DrinkPreview({ id, name }: { id: string | null; name: string }) 
       src={original ? "/images/midnight-campfire.png" : `/images/drinks/${id === "americano" ? "americano-iced" : id}.webp`}
       width={original ? 571 : 1000}
       height={original ? 710 : 1000}
-      alt={original ? "Stoked Midnight Campfire Latte with its toasted topping" : `${name} — realistic serving concept`}
+      alt={original ? "Stoked Midnight Campfire Latte with its toasted topping" : `${name}, realistic serving concept`}
     />
     {original && <figcaption>STOKED ORIGINAL</figcaption>}
   </figure>;

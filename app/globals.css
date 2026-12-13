@@ -334,10 +334,11 @@ body{font-family:'Archivo',Arial,sans-serif;font-weight:500;background:var(--gra
 /* Screen compositions, with native snapping and safe content-driven overflow. */
 :root { --header-height: 100px; }
 html:has(.stoked-site) {
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: none;
   scroll-padding-top: var(--header-height);
+  scroll-behavior: smooth;
 }
-[data-snap-panel] { scroll-snap-align: start; scroll-snap-stop: always; }
+[data-snap-panel] { scroll-snap-align: none; scroll-snap-stop: normal; }
 .site-header { height: var(--header-height); }
 .site-header, .brand-stage, .section-pad, .home-next-strip, .menu-drop-strip, .site-footer {
   padding-left: max(var(--page-inset), env(safe-area-inset-left));
@@ -592,7 +593,7 @@ html:has(.motion-paused) { scroll-behavior: auto; }
   }
   .closing-scene > .home-next-strip .button, .closing-scene > .menu-drop-strip .button { margin-top: 0; }
   .faq-manifesto { min-height: 0; scroll-snap-align: none; }
-  .faq-manifesto > div { min-height: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  .faq-manifesto > div { min-height: 0; }
 }
 @media (max-width: 550px) {
   .home-doors { padding-block: 24px; row-gap: 16px; }
@@ -719,3 +720,17 @@ html:has(.motion-paused) { scroll-behavior: auto; }
 .drink-row.sold-out .drink-name{text-decoration:line-through;opacity:.55}
 .drink-logo-only img{object-fit:contain;padding:12% 6%}
 .next-strip-live{font-weight:800;margin:10px 0 18px}
+
+/* Dec 14: free, smooth scrolling everywhere (no snapping). */
+html:has(.stoked-site), html:has(.stoked-site) * { scroll-snap-type: none !important; }
+[data-snap-panel], .faq-manifesto > div { scroll-snap-align: none !important; scroll-snap-stop: normal !important; }
+@media (prefers-reduced-motion: reduce) { html:has(.stoked-site) { scroll-behavior: auto; } }
+/* Dec 14: content-sized status section, no forced full-screen height. */
+.status-poster { min-height: 0 !important; padding-block: clamp(48px, 7vw, 88px) !important; }
+/* Dec 14: door cards without numbers. */
+.door-links > a, .door-links > a:hover { display: flex !important; grid-template-columns: none !important; align-items: center; gap: 16px; }
+.door-links > a > span:first-child { font-family: 'Bagel Fat One', cursive; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; flex: 1 1 auto; min-width: 0; }
+/* Dec 14: drink rows without numbers, price always visible and aligned right. */
+.drink-row .drink-name { flex: 1 1 auto; min-width: 0; }
+.drink-row .drink-mood { display: inline-block !important; margin-left: auto; white-space: nowrap; font-weight: 700; }
+.drink-row > svg { margin-left: 12px !important; }

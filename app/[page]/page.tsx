@@ -6,5 +6,5 @@ const titles: Record<PageView,string>={home:"Good coffee. No fixed address.",sto
 function resolve(page:string){return routes[page.replace(/\.html$/,"")];}
 export const dynamicParams=false;
 export function generateStaticParams(){return ["story","menu","next","faq","host","merch","privacy"].map(page=>({page}));}
-export async function generateMetadata({params}:{params:Promise<{page:string}>}):Promise<Metadata>{const view=resolve((await params).page);return{title:view?titles[view]+" — STOKED COFFEE":"Not found — STOKED COFFEE"};}
+export async function generateMetadata({params}:{params:Promise<{page:string}>}):Promise<Metadata>{const view=resolve((await params).page);return{title:view?titles[view]+" | STOKED COFFEE":"Not found | STOKED COFFEE"};}
 export default async function Page({params}:{params:Promise<{page:string}>}){const view=resolve((await params).page);if(!view)notFound();return <StokedSite view={view}/>;}
