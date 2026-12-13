@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 8:15 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 8:20 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -856,6 +856,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .osfoot{margin-top:20px;font-size:12px;color:#777;text-align:center}
 @media(max-width:600px){.ossheet{padding:20px 16px}.oskpi b{font-size:20px}.oskpi{grid-template-columns:1fr 1fr}.oskpi div:last-child{grid-column:1/-1}.ossheet table{font-size:13px}.oshead img{width:80px}}
 @media print{body.osopen>*:not(#orgsum){display:none!important}#orgsum{position:static;background:#fff;padding:0;overflow:visible}.osbar{display:none}.ossheet{max-width:none;padding:0;border-radius:0}body::before{display:none}}
+.ossheet.wide{padding:36px 40px!important}.ossheet.wide .oskpi{grid-template-columns:repeat(3,1fr)!important}.ossheet.wide .oskpi div:last-child{grid-column:auto!important}.ossheet.wide .oshead img{width:120px!important}.ossheet.wide table{font-size:14px!important}
 </style>
 <script>
 {
@@ -1514,6 +1515,21 @@ function renderSales(){const sel=$('#slEv');if(!sel)return;const ev=curEv();if(s
   $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw"><b>${new Date(o.ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit'})}</b><div class="small mute">${new Date(o.ts).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div></td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
 }
 
+
+function loadJs(u){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`))return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function osPdf(el,ev){const btn=el.querySelector('[data-ospdf]');const t0=btn.textContent;btn.textContent='Making PDF…';btn.disabled=true;
+  try{await loadJs('/admin/vendor/html2canvas.min.js');await loadJs('/admin/vendor/jspdf.umd.min.js');
+    const sheet=el.querySelector('.ossheet');const w0=sheet.style.width;sheet.style.width='800px';sheet.style.maxWidth='800px';sheet.classList.add('wide');
+    const c=await html2canvas(sheet,{scale:2,backgroundColor:'#ffffff',useCORS:true});sheet.style.width=w0;sheet.style.maxWidth='';sheet.classList.remove('wide');
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'pt',format:'a4'});const pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=28,iw=pw-m*2;
+    const pxPerPt=c.width/iw,sliceH=Math.floor((ph-m*2)*pxPerPt);let y=0,first=true;
+    while(y<c.height){const h=Math.min(sliceH,c.height-y);const part=document.createElement('canvas');part.width=c.width;part.height=h;part.getContext('2d').drawImage(c,0,y,c.width,h,0,0,c.width,h);
+      if(!first)pdf.addPage();pdf.addImage(part.toDataURL('image/jpeg',0.92),'JPEG',m,m,iw,h/pxPerPt);first=false;y+=h}
+    const name=`Stoked Coffee sales summary ${(ev.name||'pop-up').replace(/[^A-Za-z0-9 ]/g,'')}.pdf`;const blob=pdf.output('blob');const file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  }catch(err){if(!(err&&err.name==='AbortError'))toast('Could not make the PDF. Check the internet and try again.')}
+  btn.textContent=t0;btn.disabled=false}
 /* ---------- organizer summary: clean sheet to share as proof ---------- */
 function orgSummary(){const evId=slEv&&slEv!=='all'?slEv:(curEv()||{}).id;const ev=S.events.find(e=>e.id===evId);if(!ev){toast('Pick a pop-up first');return}
   const os=S.orders.filter(o=>o.event===evId&&live(o)).sort((a,b)=>a.ts-b.ts);
@@ -1523,7 +1539,7 @@ function orgSummary(){const evId=slEv&&slEv!=='all'?slEv:(curEv()||{}).id;const 
   const dt=t=>new Date(t).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}),tm=t=>new Date(t).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
   const first=os[0],last=os[os.length-1];
   const el=document.createElement('div');el.id='orgsum';
-  el.innerHTML=`<div class="osbar"><button class="btn" data-osclose>Close</button><button class="btn pri" data-osprint>Save as PDF or print</button></div>
+  el.innerHTML=`<div class="osbar"><button class="btn" data-osclose>Close</button><button class="btn" data-osprint>Print</button><button class="btn pri" data-ospdf>Save or share PDF</button></div>
   <div class="ossheet"><div class="oshead"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee"><div><h1>Sales summary</h1><div>${esc(ev.name)}</div><div class="mute">${ev.date?fmtD(ev.date):dt(first?first.ts:Date.now())}</div>${first?`<div class="mute">First order ${dt(first.ts)}, ${tm(first.ts)}. Last order ${dt(last.ts)}, ${tm(last.ts)}.</div>`:''}<div></div></div></div>
   <div class="oskpi"><div><span>Orders</span><b>${os.length}</b></div><div><span>Cups sold</span><b>${cups}</b></div><div><span>Total sales</span><b>${peso(tot)}</b></div></div>
   <table><thead><tr><th>Cup</th><th>Date and time</th><th>Drinks</th><th class="r">Cups</th><th class="r">Amount</th></tr></thead><tbody>${os.map(o=>`<tr><td><b>${ocode(o)}</b></td><td class="nw">${dt(o.ts)}<div class="mute">${tm(o.ts)}</div></td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td class="r">${cupsOf(o)}</td><td class="r nw">${peso(o.total)}</td></tr>`).join('')}</tbody>
@@ -1534,7 +1550,7 @@ function orgSummary(){const evId=slEv&&slEv!=='all'?slEv:(curEv()||{}).id;const 
   ${n(cf.fixed)&&tabAmt?`<div class="kv tot"><span>${tabAmt>=fee?'Remaining balance for you to pay':'Balance we will pay you'}</span><b>${peso(Math.abs(tabAmt-fee))}</b></div>`:''}</div>`:''}
   <div class="osfoot">Stoked Coffee, made ${dt(Date.now())} ${tm(Date.now())}</div></div>`;
   document.body.appendChild(el);document.body.classList.add('osopen');
-  el.addEventListener('click',e=>{if(e.target.closest('[data-osclose]')){el.remove();document.body.classList.remove('osopen')}else if(e.target.closest('[data-osprint]'))window.print()});
+  el.addEventListener('click',e=>{if(e.target.closest('[data-osclose]')){el.remove();document.body.classList.remove('osopen')}else if(e.target.closest('[data-osprint]'))window.print();else if(e.target.closest('[data-ospdf]'))osPdf(el,ev)});
 }
 /* ---------- pop-up checklist ---------- */
 var CK_DEFAULT=['# Coffee equipment','Espresso machine cleaned and tested','Grinder','Espresso beans','Tamper, scale and milk pitchers','Water for the machine','Extension cord and power strip','# Drink supplies','Fresh milk','Oatside oat milk','Condensed milk','Butterscotch sauce, honey, cinnamon','Orange juice and tonic water','Whip cream and muscovado','Ice and cooler','Iced cups with lids','Hot cups with lids','Straws and stickers','# Cart and booth','Cart or table','Canopy or shade','Stoked signage and menu board','Trash bags','Cloths, wipes and sanitizer','Tissues','# Selling','iPad charged, Stoked app open','Power bank and chargers','Cash float and coins','GCash and BPI QR codes'];
@@ -1582,7 +1598,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213a';
+var BUILD='b20261213b';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
