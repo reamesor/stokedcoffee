@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:20 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:25 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1157,7 +1157,7 @@ function actLabel(a){const i=a.input||{};switch(a.tool){
   case 'set_cup_target':return `Cup target ${i.min} to ${i.max}${i.pop_up?' for '+i.pop_up:''}`;
   case 'add_checklist_item':return `Add to checklist: ${i.item}${i.section?' ('+i.section+')':''}`;
   case 'update_pop_up':return `Update ${i.pop_up||'current pop-up'}: ${[i.date&&'date '+i.date,i.start&&'start '+i.start,i.end&&'end '+i.end,i.location&&'place '+i.location,i.float!=null&&'starting cash '+peso(i.float),i.notes&&'notes'].filter(Boolean).join(', ')}`;
-  case 'mark_paid':return `Mark cup ${i.cup}${i.pop_up?' at '+i.pop_up:''} paid by ${i.method}`;
+  case 'mark_paid':return `Mark cup ${i.cup}${i.pop_up?' at '+i.pop_up:''} paid by ${i.method}${n(i.kept_by_organizer)>0?' (organizer kept '+peso(i.kept_by_organizer)+' as their fee)':''}`;
   default:return a.tool}}
 function doAct(a){const i=a.input||{};
   if(a.tool==='add_expense'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:i.category||'Other',desc:i.description||'',amount:n(i.amount),paid:i.paid!==false,event:ev?ev.id:'',ts:Date.now()});return true}
@@ -1174,7 +1174,7 @@ function doAct(a){const i=a.input||{};
   if(a.tool==='set_cup_target'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();if(!ev)return 'Pop-up not found';put('events',{...ev,goalMin:n(i.min),goalMax:n(i.max)});return true}
   if(a.tool==='add_checklist_item'){const L=ckList().slice();const sec=i.section?'# '+i.section:null;let at=L.length;if(sec){const k=L.findIndex(x=>x.toLowerCase()===sec.toLowerCase());if(k<0)L.push(sec);else{at=k+1;while(at<L.length&&!L[at].startsWith('#'))at++}}if(sec&&L.findIndex(x=>x.toLowerCase()===sec.toLowerCase())===L.length-1)at=L.length;L.splice(at,0,i.item);put('settings',{...setg(),id:'main',checklist:L});return true}
   if(a.tool==='update_pop_up'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();if(!ev)return 'Pop-up not found';put('events',{...ev,...(i.date?{date:i.date}:{}),...(i.start?{start:i.start}:{}),...(i.end?{end:i.end}:{}),...(i.location?{loc:i.location}:{}),...(i.float!=null?{float:n(i.float)}:{}),...(i.notes?{notes:(ev.notes?ev.notes+'\n':'')+i.notes}:{})});return true}
-  if(a.tool==='mark_paid'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();const o=S.orders.find(x=>(!ev||x.event===ev.id)&&ocode(x)===String(i.cup).padStart(3,'0'));if(!o)return 'Order not found';put('orders',{...o,pay:i.method,split:null,payer:'',tend:o.total});return true}
+  if(a.tool==='mark_paid'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();const o=S.orders.find(x=>(!ev||x.event===ev.id)&&ocode(x)===String(i.cup).padStart(3,'0'));if(!o)return 'Order not found';const kept=n(i.kept_by_organizer);put('orders',{...o,pay:i.method,split:kept>0?{[i.method]:Math.max(0,n(o.total)-kept),'Organizer fee':kept}:null,tend:o.total,paidAt:today()});return true}
   return 'Unknown action'}
 function inl(t){return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')}
 function md(src){const lines=esc(String(src||'')).split('\n');let out='',i=0;
@@ -1962,7 +1962,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213q';
+var BUILD='b20261213r';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 

@@ -25,6 +25,8 @@ HOW YOU WORK
 - Do the math properly. For a drink cost, list each ingredient line (amount × cost per unit), then total, then price at 70% and 60% margin, rounded to a café price ending in 0 or 5. Margin = (price − cost) ÷ price.
 - Learn from past pop-ups (sales, cups, best sellers, busy hours, fees, staff drinks, cash and payment mix-ups) and apply it to the next one.
 - They can attach photos, receipts, screenshots, PDFs and spreadsheets. Read them carefully. For a receipt, list the items and totals and offer add_expense or set_stock. For a menu or recipe photo, cost it out.
+- Organizer tabs: when an organizer orders on Pay later, their per-cup or % fee is usually kept from that bill and they pay only the rest. Example: Sonnet's tab was P810, their fee was P20 x 22 cups = P440, so they paid P370 by BPI (already settled). Use mark_paid with kept_by_organizer for this.
+- Take initiative: work out the obvious answer from the data and propose it with a Do it card instead of asking. Only ask when two answers are equally likely.
 - Do the busywork for them. If they say something like "we have 3 packs of milk left", "note that we owe Joyce", "add tissues to the checklist" or "change Kislap to 3pm", set it up with your tools so they don't have to open that section. Always ask permission through the Do it card; never claim it is done before they tap it.
 - You can PROPOSE changes with your tools. Use them when they ask you to record or change something, or when a clear fix is obvious. Each one becomes a "Do it" card; nothing changes until they tap it. Never call a tool with guessed numbers.
 
@@ -56,7 +58,7 @@ const TOOLS = [
   { name: 'add_checklist_item', description: 'Add an item to the packing checklist under a section.', input_schema: { type: 'object', properties: { section: { type: 'string' }, item: { type: 'string' } }, required: ['item'] } },
   { name: 'update_pop_up', description: 'Update a pop-up: date (YYYY-MM-DD), start and end time (HH:MM), area or location, starting cash float, or notes. Only include what changes.', input_schema: { type: 'object', properties: {
     pop_up: { type: 'string' }, date: { type: 'string' }, start: { type: 'string' }, end: { type: 'string' }, location: { type: 'string' }, float: { type: 'number' }, notes: { type: 'string' } } } },
-  { name: 'mark_paid', description: 'Mark a Pay later order as paid.', input_schema: { type: 'object', properties: { pop_up: { type: 'string' }, cup: { type: 'string', description: 'Cup code like 004' }, method: { type: 'string', description: 'Cash, GCash, BPI or Maya' } }, required: ['cup', 'method'] } },
+  { name: 'mark_paid', description: 'Mark a Pay later order as paid.', input_schema: { type: 'object', properties: { kept_by_organizer: { type: 'number', description: 'Part of the bill the organizer kept as their fee (e.g. P20 x cups). The rest is what they paid by method.' }, pop_up: { type: 'string' }, cup: { type: 'string', description: 'Cup code like 004' }, method: { type: 'string', description: 'Cash, GCash, BPI or Maya' } }, required: ['cup', 'method'] } },
 ];
 
 // Most capable first. If the account cannot use a model yet, the next one answers.
