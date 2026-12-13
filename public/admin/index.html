@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:40 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 11:55 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1041,8 +1041,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 </style>
 <script>
 {
-const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods'};
-const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[]};
+const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods',chats:'chats'};
+const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[],chats:[]};
 const PARTNERS=['Nofah','Maerianne'];
 const EXP_CATS=['Stock purchase','Equipment','Extra ingredients','Cups and supplies','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
 let loaded=false;
@@ -1070,7 +1070,7 @@ const curEv=()=>S.events.find(e=>e.id===setg().currentEvent)||null;
 const ingOf=id=>S.ings.find(i=>i.id===id);
 const itemOf=id=>S.items.find(i=>i.id===id);
 const unitCost=i=>i&&n(i.packSize)>0?n(i.packCost)/n(i.packSize):0;
-const itemCost=it=>sum(it.recipe,r=>unitCost(ingOf(r.ing))*n(r.qty));
+const itemCost=it=>(it.recipe||[]).length?sum(it.recipe,r=>unitCost(ingOf(r.ing))*n(r.qty)):n(it.costEst);
 const live=o=>o.status!=='void';
 const modOf=id=>S.mods.find(m=>m.id===id);
 /* ---- pop-up agreements: every deal is different ---- */
@@ -1172,7 +1172,10 @@ function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
   $('#ovTop').innerHTML=top.length?bars(top.map(([a,v])=>[a,v.q]),v=>v+' sold'):'<p class="mute">No sales yet.</p>';}
 
 /* ---------- Stoked AI ---------- */
-const AIK='stoked_ai_chat_v1';let chat=[];try{chat=JSON.parse(localStorage.getItem(AIK)||'[]')}catch(e){}
+const AIK='stoked_ai_chat_v1';let chat=[],chatAt=0;try{chat=JSON.parse(localStorage.getItem(AIK)||'[]');chatAt=+localStorage.getItem(AIK+'_at')||0}catch(e){}
+function chatKey(){return 'chat-'+((localStorage.getItem('stoked_me')||'shared').toLowerCase())}
+function saveChat(){chatAt=Date.now();const msgs=chat.filter(m=>!m.pending).slice(-30).map(m=>({...m,files:(m.files||[]).map(f=>({name:f.name,kind:f.kind,thumb:f.thumb||''}))}));try{localStorage.setItem(AIK,JSON.stringify(msgs));localStorage.setItem(AIK+'_at',chatAt)}catch(e){}put('chats',{id:chatKey(),msgs,at:chatAt})}
+function syncChat(force){if(chat.some(m=>m.pending))return;const d=S.chats.find(x=>x.id===chatKey());if(d&&(force||n(d.at)>chatAt)){chat=(d.msgs||[]).slice();chatAt=n(d.at);try{localStorage.setItem(AIK,JSON.stringify(chat));localStorage.setItem(AIK+'_at',chatAt)}catch(e){}return true}if(force&&!d){chat=[];chatAt=0;return true}}
 const PROMPTS=['How did the current pop-up go so far?','What should I restock before the next pop-up?','Check my menu prices and margins','Plan prep for 150 cups','Ideas to sell more cups per hour','How do we grow Stoked without losing money?'];
 function snapshot(){const ev=curEv(),L=[];const st=id=>stats(id);
   L.push('TODAY: '+today()+(ev&&ev.date&&ev.date>today()?'. The selected pop-up has NOT started yet, it is the NEXT pop-up.':''));
@@ -1193,7 +1196,14 @@ function snapshot(){const ev=curEv(),L=[];const st=id=>stats(id);
 
 /* ---------- Stoked AI actions: proposed by the agent, applied only when tapped ---------- */
 function fuzzy(list,name){const q=String(name||'').toLowerCase().trim();if(!q)return null;const nm=x=>String(x.name||'').toLowerCase();return list.find(x=>nm(x)===q)||list.find(x=>nm(x).includes(q))||list.find(x=>nm(x)&&q.includes(nm(x)))||null}
+var RECN={items:'drink',ingredients:'ingredient',expenses:'expense',events:'pop-up',notes:'note'};
+function recFind(col,q){const a=S[COL[col]]||[];q=String(q||'').toLowerCase().trim();if(!q)return null;const key=x=>String(x.name||x.title||x.desc||'').toLowerCase();return a.find(x=>key(x)===q)||a.find(x=>key(x).includes(q))||a.find(x=>q.includes(key(x))&&key(x))||(col==='events'?fuzzy(S.events,q):col==='items'?fuzzy(S.items,q):col==='ingredients'?fuzzy(S.ings,q):null)}
+function recName(x){return x?(x.name||x.title||x.desc||'record'):''}
+function fmtVal(k,v){return /price|cost|amount|float|packCost/i.test(k)&&typeof v==='number'?peso(v):typeof v==='boolean'?(v?'yes':'no'):String(v)}
 function actLabel(a){const i=a.input||{};switch(a.tool){
+  case 'restock':{const g=fuzzy(S.ings,i.ingredient);const add=n(i.packs)&&g?n(i.packs)*n(g.packSize):n(i.amount);return `Restock ${g?g.name:i.ingredient}: +${n(i.packs)?i.packs+' pack'+(i.packs==1?'':'s')+' ('+add+' '+(g?g.unit:'')+')':add+' '+(g?g.unit:'')}${g?', stock '+n(g.stock)+' → '+(n(g.stock)+add):''}${n(i.price_paid)?', log '+peso(i.price_paid)+' expense':''}${i.new_pack_price&&n(i.packs)&&n(i.price_paid)?', pack price '+peso(n(i.price_paid)/n(i.packs)):''}`}
+  case 'edit_record':{const r=recFind(i.collection,i.find);const ch=i.changes||{};return `Edit ${RECN[i.collection]||i.collection} ${r?recName(r):i.find+' (not found)'}: ${Object.entries(ch).map(([k,v])=>`${k} ${r&&r[k]!==undefined&&r[k]!==''?fmtVal(k,r[k])+' → ':''}${fmtVal(k,v)}`).join(', ')}`}
+  case 'delete_record':{const r=recFind(i.collection,i.find);return `Delete ${RECN[i.collection]||i.collection}: ${r?recName(r)+(r.amount?' '+peso(r.amount):''):i.find+' (not found)'}`}
   case 'add_expense':return `Add expense: ${i.description} ${peso(i.amount)} (${i.category}${i.pop_up?', '+i.pop_up:''}${i.paid===false?', not paid yet':''})`;
   case 'add_note':return `Add note: ${i.title}${i.category?' ('+i.category+')':''}`;
   case 'set_price':return `Change ${i.drink} price to ${peso(i.price)}`;
@@ -1207,6 +1217,9 @@ function actLabel(a){const i=a.input||{};switch(a.tool){
   case 'mark_paid':return `Mark cup ${i.cup}${i.pop_up?' at '+i.pop_up:''} paid by ${i.method}${n(i.kept_by_organizer)>0?' (organizer kept '+peso(i.kept_by_organizer)+' as their fee)':''}`;
   default:return a.tool}}
 function doAct(a){const i=a.input||{};
+  if(a.tool==='restock'){const g=fuzzy(S.ings,i.ingredient);if(!g)return 'Ingredient not found';const add=n(i.packs)?n(i.packs)*n(g.packSize):n(i.amount);if(!add)return 'How much was added?';const up={...g,stock:n(g.stock)+add,stockAt:Date.now()};if(i.new_pack_price&&n(i.packs)&&n(i.price_paid))up.packCost=Math.round(n(i.price_paid)/n(i.packs)*100)/100;put('ingredients',up);if(n(i.price_paid)){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:'Stock purchase',desc:'Restock '+g.name+(n(i.packs)?' ('+i.packs+' pack'+(i.packs==1?'':'s')+')':''),amount:n(i.price_paid),paid:true,event:ev?ev.id:'',ts:Date.now()})}return true}
+  if(a.tool==='edit_record'){const col=i.collection;if(!RECN[col])return 'Unknown section';const r=recFind(col,i.find);if(!r)return 'Could not find '+i.find;const ch={};for(const [k,v] of Object.entries(i.changes||{})){if(['id','recipe','lines','terms'].includes(k))continue;ch[k]=typeof r[k]==='number'||/price|cost|amount|float|stock|packSize|low/i.test(k)?n(v):v}if(!Object.keys(ch).length)return 'Nothing to change';put(col,{...r,...ch,...(col==='ingredients'&&'stock' in ch?{stockAt:Date.now()}:{}),...(col==='notes'?{updated:Date.now()}:{})});return true}
+  if(a.tool==='delete_record'){const col=i.collection;if(!['items','ingredients','expenses','notes'].includes(col))return 'Cannot delete that here';const r=recFind(col,i.find);if(!r)return 'Could not find '+i.find;del(col,r.id);return true}
   if(a.tool==='add_expense'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:i.category||'Other',desc:i.description||'',amount:n(i.amount),paid:i.paid!==false,event:ev?ev.id:'',ts:Date.now()});return true}
   if(a.tool==='add_note'){put('notes',{id:uid(),title:i.title||'Note',cat:i.category||'Other',body:i.body||'',pinned:false,updated:Date.now()});return true}
   if(a.tool==='set_price'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,price:n(i.price)});return true}
@@ -1266,7 +1279,7 @@ async function askAI(q,files){q=q.trim();files=files||[];if(!q&&!files.length)re
     else{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Stoked AI is busy. Try again.');msg.content=j.reply||'';msg.model=j.model||'';msg.actions=(j.actions||[]).map(a=>({...a,state:'',label:actLabel(a)}))}}
   catch(e){msg.content=e.message||'Something went wrong. Try again.'}
   clearInterval(funTimer);msg.pending=false;delete msg.fi;
-  try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
+  saveChat();renderAgent()}
 var ATT=[];
 function renderTray(){for(const t of [$('#atray'),$('#atray2')]){if(!t)continue;t.hidden=!ATT.length;t.innerHTML=ATT.map((f,i)=>`<span class="tfile">${f.thumb?`<img src="${f.thumb}" alt="">`:`<span class="tico">${f.kind==='pdf'?'PDF':'TXT'}</span>`}<span class="tname">${esc(f.name)}</span><button type="button" data-unatt="${i}" aria-label="Remove">×</button></span>`).join('')}}
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q))};img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Could not read that photo'))};img.src=u})}
@@ -1413,7 +1426,7 @@ function dataIssues(){const I=[];const go=(t,where,act)=>I.push({t,where,act});
     if(onHand(g)<0)go(`${g.name}: stock is below zero (${Math.round(onHand(g))}${g.unit}). Count it`,'stock','data-act="countStock"')}
   for(const i of S.items){if(i.active===false)continue;const r=i.recipe||[];
     if(!(n(i.price)>0))go(`${i.name}: no price`,'menu',`data-edit-item="${i.id}"`);
-    if(!r.length){go(`${i.name}: no recipe, so cost shows ₱0 and profit looks too high`,'menu',`data-edit-item="${i.id}"`);continue}
+    if(!r.length){go(n(i.costEst)?`${i.name}: using Nofah's cost ${peso(i.costEst)} for now. Add the recipe so stock is tracked`:`${i.name}: no recipe, so cost shows ₱0 and profit looks too high`,'menu',`data-edit-item="${i.id}"`);continue}
     const miss=r.filter(x=>!ingOf(x.ing));if(miss.length)go(`${i.name}: recipe uses an ingredient that was deleted`,'menu',`data-edit-item="${i.id}"`);
     const zero=r.filter(x=>ingOf(x.ing)&&!(unitCost(ingOf(x.ing))>0)).map(x=>ingOf(x.ing).name);if(zero.length)go(`${i.name}: ${zero.join(', ')} has no cost yet`,'menu',`data-edit-item="${i.id}"`);
     if(i.cup&&!r.some(x=>{const g=ingOf(x.ing);return g&&/\bcups?\b/i.test(g.name)}))go(`${i.name}: no cup in the recipe, so the cup cost is missing`,'menu',`data-edit-item="${i.id}"`);
@@ -1736,16 +1749,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='copyCsv')copy(csv(),'Orders copied. Paste into Google Sheets.');
   else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
-  else if(d.me){try{localStorage.setItem('stoked_me',d.me)}catch(e){}renderAgent();toast('Stoked AI knows it is '+d.me)}
+  else if(d.me){try{localStorage.setItem('stoked_me',d.me)}catch(e){}syncChat(true);renderAgent();toast('Stoked AI knows it is '+d.me)}
   else if(d.copyai){const m=chat[+d.copyai];if(m&&navigator.clipboard)navigator.clipboard.writeText(m.content).then(()=>toast('Copied'))}
   else if(d.aido||d.aiskip){const [mi,ai]=(d.aido||d.aiskip).split('|').map(Number);const a=chat[mi]&&chat[mi].actions&&chat[mi].actions[ai];if(!a)return;
     if(d.aiskip)a.state='skip';else{const r=doAct(a);if(r===true){a.state='done';toast('Done')}else{toast(r);return}}
-    try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
+    saveChat();renderAgent()}
   else if(d.notecat){noteCat=d.notecat;renderNotes()}
   else if(d.savenote){const o=S.notes.find(x=>x.id===d.savenote)||{};put('notes',{...o,id:d.savenote,cat:$('#n_cat .on')?.dataset.c||'Other',title:$('#n_title').value.trim(),body:$('#n_body').value,pinned:$('#n_pin').checked,updated:Date.now()});close()}
   else if(d.delnote)confirmBox('Delete this note?','Delete',()=>del('notes',d.delnote));
   else if(d.ask){if(!document.body.classList.contains('aiopen')&&!location.hash.includes('agent'))document.body.classList.add('aiopen');askAI(d.ask)}
-  else if(d.act==='orb'){document.body.classList.toggle('aiopen');if(document.body.classList.contains('aiopen')){renderAgent();setTimeout(()=>$('#ask2').focus(),60)}}else if(d.act==='agentClear'){chat=[];try{localStorage.removeItem(AIK)}catch(e){}renderAgent()}
+  else if(d.act==='orb'){document.body.classList.toggle('aiopen');if(document.body.classList.contains('aiopen')){renderAgent();setTimeout(()=>$('#ask2').focus(),60)}}else if(d.act==='agentClear'){chat=[];saveChat();renderAgent()}
   else if(b.hasAttribute('data-addterm'))$('#trows').insertAdjacentHTML('beforeend',termRow());else if(b.hasAttribute('data-rmterm'))b.closest('.trow').remove();
   else if(d.act==='newMod')modForm();else if(d.editmod)modForm(modOf(d.editmod));
   else if(d.savemod){const nm=$('#m_name').value.trim();if(!nm||!$('#m_from').value||!$('#m_to').value){toast('Add a name and both ingredients');return}
@@ -1817,7 +1830,7 @@ for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',r
 $('#slQ').addEventListener('input',renderSales);$('#slEv').addEventListener('change',e=>{slEv=e.target.value;slPayF='All';renderSales()});
 $('#lines').addEventListener('input',e=>{const ix=e.target.dataset&&e.target.dataset.lnote;if(ix!=null&&cart[+ix])cart[+ix].note=e.target.value});
 
-function render(){renderCheck();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';{const up=ev&&ev.date&&ev.date>today(),sm=$('.evcard small');if(sm)sm.textContent=up?'Next pop-up, '+new Date(ev.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Now at';$('.evcard').classList.toggle('upcoming',!!up);const ep=$('.evpill');if(ep)ep.classList.toggle('upcoming',!!up)}$('#evname2').textContent=ev?ev.name:'No pop-up';
+function render(){renderCheck();if(syncChat())renderAgent();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';{const up=ev&&ev.date&&ev.date>today(),sm=$('.evcard small');if(sm)sm.textContent=up?'Next pop-up, '+new Date(ev.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Now at';$('.evcard').classList.toggle('upcoming',!!up);const ep=$('.evpill');if(ep)ep.classList.toggle('upcoming',!!up)}$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).length;$('#lowbadge').hidden=!low;$('#lowbadge').textContent=low;
   $('#conn2').className=$('#conn').className;
@@ -2012,7 +2025,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213t';
+var BUILD='b20261213u';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
