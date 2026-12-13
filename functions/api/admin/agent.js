@@ -71,16 +71,35 @@ const TOOLS = [
 ];
 
 // Most capable first. If the account cannot use a model yet, the next one answers.
-const CLAUDE_MODELS = ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5'];
+const CLAUDE_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2'];
+// Pick the fastest model that fits the ask: quick edits go to Sonnet, normal questions to Opus,
+// and "think hard" / "deep" asks to Fable. Each falls back to the others if busy.
+function pickModels(env, history) {
+  if (env.CLAUDE_MODEL) return [env.CLAUDE_MODEL, ...CLAUDE_MODELS.filter((m) => m !== env.CLAUDE_MODEL)];
+  const last = history[history.length - 1] || {};
+  const text = typeof last.content === 'string' ? last.content : (last.content || []).filter((p) => p.type === 'text').map((p) => p.text).join(' ');
+  const hasFiles = Array.isArray(last.content) && last.content.some((p) => p.type !== 'text');
+  if (/think hard|deep dive|deeply|thorough/i.test(text)) return ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5'];
+  if (!hasFiles && text.length < 220 && /\b(restock|restocked|note|remind|add|mark|set|change|update|delete|remove|sold out|paid|rename|fix|yes|ok|okay|sige|go|done)\b/i.test(text)) return ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-fable-5-2'];
+  return ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-fable-5-2'];
+}
+async function callAnthropic(env, payload, ms) {
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+  try {
+    return await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', signal: ac.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify(payload),
+    });
+  } finally { clearTimeout(t); }
+}
 async function askClaude(env, system, history) {
-  const list = env.CLAUDE_MODEL ? [env.CLAUDE_MODEL, ...CLAUDE_MODELS.filter((m) => m !== env.CLAUDE_MODEL)] : CLAUDE_MODELS;
+  const list = pickModels(env, history);
   let lastErr;
   for (const model of list) {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 4000, system, messages: history, tools: TOOLS }),
-    });
+    let r;
+    try { r = await callAnthropic(env, { model, max_tokens: 4000, system, messages: history, tools: TOOLS }, 60000); }
+    catch (e) { lastErr = new Error('Took too long'); continue; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       lastErr = new Error((j.error && j.error.message) || ('Claude error ' + r.status));
@@ -98,14 +117,13 @@ async function askClaude(env, system, history) {
 // Streams the answer as server-sent events so words appear as they are written:
 // {t:'model',d}, {t:'text',d}, {t:'action',tool,input}, {t:'error',d}, {t:'done'}
 async function streamClaude(env, system, history, send) {
-  const list = env.CLAUDE_MODEL ? [env.CLAUDE_MODEL, ...CLAUDE_MODELS.filter((m) => m !== env.CLAUDE_MODEL)] : CLAUDE_MODELS;
+  const list = pickModels(env, history);
   let lastErr;
   for (const model of list) {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model, max_tokens: 4000, system, messages: history, tools: TOOLS, stream: true }),
-    });
+    let r;
+    // If a model is slow to start answering, move on to the next one.
+    try { r = await callAnthropic(env, { model, max_tokens: 4000, system, messages: history, tools: TOOLS, stream: true }, 15000); }
+    catch (e) { lastErr = new Error('Took too long'); continue; }
     if (!r.ok) {
       const j = await r.json().catch(() => ({}));
       lastErr = new Error((j.error && j.error.message) || ('Claude error ' + r.status));
@@ -156,7 +174,10 @@ export async function onRequestPost({ request, env }) {
     return { role: m.role, content: parts };
   });
   if (!history.length) return json({ error: 'Ask something first.' }, 400);
-  const system = SYSTEM + '\n\nLIVE SNAPSHOT (' + new Date().toISOString() + '):\n' + String(b.context || '').slice(0, 60000);
+  const snap = 'LIVE SNAPSHOT (' + new Date().toISOString().slice(0, 16) + 'Z):\n' + String(b.context || '').slice(0, 60000);
+  // Cached blocks: the fixed instructions (with tools) and the snapshot are reused between messages, so answers start faster.
+  const system = [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }, { type: 'text', text: snap, cache_control: { type: 'ephemeral' } }];
+  const systemText = SYSTEM + '\n\n' + snap;
   // Claude needs the conversation to start with the user.
   while (history.length && history[0].role !== 'user') history.shift();
   let lastErr;
@@ -177,7 +198,7 @@ export async function onRequestPost({ request, env }) {
     } catch (e) { lastErr = e; }
     if (!env.AI) return json({ error: 'Stoked AI could not reach Claude. Check the API key and credits.', detail: String(lastErr?.message || '') }, 502);
   }
-  const messages = [{ role: 'system', content: system }, ...history];
+  const messages = [{ role: 'system', content: systemText }, ...history];
   for (const model of MODELS) {
     try {
       const r = await env.AI.run(model, { messages, max_tokens: 900, temperature: 0.4 });
