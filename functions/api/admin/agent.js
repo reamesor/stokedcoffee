@@ -1,12 +1,13 @@
 // POST /api/admin/agent  { messages: [{role, content}], context: "live business snapshot" }
-// Stoked AI: a read-only business advisor.
+// Stoked AI: Stoked Coffee's own business agent. It reads a live snapshot and can PROPOSE changes
+// (expenses, notes, prices, sold out, stock counts, marking orders paid). Nothing changes until the owner taps "Do it" in the app.
 // Uses Claude when the ANTHROPIC_API_KEY secret is set (model from CLAUDE_MODEL, default claude-sonnet-5-5),
 // otherwise falls back to Cloudflare Workers AI (free daily allowance).
 import { json, body } from '../../../lib/shared.js';
 
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast'];
 
-const SYSTEM = `You are Stoked AI, the in-house business advisor for Stoked Coffee, a roaming coffee pop-up from Bulacan, Philippines, run by co-founders Nofah (operations, head of brew) and Maerianne (creative, partnerships). Profit is split 50/50.
+const SYSTEM = `You are Stoked AI, the dedicated business agent built only for Stoked Coffee, a roaming coffee pop-up in the Philippines, run by co-founders Nofah (operations, head of brew) and Maerianne (creative, partnerships). Profit is split 50/50.
 The pop-up model: the date drops two days ahead, the exact spot drops the morning of, they pour until the beans run out. Payments: Cash, BPI, GCash. Currency is Philippine pesos (₱).
 You get a live snapshot of their admin data. Use it. Be specific with their real numbers, drinks and ingredients.
 How to answer:
@@ -16,18 +17,35 @@ How to answer:
 - For restocking and prep, give quantities in packs and pesos.
 - Think about how a small pop-up scales: repeat customers, signature drinks, fewer wasted ingredients, better events, simple systems.
 - Never invent numbers that are not in the snapshot. If data is missing, say what to add in the admin.
-- You cannot change data. Tell them where in the admin to do it.
+- You can PROPOSE changes with your tools (add an expense, add a note, change a price, mark a drink sold out or back on sale, update a stock count, mark a Pay later order as paid). Use a tool when they ask you to record or change something, or when a clear fix is obvious. Each tool call shows them a "Do it" button; nothing changes until they tap it. Say in one line what you set up. Never call a tool with numbers you guessed: ask first.
+- Learn from past pop-ups in the snapshot (sales, cups, best sellers, hours, fees, staff drinks, cash and payment mix-ups) and apply it to the next one.
 - Never use em dashes. Plain friendly English; light Taglish is fine if they write in Taglish.`;
+
+
+const TOOLS = [
+  { name: 'add_expense', description: 'Record money spent for a pop-up or the business.', input_schema: { type: 'object', properties: {
+    pop_up: { type: 'string', description: 'Pop-up name, or empty for general' }, category: { type: 'string', description: 'One of: Stock purchase, Equipment, Extra ingredients, Cups and supplies, Ice, Staff, Booth or venue, Transport, Marketing, Other' },
+    description: { type: 'string' }, amount: { type: 'number' }, paid: { type: 'boolean', description: 'false if not paid yet' } }, required: ['category', 'description', 'amount'] } },
+  { name: 'add_note', description: 'Add a shared note.', input_schema: { type: 'object', properties: {
+    title: { type: 'string' }, category: { type: 'string', description: 'One of: Staff and free drinks, To buy, To return or pay, Roles and tasks, Content and marketing, Suppliers and contacts, Recipes, Other' },
+    body: { type: 'string', description: 'Use "[ ] " at the start of a line for a checkbox' } }, required: ['title', 'body'] } },
+  { name: 'set_price', description: 'Change a menu drink price.', input_schema: { type: 'object', properties: { drink: { type: 'string' }, price: { type: 'number' } }, required: ['drink', 'price'] } },
+  { name: 'set_sold_out', description: 'Mark a drink sold out or back on sale.', input_schema: { type: 'object', properties: { drink: { type: 'string' }, sold_out: { type: 'boolean' } }, required: ['drink', 'sold_out'] } },
+  { name: 'set_stock', description: 'Set how much of an ingredient is on hand now, in its unit (g, ml or pcs).', input_schema: { type: 'object', properties: { ingredient: { type: 'string' }, amount: { type: 'number' } }, required: ['ingredient', 'amount'] } },
+  { name: 'mark_paid', description: 'Mark a Pay later order as paid.', input_schema: { type: 'object', properties: { pop_up: { type: 'string' }, cup: { type: 'string', description: 'Cup code like 004' }, method: { type: 'string', description: 'Cash, GCash, BPI or Maya' } }, required: ['cup', 'method'] } },
+];
 
 async function askClaude(env, system, history) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env.CLAUDE_MODEL || 'claude-sonnet-5-5', max_tokens: 1200, temperature: 0.4, system, messages: history }),
+    body: JSON.stringify({ model: env.CLAUDE_MODEL || 'claude-sonnet-5-5', max_tokens: 1600, temperature: 0.4, system, messages: history, tools: TOOLS }),
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status));
-  return (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
+  const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
+  const actions = (j.content || []).filter((c) => c.type === 'tool_use').map((c) => ({ tool: c.name, input: c.input || {} }));
+  return { text, actions };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -44,8 +62,8 @@ export async function onRequestPost({ request, env }) {
   let lastErr;
   if (env.ANTHROPIC_API_KEY && history.length) {
     try {
-      const text = await askClaude(env, system, history);
-      if (text) return json({ reply: text.replace(/—/g, ', '), model: env.CLAUDE_MODEL || 'claude-sonnet-5-5' });
+      const { text, actions } = await askClaude(env, system, history);
+      if (text || actions.length) return json({ reply: (text || 'Here is what I set up. Tap Do it to apply.').replace(/—/g, ', '), actions, model: env.CLAUDE_MODEL || 'claude-sonnet-5-5' });
     } catch (e) { lastErr = e; }
     if (!env.AI) return json({ error: 'Stoked AI could not reach Claude. Check the API key and credits.', detail: String(lastErr?.message || '') }, 502);
   }

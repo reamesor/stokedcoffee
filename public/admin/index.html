@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:50 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:00 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -115,7 +115,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <div class="composer">
       <div class="prompts" id="prompts"></div>
       <form class="askbar" id="askForm"><textarea id="ask" rows="1" placeholder="Ask Stoked AI" enterkeyhint="send"></textarea><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
-      <div class="aifine">Reads your live numbers. Advice only, it never changes your data.</div>
+      <div class="aifine">Reads your live numbers. Changes nothing until you tap Do it.</div>
     </div>
   </div>
 </section>
@@ -914,13 +914,17 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .ncpick{display:flex;flex-wrap:wrap;gap:8px}.ncpick button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:700 14px Archivo,sans-serif;color:var(--ink);cursor:pointer}.modal .ncpick button.on{background:var(--ink);color:var(--cream,#f2eee3)}
 
 /* checklist and equipment: masonry columns, no empty gaps, tighter rows */
-.cklist,#eqList{display:block!important;columns:340px;column-gap:18px}
-.cklist>*,#eqList>*{break-inside:avoid;display:block;width:100%;margin:0 0 18px!important}
-.cklist .ckgrp,#eqList .ckgrp{padding:16px 18px}
+.cklist{display:block!important;columns:340px;column-gap:18px}
+.cklist>*{break-inside:avoid;display:block;width:100%;margin:0 0 18px!important}
+.cklist .ckgrp{padding:16px 18px}
+#eqList{display:block!important;columns:auto!important;width:100%}#eqList>*{width:100%!important;max-width:none!important}
 .ckgrp h3{margin:0 0 6px}
 .ckrow{min-height:44px!important;padding:6px 2px!important;font-size:15px}
 .ckrow:last-child{border-bottom:0}
 .pill.sm{min-height:26px;padding:2px 10px;font-size:12px}
+
+.aiact{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fffdf8;font-weight:700;font-size:14px}
+.aiact.done{opacity:.7;border-style:dashed}.aiact.skip{opacity:.5}.aiactb{display:flex;gap:8px}
 </style>
 <script>
 {
@@ -1067,18 +1071,40 @@ function snapshot(){const ev=curEv(),L=[];const st=id=>stats(id);
   for(const g of S.ings)L.push(`${g.name} | ${Math.round(onHand(g)*10)/10}${g.unit} | ${n(g.low)}${g.unit} | ${n(g.packSize)}${g.unit} | ₱${n(g.packCost)}`);
   L.push('SWAPS: '+S.mods.map(m=>`${m.name} +₱${n(m.price)} (${ingOf(m.from)?.name||'?'} to ${ingOf(m.to)?.name||'?'})`).join(', '));
   const xc={};for(const x of S.exps)xc[x.cat]=(xc[x.cat]||0)+n(x.amount);L.push('EXPENSES by category: '+JSON.stringify(xc));
+  {const tc=S.orders.filter(o=>live(o)&&(o.pay===LATER||(o.split&&o.split[LATER])));if(tc.length)L.push('TO COLLECT (Pay later): '+tc.map(o=>`${evName(o.event)} cup ${ocode(o)} from ${o.payer||'?'} ₱${o.split?n(o.split[LATER]):n(o.total)}`).join('; '))}
+  {const up=S.exps.filter(x=>x.paid===false);if(up.length)L.push('EXPENSES NOT PAID YET: '+up.map(x=>`${x.desc} ₱${n(x.amount)} (${evName(x.event)})`).join('; '))}
+  for(const e of S.events){const s=stats(e.id);if(!s.os.length&&!s.staffN)continue;const top=Object.entries(s.top).sort((a,b)=>b[1].q-a[1].q).map(([k,v])=>k+' '+v.q).join(', ');const hrs=Object.entries(s.hrs).sort((a,b)=>a[0]-b[0]).map(([h,q])=>h+':00 '+q).join(', ');L.push(`LEARN FROM "${e.name}": best sellers ${top||'none'}; drinks by hour ${hrs||'none'}; staff drinks ${s.staffN} (cost ₱${Math.round(s.staffCost)}); float ₱${n(e.float)}, counted ₱${e.counted??'not counted'}`)}
   L.push('NOTES: '+S.notes.slice(0,12).map(x=>`[${x.title}] ${String(x.body).slice(0,300).replace(/\n/g,' / ')}`).join(' || '));
   return L.join('\n')}
+
+/* ---------- Stoked AI actions: proposed by the agent, applied only when tapped ---------- */
+function fuzzy(list,name){const q=String(name||'').toLowerCase().trim();if(!q)return null;const nm=x=>String(x.name||'').toLowerCase();return list.find(x=>nm(x)===q)||list.find(x=>nm(x).includes(q))||list.find(x=>nm(x)&&q.includes(nm(x)))||null}
+function actLabel(a){const i=a.input||{};switch(a.tool){
+  case 'add_expense':return `Add expense: ${i.description} ${peso(i.amount)} (${i.category}${i.pop_up?', '+i.pop_up:''}${i.paid===false?', not paid yet':''})`;
+  case 'add_note':return `Add note: ${i.title}${i.category?' ('+i.category+')':''}`;
+  case 'set_price':return `Change ${i.drink} price to ${peso(i.price)}`;
+  case 'set_sold_out':return `${i.sold_out?'Mark sold out':'Back on sale'}: ${i.drink}`;
+  case 'set_stock':return `Set ${i.ingredient} on hand to ${i.amount}`;
+  case 'mark_paid':return `Mark cup ${i.cup}${i.pop_up?' at '+i.pop_up:''} paid by ${i.method}`;
+  default:return a.tool}}
+function doAct(a){const i=a.input||{};
+  if(a.tool==='add_expense'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:i.category||'Other',desc:i.description||'',amount:n(i.amount),paid:i.paid!==false,event:ev?ev.id:'',ts:Date.now()});return true}
+  if(a.tool==='add_note'){put('notes',{id:uid(),title:i.title||'Note',cat:i.category||'Other',body:i.body||'',pinned:false,updated:Date.now()});return true}
+  if(a.tool==='set_price'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,price:n(i.price)});return true}
+  if(a.tool==='set_sold_out'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,soldOut:!!i.sold_out});return true}
+  if(a.tool==='set_stock'){const g=fuzzy(S.ings,i.ingredient);if(!g)return 'Ingredient not found';put('ingredients',{...g,stock:n(i.amount),stockAt:Date.now()});return true}
+  if(a.tool==='mark_paid'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();const o=S.orders.find(x=>(!ev||x.event===ev.id)&&ocode(x)===String(i.cup).padStart(3,'0'));if(!o)return 'Order not found';put('orders',{...o,pay:i.method,split:null,payer:'',tend:o.total});return true}
+  return 'Unknown action'}
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^#{1,3}\s?(.+)$/gm,'<b>$1</b>').replace(/^\s*[-*•]\s+(.+)$/gm,'<li>$1</li>').replace(/(<li>.*<\/li>\n?)+/g,m=>'<ul>'+m.replace(/\n/g,'')+'</ul>').replace(/\n/g,'<br>')}
 function renderAgent(){for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
 function renderChatInto(el,pr){if(!el)return;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div></div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
+  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div>${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(actLabel(a))}</span>${a.state==='done'?'<b>Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${chat.indexOf(m)}|${ai}">Skip</button><button class="btn sm pri" data-aido="${chat.indexOf(m)}|${ai}">Do it</button></span>`}</div>`).join('')}</div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
   pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=el.scrollHeight}
 async function askAI(q){q=q.trim();if(!q)return;chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Thinking…',pending:true});renderAgent();
-  try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply}}
+  try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending).map(m=>({role:m.role,content:m.content})),context:snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply,actions:(j.actions||[]).map(a=>({...a,state:''}))}}
   catch(e){chat[chat.length-1]={role:'assistant',content:(e.status===401?'Please log in again.':e.message)}}
   try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value;$('#ask').value='';$('#ask').style.height='';askAI(v)});
@@ -1516,6 +1542,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='copyCsv')copy(csv(),'Orders copied. Paste into Google Sheets.');
   else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
+  else if(d.aido||d.aiskip){const [mi,ai]=(d.aido||d.aiskip).split('|').map(Number);const a=chat[mi]&&chat[mi].actions&&chat[mi].actions[ai];if(!a)return;
+    if(d.aiskip)a.state='skip';else{const r=doAct(a);if(r===true){a.state='done';toast('Done')}else{toast(r);return}}
+    try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
   else if(d.notecat){noteCat=d.notecat;renderNotes()}
   else if(d.savenote){const o=S.notes.find(x=>x.id===d.savenote)||{};put('notes',{...o,id:d.savenote,cat:$('#n_cat .on')?.dataset.c||'Other',title:$('#n_title').value.trim(),body:$('#n_body').value,pinned:$('#n_pin').checked,updated:Date.now()});close()}
   else if(d.delnote)confirmBox('Delete this note?','Delete',()=>del('notes',d.delnote));
@@ -1787,7 +1816,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213i';
+var BUILD='b20261213j';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
