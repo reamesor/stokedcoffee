@@ -1,0 +1,2 @@
+-- Reminder: return Joyce's P300 coins (she lent them for change at Sonnet). Not an expense, just money to give back. Safe to run twice.
+INSERT OR IGNORE INTO docs (col,id,data,updated,deleted) VALUES ('notes','return-joyce-coins',json_set('{"id":"return-joyce-coins","title":"To return","body":"[ ] ₱300 to Joyce (coins she lent for change at Sonnet)\n[ ] ₱2,000 to Maer (cash withdrawn for the Sonnet float)","pinned":true}','$.ts',CAST(strftime('%s','now') AS INTEGER)*1000),CAST(strftime('%s','now') AS INTEGER)*1000,0);
