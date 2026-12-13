@@ -1,7 +1,8 @@
 // POST /api/admin/agent  { messages: [{role, content}], context: "live business snapshot" }
 // Stoked AI: Stoked Coffee's own business agent. It reads a live snapshot and can PROPOSE changes
 // (expenses, notes, prices, sold out, stock counts, marking orders paid). Nothing changes until the owner taps "Do it" in the app.
-// Uses Claude when the ANTHROPIC_API_KEY secret is set (model from CLAUDE_MODEL, default claude-sonnet-5-5),
+// Uses Claude when the ANTHROPIC_API_KEY secret is set: the most capable model first (Fable 5.2, then Opus 5.5, then Sonnet 5.5;
+// CLAUDE_MODEL can force one),
 // otherwise falls back to Cloudflare Workers AI (free daily allowance).
 import { json, body } from '../../../lib/shared.js';
 
@@ -45,35 +46,47 @@ const TOOLS = [
   { name: 'mark_paid', description: 'Mark a Pay later order as paid.', input_schema: { type: 'object', properties: { pop_up: { type: 'string' }, cup: { type: 'string', description: 'Cup code like 004' }, method: { type: 'string', description: 'Cash, GCash, BPI or Maya' } }, required: ['cup', 'method'] } },
 ];
 
+// Most capable first. If the account cannot use a model yet, the next one answers.
+const CLAUDE_MODELS = ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5'];
 async function askClaude(env, system, history) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: env.CLAUDE_MODEL || 'claude-sonnet-5-5', max_tokens: 1600, temperature: 0.4, system, messages: history, tools: TOOLS }),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status));
-  const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
-  const actions = (j.content || []).filter((c) => c.type === 'tool_use').map((c) => ({ tool: c.name, input: c.input || {} }));
-  return { text, actions };
+  const list = env.CLAUDE_MODEL ? [env.CLAUDE_MODEL, ...CLAUDE_MODELS.filter((m) => m !== env.CLAUDE_MODEL)] : CLAUDE_MODELS;
+  let lastErr;
+  for (const model of list) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model, max_tokens: 4000, system, messages: history, tools: TOOLS }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      lastErr = new Error((j.error && j.error.message) || ('Claude error ' + r.status));
+      // Wrong key or no credits: stop. Model not available on this account: try the next model.
+      if (r.status === 401 || r.status === 402 || r.status === 429 || /credit|billing/i.test(lastErr.message)) throw lastErr;
+      continue;
+    }
+    const text = (j.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
+    const actions = (j.content || []).filter((c) => c.type === 'tool_use').map((c) => ({ tool: c.name, input: c.input || {} }));
+    return { text, actions, model };
+  }
+  throw lastErr || new Error('Claude is not available');
 }
 
 export async function onRequestPost({ request, env }) {
   if (!env.AI && !env.ANTHROPIC_API_KEY) return json({ error: 'Stoked AI is not switched on yet.' }, 503);
   let b;
   try { b = await body(request, 120000); } catch { return json({ error: 'Bad request' }, 400); }
-  const history = (Array.isArray(b.messages) ? b.messages : []).slice(-12)
+  const history = (Array.isArray(b.messages) ? b.messages : []).slice(-20)
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
     .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
   if (!history.length) return json({ error: 'Ask something first.' }, 400);
-  const system = SYSTEM + '\n\nLIVE SNAPSHOT (' + new Date().toISOString() + '):\n' + String(b.context || '').slice(0, 24000);
+  const system = SYSTEM + '\n\nLIVE SNAPSHOT (' + new Date().toISOString() + '):\n' + String(b.context || '').slice(0, 60000);
   // Claude needs the conversation to start with the user.
   while (history.length && history[0].role !== 'user') history.shift();
   let lastErr;
   if (env.ANTHROPIC_API_KEY && history.length) {
     try {
-      const { text, actions } = await askClaude(env, system, history);
-      if (text || actions.length) return json({ reply: (text || 'Here is what I set up. Tap Do it to apply.').replace(/—/g, ', '), actions, model: env.CLAUDE_MODEL || 'claude-sonnet-5-5' });
+      const { text, actions, model } = await askClaude(env, system, history);
+      if (text || actions.length) return json({ reply: (text || 'Here is what I set up. Tap Do it to apply.').replace(/—/g, ', '), actions, model });
     } catch (e) { lastErr = e; }
     if (!env.AI) return json({ error: 'Stoked AI could not reach Claude. Check the API key and credits.', detail: String(lastErr?.message || '') }, 502);
   }

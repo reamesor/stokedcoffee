@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:35 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 10:45 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -932,6 +932,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 
 .agright{display:flex;align-items:center;gap:10px}.whoami{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}.whoami button{border:0;background:#fff;padding:6px 12px;min-height:36px;font:700 13px Archivo,sans-serif;color:var(--ink);cursor:pointer}.whoami button.on{background:var(--ink);color:#f2eee3}
 .agtitle b,.agtop .btn{white-space:nowrap}@media(max-width:600px){.agright{gap:6px}.whoami button{padding:6px 10px}.agtop .btn.sm{padding:6px 10px}.agtitle b{font-size:20px}}
+.msg .who small{font-weight:600;opacity:.6;text-transform:none;letter-spacing:0;margin-left:6px}
 </style>
 <script>
 {
@@ -1117,12 +1118,12 @@ function whoMe(){try{return localStorage.getItem('stoked_me')||''}catch(e){retur
 function renderAgent(){const w=$('#whoami');if(w)w.innerHTML=['Sor','Nofah'].map(x=>`<button class="${whoMe()===x?'on':''}" data-me="${x}">${x}</button>`).join('');for(const [cid,pid] of [['#chat','#prompts'],['#chat2','#prompts2']])renderChatInto($(cid),$(pid))}
 function renderChatInto(el,pr){if(!el)return;
   const hr=new Date().getHours(),greet=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
-  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?'<span class="who">✦ Stoked AI</span>':''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div>${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(a.label||actLabel(a))}</span>${a.state==='done'?'<b>Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${chat.indexOf(m)}|${ai}">Skip</button><button class="btn sm pri" data-aido="${chat.indexOf(m)}|${ai}">Do it</button></span>`}</div>`).join('')}</div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
+  el.innerHTML=chat.length?chat.map(m=>`<div class="msg ${m.role}${m.pending?' pending':''}">${m.role==='assistant'?`<span class="who">✦ Stoked AI${m.model?` <small>${/claude-fable/.test(m.model)?'Claude Fable':/claude-opus/.test(m.model)?'Claude Opus':/claude-sonnet/.test(m.model)?'Claude Sonnet':'free AI'}</small>`:''}</span>`:''}<div>${m.role==='assistant'?md(m.content):esc(m.content)}</div>${(m.actions||[]).map((a,ai)=>`<div class="aiact ${a.state||''}"><span>${esc(a.label||actLabel(a))}</span>${a.state==='done'?'<b>Done</b>':a.state==='skip'?'<b>Skipped</b>':`<span class="aiactb"><button class="btn sm" data-aiskip="${chat.indexOf(m)}|${ai}">Skip</button><button class="btn sm pri" data-aido="${chat.indexOf(m)}|${ai}">Do it</button></span>`}</div>`).join('')}</div>`).join(''):`<div class="aiempty"><span class="agmark big">✦</span><h3>${greet}</h3><p>Ask about prices, stock, a pop-up or growing Stoked. I read your live numbers.</p></div>`;
   el.classList.toggle('isempty',!chat.length);
   pr.hidden=!!chat.length&&pr.id!=='prompts2';
   pr.innerHTML=(pr.id==='prompts2'?PROMPTS.slice(0,3):PROMPTS).map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join('');pr.scrollLeft=0;el.scrollTop=el.scrollHeight}
 async function askAI(q){q=q.trim();if(!q)return;chat.push({role:'user',content:q});chat.push({role:'assistant',content:'Thinking…',pending:true});renderAgent();
-  try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending).map(m=>({role:m.role,content:m.content})),context:(whoMe()?'ASKING NOW: '+whoMe()+(whoMe()==='Nofah'?' (operations, costing, stock and finances)':' (Maerianne, creative, partnerships, cashier on the iPad)')+'\n':'')+snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply,actions:(j.actions||[]).map(a=>({...a,state:'',label:actLabel(a)}))}}
+  try{const j=await api('/agent',{method:'POST',body:JSON.stringify({messages:chat.filter(m=>!m.pending).map(m=>({role:m.role,content:m.content})),context:(whoMe()?'ASKING NOW: '+whoMe()+(whoMe()==='Nofah'?' (operations, costing, stock and finances)':' (Maerianne, creative, partnerships, cashier on the iPad)')+'\n':'')+snapshot()})});chat[chat.length-1]={role:'assistant',content:j.reply,model:j.model||'',actions:(j.actions||[]).map(a=>({...a,state:'',label:actLabel(a)}))}}
   catch(e){chat[chat.length-1]={role:'assistant',content:(e.status===401?'Please log in again.':e.message)}}
   try{localStorage.setItem(AIK,JSON.stringify(chat.slice(-30)))}catch(e){}renderAgent()}
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ask').value;$('#ask').value='';$('#ask').style.height='';askAI(v)});
@@ -1851,7 +1852,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213n';
+var BUILD='b20261213o';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
