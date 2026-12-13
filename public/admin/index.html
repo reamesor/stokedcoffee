@@ -912,6 +912,14 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .notecats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .ncat{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;margin-bottom:6px}
 .ncpick{display:flex;flex-wrap:wrap;gap:8px}.ncpick button{min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:700 14px Archivo,sans-serif;color:var(--ink);cursor:pointer}.modal .ncpick button.on{background:var(--ink);color:var(--cream,#f2eee3)}
+
+/* checklist and equipment: masonry columns, no empty gaps, tighter rows */
+.cklist,#eqList{display:block!important;columns:340px;column-gap:18px}
+.cklist>*,#eqList>*{break-inside:avoid;display:block;width:100%;margin:0 0 18px!important}
+.cklist .ckgrp,#eqList .ckgrp{padding:16px 18px}
+.ckgrp h3{margin:0 0 6px}
+.ckrow{min-height:44px!important;padding:6px 2px!important;font-size:15px}
+.ckrow:last-child{border-bottom:0}
 </style>
 <script>
 {
@@ -1601,9 +1609,10 @@ function renderSales(){const sel=$('#slEv');if(!sel)return;const ev=curEv();if(s
   const pays={};for(const o of ok)for(const [m,v] of payParts(o))pays[m]=(pays[m]||0)+v;
   const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
   $('#slSum').innerHTML=kk('Sales',peso(tot),ok.length+' orders')+kk('Cups',cups.toLocaleString(),ok.length?'about '+(cups/ok.length).toFixed(1)+' per order':'')+kk('Average order',peso(ok.length?tot/ok.length:0))+kk('To collect',peso(pays[LATER]||0),'Pay later');
-  $('#slPay').innerHTML=['All',...Object.keys(pays)].map(m=>`<button class="chip ${slPayF===m?'on':''}" data-slpay="${esc(m)}">${esc(m)}${m==='All'?'':' '+peso(pays[m]).replace('.00','')}</button>`).join('');
+  const stN=sum(all.filter(o=>live(o)&&o.staff),o=>sum(o.lines||[],l=>n(l.qty)));
+  $('#slPay').innerHTML=['All',...Object.keys(pays)].map(m=>`<button class="chip ${slPayF===m?'on':''}" data-slpay="${esc(m)}">${esc(m)}${m==='All'?'':' '+peso(pays[m]).replace('.00','')}</button>`).join('')+(stN?`<button class="chip ${slPayF==='Staff drinks'?'on':''}" data-slpay="Staff drinks">Staff drinks ${stN}</button>`:'');
   let run=0;const rows=all.map(o=>{if(live(o))run+=n(o.total);return{o,run}});
-  const shown=rows.filter(({o})=>(slPayF==='All'||payParts(o).some(p=>p[0]===slPayF))&&(!q||[ocode(o),o.cust,o.payer,o.ref,...(o.lines||[]).map(l=>l.name)].join(' ').toLowerCase().includes(q))).reverse();
+  const shown=rows.filter(({o})=>(slPayF==='All'||(slPayF==='Staff drinks'?o.staff:payParts(o).some(p=>p[0]===slPayF)))&&(!q||[ocode(o),o.cust,o.payer,o.ref,...(o.lines||[]).map(l=>l.name)].join(' ').toLowerCase().includes(q))).reverse();
   $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw"><b>${new Date(o.ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit'})}</b><div class="small mute">${new Date(o.ts).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div></td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.staff?`<div class="small mute">Staff drink, not a sale</div>`:''}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
 }
 
@@ -1777,7 +1786,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213g';
+var BUILD='b20261213h';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
