@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:30 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:15 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -247,8 +247,8 @@ If several drinks use it, this shows the one that runs out first." aria-label="H
 <section class="view" id="v-equip">
   <div class="head"><div><h2>Equipment list</h2><div class="mute">Each pop-up keeps its own list, because every venue needs different things. Edit it, then save a branded PDF for the organizer.</div></div><div class="acts"><select id="eqEv" aria-label="Pop-up"></select><button class="btn" data-act="eqAdd">Add item</button><button class="btn pri" data-act="eqSheet">Organizer PDF</button></div></div>
   <div class="kpis" id="eqSum"></div>
+  <div id="eqList"></div>
   <div class="panel eqinfo" id="eqInfo"></div>
-  <div id="eqList" class="cklist"></div>
 </section>
 <section class="view" id="v-alerts">
   <div class="head"><div><h2>Alerts list</h2><div class="mute">People who signed up on the website to get the pop-up location.</div></div>
@@ -688,6 +688,24 @@ body[data-view=agent] .orb{display:none!important}
 .eqinfo{margin-bottom:16px}.eqinfo .kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:4px 20px}
 .eqrow{justify-content:space-between}.eqrow .eqn{display:flex;flex-direction:column;gap:2px;min-width:0}.eqrow .eqn small{font:500 13px Archivo,sans-serif;color:var(--mute)}
 .eqrow .eqm{flex:none;display:flex;gap:10px;align-items:center;font-weight:800}.eqrow .eqw{font-size:13px;color:var(--mute);font-weight:700}.eqrow .eqw.need{color:var(--bad)}
+#v-equip .kpis{gap:10px;margin-bottom:12px}#v-equip .kpi{padding:10px 14px}#v-equip .kpi .num{font-size:24px}
+#v-equip .eqinfo{margin-bottom:12px;padding:14px 16px}
+.eqbox{padding:12px 14px}
+.eqtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;border-bottom:2px solid var(--ink);scrollbar-width:none}.eqtabs::-webkit-scrollbar{display:none}
+.eqtabs .chip{flex:none;min-height:40px;white-space:nowrap}.eqtabs .chip em{font-style:normal;opacity:.6;margin-left:2px}
+.eqsechead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0 4px}
+.eqrows{display:flex;flex-direction:column}
+.eqrow2{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:12px;min-height:48px;padding:6px 2px;border:0;border-bottom:1px solid var(--hair,#1112);background:none;text-align:left;color:var(--ink);font:600 15px Archivo,sans-serif;cursor:pointer}
+.eqrow2:last-child{border-bottom:0}.eqrow2:hover{background:#1110}.eqrow2 .eqn{display:flex;flex-direction:column;min-width:0}.eqrow2 .eqn b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eqrow2 .eqn small{font:500 12px Archivo,sans-serif;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eqrow2 .eqn small:empty{display:none}
+.eqrow2 .eqq{font-weight:800;min-width:28px;text-align:right}.eqrow2 .eqw{font-size:13px;color:var(--mute);font-weight:700}.eqrow2 .eqw.need{color:var(--bad)}
+.eqrow2 .eqedit{font-size:13px;font-weight:700;text-decoration:underline;color:var(--mute)}
+.eqpager{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;margin-top:4px;border-top:2px solid var(--ink)}
+.eqpager span{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:14px}.eqpager small{font-weight:600;font-size:12px;color:var(--mute)}
+.eqpager .btn{min-height:44px;min-width:96px}.eqpager .btn:disabled{opacity:.35;cursor:default}
+.eqfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:600px){.eqrow2{gap:8px}.eqrow2 .eqedit{display:none}#v-equip .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#v-equip .kpi{padding:8px 10px}#v-equip .kpi .num{font-size:19px}#v-equip .kpi .small{font-size:11px}}
+#eqList{margin-bottom:12px}
 .eqempty{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .ossheet .osgrp td{background:#f2eee3;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .osacct .kv span{color:#555}
@@ -1516,6 +1534,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='eqAdd'){if(!eqEv()){toast('Add a pop-up first');return}eqForm()}
   else if(d.eq){const it=eqItems(eqEv()).find(x=>x.id===d.eq);if(it)eqForm(it)}
   else if(d.eqsave){eqSave(d.eqsave)}
+  else if(d.eqcat!==undefined){eqCat=d.eqcat;eqPage=1;renderEquip()}
+  else if(d.eqpg){eqPage+=n(d.eqpg);renderEquip();$('#eqList').scrollIntoView({block:'nearest'})}
   else if(d.eqdel){const ev=eqEv();put('events',{...ev,equip:eqItems(ev).filter(x=>x.id!==d.eqdel)});close();toast('Removed')}
   else if(d.act==='eqDefault'){const ev=eqEv();if(ev){put('events',{...ev,equip:EQ_DEFAULT.map(x=>({...x,id:uid()}))});toast('Stoked starter list added. Edit what you need.')}}
   else if(d.act==='eqCopy')eqCopyForm();
@@ -1648,7 +1668,7 @@ var EQ_DEFAULT=[
  {cat:'Serving supplies',name:'Straws, napkins and stickers',qty:1,watts:'',note:'Set'},
  {cat:'Cleaning and waste',name:'Trash bin with bags',qty:1,watts:'',note:''},
  {cat:'Cleaning and waste',name:'Cloths, wipes and sanitizer',qty:1,watts:'',note:'Set'}];
-var eqEvId=null;
+var eqEvId=null,eqCat='All',eqPage=1,EQ_PER=8;
 function eqEv(){const id=eqEvId||(curEv()||{}).id;return S.events.find(e=>e.id===id)||curEv()||null}
 function eqItems(ev){return(ev&&Array.isArray(ev.equip))?ev.equip:[]}
 function eqPlugs(x){return n(x.watts)>0||/plugs in/i.test(x.note||'')}
@@ -1660,17 +1680,25 @@ function vehParts(v){const p=String(v||'').split(/\s*,\s*/);return{car:p[0]||'',
 function eqInfoOf(ev){const i=(ev&&ev.eqInfo)||{};return{biz:i.biz||'Stoked Coffee',contact:i.contact||'',phone:i.phone||'',vehicle:i.vehicle||'',staff:i.staff||''}}
 function renderEquip(){const sel=$('#eqEv');if(!sel)return;const ev=eqEv();
   const k=S.events.map(e=>e.id+e.name).join();if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML=[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}
-  if(ev)sel.value=ev.id;sel.onchange=()=>{eqEvId=sel.value;renderEquip()};
+  if(ev)sel.value=ev.id;sel.onchange=()=>{eqEvId=sel.value;eqCat='All';eqPage=1;renderEquip()};
   if(!ev){$('#eqSum').innerHTML='';$('#eqInfo').innerHTML='<p class="mute">Add a pop-up in Pop-ups first.</p>';$('#eqList').innerHTML='';return}
   const list=eqItems(ev),plug=list.filter(eqPlugs),noW=plug.filter(x=>!(n(x.watts)>0)).length,load=eqLoad(list);
   const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
-  $('#eqSum').innerHTML=list.length?kk('Items',list.length,sum(list,x=>Math.max(1,n(x.qty)))+' pieces')+kk('Plugs in',plug.length,noW?`<span style="color:var(--bad);font-weight:700">${noW} still need watts</span>`:'All have watts')+kk('Total power',load?load.toLocaleString()+' W':'0 W',load?'About '+(load/220).toFixed(1)+' amps at 220V':'Add watts from each appliance sticker'):'';
+  $('#eqSum').innerHTML=list.length?kk('Items',list.length,sum(list,x=>Math.max(1,n(x.qty)))+' pieces')+kk('Plugs in',plug.length,noW?`<span style="color:var(--bad);font-weight:700">${noW} still need watts</span>`:'All have watts')+kk('Total power',load?load.toLocaleString()+' W':'0 W',load?'About '+(load/220).toFixed(1)+' amps at 220V':'Add watts'):'';
   const inf=eqInfoOf(ev),row=(l,v)=>`<div class="kv"><span class="mute">${l}</span><b>${v?esc(v):'<span style="color:var(--bad)">Add</span>'}</b></div>`;
   $('#eqInfo').innerHTML=`<div class="ph"><b>Details for the organizer</b><button class="btn sm" data-act="eqInfo">Edit details</button></div><div class="eqfacts">${[['Business',inf.biz],['Contact person',inf.contact],['Phone',inf.phone]].map(([l,v])=>`<div><span>${l}</span><b>${v?esc(v):'<em>Add</em>'}</b></div>`).join('')}</div>
   <div class="eqline"><span>Vehicle</span>${inf.vehicle?`<b>${esc(inf.vehicle)}</b>`:'<em>Add the car</em>'}</div>
   <div class="eqline"><span>Staff</span>${staffList(inf.staff).length?`<div class="chips2">${staffList(inf.staff).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>`:'<em>Add staff</em>'}</div>`;
   if(!list.length){$('#eqList').innerHTML=`<div class="panel eqempty"><b>No equipment for ${esc(ev.name)} yet.</b><div class="small mute">Start from the Stoked list and edit it, or copy a list from another pop-up.</div><div class="acts"><button class="btn pri" data-act="eqDefault">Start from Stoked list</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}</div></div>`;return}
-  $('#eqList').innerHTML=eqGroups(list).map(([c,xs])=>`<div class="panel ckgrp"><div class="ph"><h3>${esc(c)}</h3><button class="btn sm" data-eqsec="${esc(c)}">Edit</button></div>${xs.map(x=>`<button class="ckrow eqrow" data-eq="${esc(x.id)}"><span class="eqn"><span>${esc(x.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="eqm"><span class="eqedit">Edit</span>${eqPlugs(x)?`<span class="eqw ${n(x.watts)>0?'':'need'}">${n(x.watts)>0?n(x.watts).toLocaleString()+' W':'Add watts'}</span>`:''}<span>×${Math.max(1,n(x.qty))}</span></span></button>`).join('')}</div>`).join('')+`<div class="panel eqempty"><div class="acts"><button class="btn" data-act="eqAdd">Add item</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}<button class="btn ghost" data-act="eqClear">Clear list</button></div></div>`}
+  const cats=eqGroups(list).map(g=>g[0]);if(eqCat!=='All'&&!cats.includes(eqCat))eqCat='All';
+  const shown=eqCat==='All'?eqGroups(list).flatMap(g=>g[1]):list.filter(x=>(x.cat||'Other')===eqCat);
+  const pages=Math.max(1,Math.ceil(shown.length/EQ_PER));eqPage=Math.min(Math.max(1,eqPage),pages);const part=shown.slice((eqPage-1)*EQ_PER,eqPage*EQ_PER);
+  const hasOther=S.events.some(e=>e.id!==ev.id&&eqItems(e).length);
+  $('#eqList').innerHTML=`<div class="panel eqbox"><div class="eqtabs" role="tablist">${['All',...cats].map(c=>`<button class="chip ${eqCat===c?'on':''}" data-eqcat="${esc(c)}" role="tab" aria-selected="${eqCat===c}">${esc(c)} <em>${c==='All'?list.length:list.filter(x=>(x.cat||'Other')===c).length}</em></button>`).join('')}</div>
+  ${eqCat!=='All'?`<div class="eqsechead"><b>${esc(eqCat)}</b><button class="btn sm" data-eqsec="${esc(eqCat)}">Edit section</button></div>`:''}
+  <div class="eqrows">${part.map(x=>`<button class="eqrow2" data-eq="${esc(x.id)}"><span class="eqn"><b>${esc(x.name)}</b><small>${eqCat==='All'?esc(x.cat||'Other'):''}${eqCat==='All'&&x.note?', ':''}${x.note?esc(x.note):''}</small></span>${eqPlugs(x)?`<span class="eqw ${n(x.watts)>0?'':'need'}">${n(x.watts)>0?n(x.watts).toLocaleString()+' W':'Add watts'}</span>`:''}<span class="eqq">×${Math.max(1,n(x.qty))}</span><span class="eqedit">Edit</span></button>`).join('')}</div>
+  <div class="eqpager"><button class="btn sm" data-eqpg="-1" ${eqPage<=1?'disabled':''} aria-label="Previous page">‹ Prev</button><span>Page ${eqPage} of ${pages}<small>${shown.length} items</small></span><button class="btn sm" data-eqpg="1" ${eqPage>=pages?'disabled':''} aria-label="Next page">Next ›</button></div>
+  <div class="eqfoot"><button class="btn sm" data-act="eqAdd">Add item</button>${hasOther?'<button class="btn sm" data-act="eqCopy">Copy from another pop-up</button>':''}<button class="btn sm ghost" data-act="eqClear">Clear list</button></div></div>`;const on=$('#eqList .eqtabs .chip.on');if(on){const t=on.parentElement;t.scrollLeft=Math.max(0,on.offsetLeft-t.offsetLeft-(t.clientWidth-on.offsetWidth)/2)}}
 function eqForm(x){const ev=eqEv();x=x||{id:uid(),name:'',cat:'Booth and furniture',qty:1,watts:'',note:''};const ex=eqItems(ev).some(y=>y.id===x.id);
   modal(`<h3>${ex?'Edit':'Add'} equipment</h3><label>Item<input id="q_name" value="${esc(x.name)}" placeholder="Espresso machine"></label>
   <label>Section<input id="q_cat" list="q_cats" value="${esc(x.cat||'')}"><datalist id="q_cats">${eqCatsOf(eqItems(ev)).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
