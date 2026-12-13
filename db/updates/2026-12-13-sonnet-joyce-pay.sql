@@ -1,0 +1,2 @@
+-- Sonnet pop-up: paid Joyce (1 staff) P700. Safe to run twice.
+INSERT OR IGNORE INTO docs (col,id,data,updated,deleted) VALUES ('expenses','sonnet-joyce-pay',json_set('{"id":"sonnet-joyce-pay","date":"2026-12-12","cat":"Staff","desc":"Joyce, staff pay","amount":700,"paid":true,"event":"","ts":0}','$.event',IFNULL((SELECT id FROM docs WHERE col='events' AND deleted=0 AND lower(json_extract(data,'$.name')) LIKE 'sonnet music%' ORDER BY updated DESC LIMIT 1),''),'$.ts',CAST(strftime('%s','now') AS INTEGER)*1000),CAST(strftime('%s','now') AS INTEGER)*1000,0);

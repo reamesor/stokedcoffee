@@ -145,6 +145,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
         <button class="btn pri charge" data-act="charge" id="chargeBtn">Charge</button>
       </div>
       <div class="last" id="last" hidden></div>
+      <div class="floatnag" id="floatnag" hidden></div>
     </aside>
   </div>
   <div class="mbar"><span id="mbarTxt">No items yet</span><button class="btn" data-act="toTicket">Review order</button></div>
@@ -869,6 +870,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 @media(max-width:600px){.ossheet{padding:20px 16px}.oskpi b{font-size:20px}.oskpi{grid-template-columns:1fr 1fr}.oskpi div:last-child{grid-column:1/-1}.ossheet table{font-size:13px}.oshead img{width:80px}}
 @media print{body.osopen>*:not(#orgsum){display:none!important}#orgsum{position:static;background:#fff;padding:0;overflow:visible}.osbar{display:none}.ossheet{max-width:none;padding:0;border-radius:0}body::before{display:none}}
 .ossheet.wide{padding:36px 40px!important}.ossheet.wide .oskpi{grid-template-columns:repeat(3,1fr)!important}.ossheet.wide .oskpi div:last-child{grid-column:auto!important}.ossheet.wide .oshead img{width:120px!important}.ossheet.wide table{font-size:14px!important}
+
+.floatnag{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;background:#fff6ec;font-weight:700;font-size:14px}.floatnag[hidden]{display:none}
 </style>
 <script>
 {
@@ -1078,6 +1081,7 @@ addEventListener('hashchange',route);
 /* ---------- register ---------- */
 function cats(){const c=[...new Set(S.items.filter(i=>i.active!==false).map(i=>i.cat||'Other'))];c.sort((a,b)=>(a==='Add-ons')-(b==='Add-ons')||a.localeCompare(b));return['All',...c]}
 function renderRegister(){
+  {const ev=curEv(),fn=$('#floatnag');const started=ev&&S.orders.some(o=>o.event===ev.id);const need=ev&&!n(ev.float)&&!started;fn.hidden=!need;if(need)fn.innerHTML=`<span>Count your starting cash before the first sale</span><button class="btn sm" data-cashcount="${ev.id}|float">Count now</button>`}
   const cs=cats();if(!cs.includes(regCat))regCat='All';
   $('#cats').innerHTML=cs.map(c=>`<button class="${c===regCat?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
   const sq=($('#search')?.value||'').trim().toLowerCase();
@@ -1093,9 +1097,9 @@ function renderRegister(){
     <div class="lnb">${tp+opts}${c.noteOpen||c.note?'':`<button class="lnbtn" data-lnopen="${ix}">+ Note</button>`}<div class="qty"><button data-dec="${ix}" aria-label="Less">−</button><span>${c.qty}</span><button data-inc="${ix}" aria-label="More">+</button></div></div>${c.noteOpen||c.note?`<input class="lnote" data-lnote="${ix}" value="${esc(c.note||'')}" placeholder="Note for this drink (less sweet, extra ice)" autocomplete="off">`:''}</div>`}).join('')
     :`<div class="empty">Tap a drink to start an order.</div>`;
   {const dc=n($('#disc').value),nt=$('#onote').value.trim(),bits=[dc?'-'+peso(dc):'',nt].filter(Boolean);$('#extrasSum').textContent=bits.length?bits.join(', '):'Note or discount';const ev=curEv();$('#nextCode').textContent=ocode({num:Math.max(0,...S.orders.filter(o=>o.event===(ev?ev.id:'')).map(o=>n(o.num)))+1})}
-  {const ps=[...PAYS(),LATER];if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
+  {const ps=[...PAYS(),LATER,STAFF];if(!ps.includes(pay))pay=ps[0];const k=ps.join('|');if($('#pay').dataset.k!==k){$('#pay').dataset.k=k;$('#pay').innerHTML=ps.map(x=>`<button data-pay="${esc(x)}">${esc(x)}</button>`).join('')}}
   for(const b of document.querySelectorAll('#pay button'))b.classList.toggle('on',b.dataset.pay===pay);
-  $('#cashbox').hidden=pay!=='Cash';$('#refbox').hidden=pay==='Cash';$('#refLbl').textContent=pay===LATER?'Who will pay?':pay+' reference no.';$('#pref').placeholder=pay===LATER?'Sonnet':'From their payment receipt';$('#refbox .small').textContent=pay===LATER?'Saved as To collect. Mark it paid in Queue once they pay.':'Check the amount and name on their screen, then type the reference no.';
+  $('#cashbox').hidden=pay!=='Cash';$('#refbox').hidden=pay==='Cash'||pay===STAFF;$('#refLbl').textContent=pay===LATER?'Who will pay?':pay+' reference no.';$('#pref').placeholder=pay===LATER?'Sonnet':'From their payment receipt';$('#refbox .small').textContent=pay===LATER?'Saved as To collect. Mark it paid in Queue once they pay.':'Pick where the money landed, not the app they paid from. Check the amount on their screen, then type the reference no.';
   const t=cartTotal();$('#total').textContent=peso(t.total);
   const tend=n($('#tend').value);$('#change').textContent=peso(Math.max(0,tend-t.total));
   const qs=[...new Set([t.total,Math.ceil(t.total/50)*50,Math.ceil(t.total/100)*100,...CASHB().map(n)].filter(x=>x>=t.total&&x>0))].slice(0,5);
@@ -1108,20 +1112,21 @@ function cartTotal(){const sub=sum(cart,c=>linePrice(c)*c.qty);const disc=Math.m
 function charge(force){
   if(!cart.length)return;const t=cartTotal();const tend=n($('#tend').value);const ref=$('#pref').value.trim().toUpperCase();
   if(pay===LATER&&!ref){toast('Type who will pay');$('#pref').focus();return}
-  if(pay!=='Cash'&&!ref&&!force){confirmBox(`No ${pay} reference no. yet. Save the order anyway?`,'Save without it',()=>charge(true));return}
+  const staff=pay===STAFF;
+  if(pay!=='Cash'&&!staff&&!ref&&!force){confirmBox(`No ${pay} reference no. yet. Save the order anyway?`,'Save without it',()=>charge(true));return}
   if(pay==='Cash'&&tend&&tend<t.total){toast('Cash received is less than the total');return}
   const ev=curEv();const evId=ev?ev.id:'';
   const lines=cart.map(c=>{const i=itemOf(c.id);const use=lineRecipe(c);return{item:i.id,name:lineName(c),price:linePrice(c),qty:c.qty,cost:+sum(use,r=>unitCost(ingOf(r.ing))*r.qty).toFixed(4),cup:!!i.cup,mods:c.mods||[],note:(c.note||'').trim(),use}});
   const num=Math.max(0,...S.orders.filter(o=>o.event===evId).map(o=>n(o.num)))+1;
-  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:t.disc,total:t.total,pay,ref:pay==='Cash'||pay===LATER?'':ref,payer:pay===LATER?ref:'',tend:pay==='Cash'?(tend||t.total):t.total,change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
+  const o={id:uid(),ts:Date.now(),event:evId,num,cust:$('#cust').value.trim(),note:$('#onote').value.trim(),lines,sub:t.sub,disc:staff?t.sub:t.disc,total:staff?0:t.total,staff,pay,ref:pay==='Cash'||pay===LATER||staff?'':ref,payer:pay===LATER?ref:'',tend:pay==='Cash'?(tend||t.total):(staff?0:t.total),change:pay==='Cash'?Math.max(0,(tend||t.total)-t.total):0,status:'making'};
   lastSale=o;cart.length=0;for(const s of['#cust','#onote','#disc','#tend','#pref'])$(s).value='';
-  put('orders',o);toast(`Cup ${ocode(o)} saved`);
+  put('orders',o);toast(staff?`Staff drink ${ocode(o)} saved, not counted as a sale`:`Cup ${ocode(o)} saved`);
   if(!ev)setTimeout(()=>toast('Tip: pick the current pop-up in Pop-ups so sales are grouped'),2700);
 }
 
 /* ---------- queue ---------- */
-var LATER='Pay later';
-function payParts(o){return o.split&&Object.keys(o.split).length?Object.entries(o.split).map(([k,v])=>[k,n(v)]):[[o.pay,n(o.total)]]}
+var LATER='Pay later',STAFF='Staff';
+function payParts(o){if(o.staff)return [];return o.split&&Object.keys(o.split).length?Object.entries(o.split).map(([k,v])=>[k,n(v)]):[[o.pay,n(o.total)]]}
 function payText(o){return o.split?payParts(o).map(([k,v])=>`${k} ${peso(v).replace('.00','')}`).join(' + '):o.pay}
 function ocode(o){return String(n(o.num)).padStart(3,'0')}
 function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
@@ -1347,15 +1352,15 @@ function evForm(e){e=e||{id:uid(),name:'',date:today(),loc:'',feeCup:'',feeFlat:
 /* ---------- report ---------- */
 function stats(evId){const all=evId==='all';
   const os=S.orders.filter(o=>live(o)&&(all||o.event===evId));
-  const rev=sum(os,o=>o.total),sub=sum(os,o=>o.sub),disc=sum(os,o=>o.disc),cogs=sum(os,o=>sum(o.lines,l=>n(l.cost)*n(l.qty))),cups=sum(os,o=>sum(o.lines,l=>l.cup?l.qty:0));
+  const rev=sum(os,o=>o.total),sub=sum(os,o=>o.sub),disc=sum(os,o=>o.disc),cogs=sum(os,o=>sum(o.lines,l=>n(l.cost)*n(l.qty))),cups=sum(os.filter(o=>!o.staff),o=>sum(o.lines,l=>l.cup?l.qty:0)),staffN=sum(os.filter(o=>o.staff),o=>sum(o.lines,l=>l.cup?l.qty:0)),staffCost=sum(os.filter(o=>o.staff),o=>sum(o.lines,l=>n(l.cost)*n(l.qty)));
   const evs=all?S.events:S.events.filter(e=>e.id===evId);
   const fees=sum(evs,eventFees);
   const xs=S.exps.filter(x=>all||x.event===evId),xin=xs.filter(x=>!OUTSIDE.includes(x.cat)),exp=sum(xin,x=>x.amount),gear=sum(xs.filter(x=>x.cat==='Equipment'),x=>x.amount),stockBuy=sum(xs.filter(x=>x.cat==='Stock purchase'),x=>x.amount);
   const net=rev-cogs-fees-exp;const pays={},top={},hrs={},xcat={};
-  for(const o of os){for(const [k,v] of payParts(o))pays[k]=(pays[k]||0)+v;const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
+  for(const o of os){for(const [k,v] of payParts(o))pays[k]=(pays[k]||0)+v;if(o.staff)continue;const h=new Date(o.ts).getHours();hrs[h]=(hrs[h]||0)+sum(o.lines,l=>l.qty);
     for(const l of o.lines||[]){const t=top[l.name]||(top[l.name]={q:0,r:0,p:0});t.q+=n(l.qty);t.r+=n(l.price)*n(l.qty);t.p+=(n(l.price)-n(l.cost))*n(l.qty)}}
   for(const x of xin)xcat[x.cat]=(xcat[x.cat]||0)+n(x.amount);
-  return{gear,stockBuy,os,rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
+  return{staffN,staffCost,gear,stockBuy,os:os.filter(o=>!o.staff),rev,sub,disc,cogs,cups,fees,exp,net,pays,top,hrs,xcat,voids:S.orders.filter(o=>!live(o)&&(all||o.event===evId)).length}}
 function bars(rows,fmt,cls){const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])));return `<div class="bars">${rows.map(r=>`<div class="b"><span>${esc(r[0])}</span><span class="t"><i class="${r[2]||cls||''}" style="width:${Math.abs(r[1])/mx*100}%"></i></span><b class="nw r">${fmt(r[1])}</b></div>`).join('')}</div>`}
 function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='all'&&!S.events.some(e=>e.id===repEv))repEv='all';
   $('#repSel').innerHTML=`<option value="all">All pop-ups</option>`+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}" ${e.id===repEv?'selected':''}>${esc(e.name)}</option>`).join('');
@@ -1368,7 +1373,8 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
   let cash='';if(ev){const cs=n(s.pays.Cash),exp=n(ev.float)+cs,ct=ev.counted===''||ev.counted==null?null:n(ev.counted);
     cash=`<div class="panel"><h3>Cash drawer</h3><div class="kv"><span>Starting float</span><b>${peso(ev.float)}</b></div><div class="kv"><span>Cash sales</span><b>${peso(cs)}</b></div><div class="kv"><span>Should be in the drawer</span><b>${peso(exp)}</b></div>
     <div class="kv"><span>Counted at close</span><b>${ct===null?'<span class="mute">Not counted yet</span>':peso(ct)}</b></div>${ct===null?'':`<div class="kv"><span>${ct-exp<0?'Short':'Over'}</span><b style="color:${Math.abs(ct-exp)<1?'var(--good)':'var(--bad)'}">${peso(Math.abs(ct-exp))}</b></div>`}
-    <button class="btn" style="margin-top:10px" data-edit-ev="${ev.id}">Enter cash count</button></div>`}
+    <button class="btn" style="margin-top:10px" data-cashcount="${ev.id}|counted">Count the drawer</button></div>`;
+    const nm=Object.keys(s.pays).filter(m=>m!=='Cash'&&m!==LATER);if(nm.length){const rv=ev.recv||{};cash+=`<div class="panel"><h3>Check GCash and BPI</h3><div class="small mute" style="margin-bottom:8px">Type what actually came in, from each app's history.</div>${nm.map(m=>{const a=n(s.pays[m]),r=rv[m];const d=r==null||r===''?null:n(r)-a;return `<div class="kv"><span>${esc(m)}<small class="refsm">App says ${peso(a)}</small></span><span class="nw" style="text-align:right"><b>${r==null||r===''?'<span class="mute">Not checked</span>':peso(r)}</b>${d===null?'':`<br><small style="font-weight:700;color:${Math.abs(d)<1?'var(--good)':'var(--bad)'}">${Math.abs(d)<1?'Matches':(d>0?'+':'−')+peso(Math.abs(d))}</small>`}</span></div>`}).join('')}<button class="btn" style="margin-top:10px" data-recv="${ev.id}">Enter what came in</button></div>`}}
   $('#repBody').innerHTML=s.os.length||s.exp||s.gear||s.stockBuy?`
    <div class="hero"><div><div style="font-weight:700">Net profit</div><div class="num">${peso(s.net)}</div><div style="font-weight:600;margin-top:6px">after ingredients, event fees and expenses</div></div>
    <div class="split">${PARTNERS.map(p=>`<div><span>${p}, 50%</span><b>${peso(s.net/2)}</b></div>`).join('')}</div></div>
@@ -1376,7 +1382,7 @@ function renderReport(){if(!repEv)repEv=setg().currentEvent||'all';if(repEv!=='a
    <div class="kpi"><div class="mute">Orders</div><div class="num">${s.os.length}</div></div><div class="kpi"><div class="mute">Average order</div><div class="num">${peso(s.os.length?s.rev/s.os.length:0)}</div></div>
    <div class="kpi"><div class="mute">Gross margin</div><div class="num">${gm.toFixed(0)}%</div></div><div class="kpi"><div class="mute">${be===null?'Profit per cup':'Break-even'}</div><div class="num">${be===null?peso(perCup):be+' cups'}</div></div></div>
    <div class="grid2"><div class="panel"><h3>Where the money went</h3>${bars([['Sales',s.rev,'ok'],['Ingredients',-s.cogs],['Event fees',-s.fees],['Expenses',-s.exp],['Net profit',s.net,s.net<0?'neg':'ok']],v=>(v<0?'−':'')+peso(Math.abs(v)))}
-     ${s.disc?`<div class="small mute">Includes ${peso(s.disc)} in discounts.</div>`:''}${s.voids?`<div class="small mute">${s.voids} voided order${s.voids>1?'s':''} left out.</div>`:''}</div>
+     ${s.disc?`<div class="small mute">Includes ${peso(s.disc)} in discounts.</div>`:''}${s.staffN?`<div class="small mute">${s.staffN} staff drink${s.staffN>1?'s':''} (cost ${peso(s.staffCost)}) not counted as sales.</div>`:''}${s.voids?`<div class="small mute">${s.voids} voided order${s.voids>1?'s':''} left out.</div>`:''}</div>
    <div class="panel"><h3>Best sellers</h3>${top.length?bars(top.map(([k,v])=>[k,v.q]),v=>v+' sold'):'<div class="mute">No sales yet.</div>'}</div>
    <div class="panel"><h3>Payments</h3>${bars(Object.entries(s.pays),peso)}</div>
    ${(()=>{const tc=s.os.filter(o=>o.pay===LATER||(o.split&&o.split[LATER]));if(!tc.length)return'';return `<div class="panel"><h3>To collect</h3><div class="small mute" style="margin-bottom:8px">Orders someone will pay later. Mark them paid in Queue.</div>${tc.map(o=>`<div class="kv"><span><b>${ocode(o)}</b> ${esc(o.payer||'')}</span><b>${peso(o.split?o.split[LATER]:o.total)}</b></div>`).join('')}</div>`})()}
@@ -1482,6 +1488,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='eqInfo')eqInfoForm();
   else if(d.act==='eqInfoSave'){const ev=eqEv();const g=id=>$(id).value.trim();put('events',{...ev,eqInfo:{biz:g('#q_biz'),contact:g('#q_ct'),phone:g('#q_ph'),vehicle:g('#q_veh'),staff:g('#q_staff')}});close();toast('Details saved')}
   else if(d.act==='eqSheet')eqSheet();
+  else if(d.recv){const e=S.events.find(x=>x.id===d.recv);const st=stats(e.id);const nm=Object.keys(st.pays).filter(m=>m!=='Cash'&&m!==LATER);const rv=e.recv||{};
+    modal(`<h3>What came in</h3><div class="mute small">From the GCash and BPI apps, for this pop-up only.</div>${nm.map(m=>`<label>${esc(m)} ₱ <span class="mute small">(app says ${peso(st.pays[m])})</span><input type="number" inputmode="decimal" step="any" data-rv="${esc(m)}" value="${rv[m]??''}"></label>`).join('')}<div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saverecv="${e.id}">Save</button></div>`)}
+  else if(d.saverecv){const e=S.events.find(x=>x.id===d.saverecv);const rv={};document.querySelectorAll('[data-rv]').forEach(i=>{if(i.value!=='')rv[i.dataset.rv]=n(i.value)});put('events',{...e,recv:rv});close();toast('Saved')}
   else if(d.slpay){slPayF=d.slpay;renderSales()}
   else if(d.setpay){const o=S.orders.find(x=>x.id===d.setpay);if(!o)return;const pp=Object.fromEntries(payParts(o));
     modal(`<h3>Edit order ${ocode(o)}</h3><div class="row2"><label>Name<input id="sp_cust" value="${esc(o.cust||'')}"></label><label>Note<input id="sp_note" value="${esc(o.note||'')}"></label></div><h3 style="margin-top:8px">Payment</h3><div class="mute">Total ${peso(o.total)}. Split it if they paid with two methods.</div>${[...PAYS(),LATER].map(m=>`<label>${esc(m)} ₱<input type="number" inputmode="decimal" min="0" step="any" data-payamt="${esc(m)}" value="${pp[m]||''}"></label>`).join('')}<label>Who will pay later<input id="sp_payer" value="${esc(o.payer||'')}" placeholder="Sonnet"></label><label>Reference no. (GCash or BPI)<input id="sp_ref" value="${esc(o.ref||'')}" autocapitalize="characters"></label><div class="small" id="sp_sum"></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-savepay="${o.id}">Save</button></div>`);
@@ -1528,14 +1537,14 @@ function renderSales(){const sel=$('#slEv');if(!sel)return;const ev=curEv();if(s
   const k=S.events.map(e=>e.id+e.name).join();if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML='<option value="all">All pop-ups</option>'+[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}sel.value=slEv;
   const q=($('#slQ').value||'').trim().toLowerCase();
   const all=S.orders.filter(o=>slEv==='all'||o.event===slEv).sort((a,b)=>a.ts-b.ts);
-  const ok=all.filter(live);const tot=sum(ok,o=>o.total),cups=sum(ok,o=>sum((o.lines||[]).filter(l=>l.cup!==false),l=>n(l.qty)));
+  const ok=all.filter(o=>live(o)&&!o.staff);const tot=sum(ok,o=>o.total),cups=sum(ok,o=>sum((o.lines||[]).filter(l=>l.cup!==false),l=>n(l.qty)));
   const pays={};for(const o of ok)for(const [m,v] of payParts(o))pays[m]=(pays[m]||0)+v;
   const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
   $('#slSum').innerHTML=kk('Sales',peso(tot),ok.length+' orders')+kk('Cups',cups.toLocaleString(),ok.length?'about '+(cups/ok.length).toFixed(1)+' per order':'')+kk('Average order',peso(ok.length?tot/ok.length:0))+kk('To collect',peso(pays[LATER]||0),'Pay later');
   $('#slPay').innerHTML=['All',...Object.keys(pays)].map(m=>`<button class="chip ${slPayF===m?'on':''}" data-slpay="${esc(m)}">${esc(m)}${m==='All'?'':' '+peso(pays[m]).replace('.00','')}</button>`).join('');
   let run=0;const rows=all.map(o=>{if(live(o))run+=n(o.total);return{o,run}});
   const shown=rows.filter(({o})=>(slPayF==='All'||payParts(o).some(p=>p[0]===slPayF))&&(!q||[ocode(o),o.cust,o.payer,o.ref,...(o.lines||[]).map(l=>l.name)].join(' ').toLowerCase().includes(q))).reverse();
-  $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw"><b>${new Date(o.ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit'})}</b><div class="small mute">${new Date(o.ts).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div></td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
+  $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw"><b>${new Date(o.ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit'})}</b><div class="small mute">${new Date(o.ts).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div></td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.staff?`<div class="small mute">Staff drink, not a sale</div>`:''}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
 }
 
 
@@ -1555,7 +1564,7 @@ async function osPdf(el,ev,label){const btn=el.querySelector('[data-ospdf]');con
   btn.textContent=t0;btn.disabled=false}
 /* ---------- organizer summary: clean sheet to share as proof ---------- */
 function orgSummary(){const evId=slEv&&slEv!=='all'?slEv:(curEv()||{}).id;const ev=S.events.find(e=>e.id===evId);if(!ev){toast('Pick a pop-up first');return}
-  const os=S.orders.filter(o=>o.event===evId&&live(o)).sort((a,b)=>a.ts-b.ts);
+  const os=S.orders.filter(o=>o.event===evId&&live(o)&&!o.staff).sort((a,b)=>a.ts-b.ts);
   const cupsOf=o=>sum((o.lines||[]).filter(l=>l.cup!==false),l=>n(l.qty));
   const cups=sum(os,cupsOf),tot=sum(os,o=>o.total),cf=cupFee(ev),fee=cups*n(cf.fixed);
   const tab=os.filter(o=>o.pay===LATER||(o.split&&o.split[LATER])),tabAmt=sum(tab,o=>o.split?n(o.split[LATER]):n(o.total));
@@ -1697,7 +1706,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213c';
+var BUILD='b20261213d';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
