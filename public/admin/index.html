@@ -872,6 +872,16 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .ossheet.wide{padding:36px 40px!important}.ossheet.wide .oskpi{grid-template-columns:repeat(3,1fr)!important}.ossheet.wide .oskpi div:last-child{grid-column:auto!important}.ossheet.wide .oshead img{width:120px!important}.ossheet.wide table{font-size:14px!important}
 
 .floatnag{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:2px dashed var(--ink);border-radius:10px;background:#fff6ec;font-weight:700;font-size:14px}.floatnag[hidden]{display:none}
+
+.eqfacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+.eqfacts div{display:flex;flex-direction:column;gap:2px;min-width:0}.eqfacts span,.eqline>span{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666}
+.eqfacts b{font-size:16px;overflow-wrap:anywhere}.eqfacts em,.eqline em{font-style:normal;font-weight:700;color:var(--bad)}
+.eqline{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.eqline b{font-size:16px}.chips2{display:flex;flex-wrap:wrap;gap:8px}.pill{display:inline-flex;align-items:center;min-height:34px;padding:4px 14px;border:2px solid var(--ink);border-radius:999px;background:#fffdf8;font-weight:700;font-size:15px}
+.fsec{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin:6px 0 -4px}
+.row3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.strow{display:flex;gap:8px;margin-bottom:8px}.strow input{flex:1}.strow .x{width:44px;min-height:44px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:20px;font-weight:700;cursor:pointer}
+@media(max-width:600px){.eqfacts{grid-template-columns:1fr 1fr}.eqfacts div:first-child{grid-column:1/-1}.eqline{grid-template-columns:1fr;gap:6px}.row3{grid-template-columns:1fr 1fr}.row3 label:first-child{grid-column:1/-1}}
 </style>
 <script>
 {
@@ -1486,7 +1496,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.eqcopy){const src=S.events.find(e=>e.id===d.eqcopy),ev=eqEv();if(src&&ev){put('events',{...ev,equip:eqItems(src).map(x=>({...x,id:uid()})),eqInfo:{...(src.eqInfo||{})}});close();toast('Copied from '+src.name)}}
   else if(d.act==='eqClear'){const ev=eqEv();if(ev)confirmBox('Clear the equipment list for this pop-up?','Clear list',()=>put('events',{...ev,equip:[]}))}
   else if(d.act==='eqInfo')eqInfoForm();
-  else if(d.act==='eqInfoSave'){const ev=eqEv();const g=id=>$(id).value.trim();put('events',{...ev,eqInfo:{biz:g('#q_biz'),contact:g('#q_ct'),phone:g('#q_ph'),vehicle:g('#q_veh'),staff:g('#q_staff')}});close();toast('Details saved')}
+  else if(d.act==='eqInfoSave'){const ev=eqEv();const g=id=>$(id).value.trim();put('events',{...ev,eqInfo:{biz:g('#q_biz'),contact:g('#q_ct'),phone:g('#q_ph'),vehicle:[g('#q_car'),g('#q_col'),g('#q_plate').toUpperCase()].filter(Boolean).join(', '),staff:[...document.querySelectorAll('.q_st')].map(i=>i.value.trim()).filter(Boolean).join(', ')}});close();toast('Details saved')}
   else if(d.act==='eqSheet')eqSheet();
   else if(d.recv){const e=S.events.find(x=>x.id===d.recv);const st=stats(e.id);const nm=Object.keys(st.pays).filter(m=>m!=='Cash'&&m!==LATER);const rv=e.recv||{};
     modal(`<h3>What came in</h3><div class="mute small">From the GCash and BPI apps, for this pop-up only.</div>${nm.map(m=>`<label>${esc(m)} ₱ <span class="mute small">(app says ${peso(st.pays[m])})</span><input type="number" inputmode="decimal" step="any" data-rv="${esc(m)}" value="${rv[m]??''}"></label>`).join('')}<div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saverecv="${e.id}">Save</button></div>`)}
@@ -1603,10 +1613,7 @@ var EQ_DEFAULT=[
  {cat:'Barista tools',name:'Coffee scale',qty:1,watts:'',note:'Battery'},
  {cat:'Barista tools',name:'Shakers',qty:2,watts:'',note:''},
  {cat:'Barista tools',name:'Jiggers, bar spoons and tongs',qty:1,watts:'',note:'Set'},
- {cat:'Storage and cooling',name:'Ice cooler',qty:1,watts:'',note:''},
- {cat:'Storage and cooling',name:'Milk cooler',qty:1,watts:'',note:''},
- {cat:'Storage and cooling',name:'Water container',qty:1,watts:'',note:'Safe drinking water for drinks'},
- {cat:'Storage and cooling',name:'Storage bins',qty:2,watts:'',note:''},
+ {cat:'Storage and cooling',name:'Coleman cooler',qty:1,watts:'',note:''},
  {cat:'Serving supplies',name:'Cups with lids, iced and hot',qty:1,watts:'',note:'Set'},
  {cat:'Serving supplies',name:'Straws, napkins and stickers',qty:1,watts:'',note:'Set'},
  {cat:'Cleaning and waste',name:'Trash bin with bags',qty:1,watts:'',note:''},
@@ -1618,6 +1625,8 @@ function eqPlugs(x){return n(x.watts)>0||/plugs in/i.test(x.note||'')}
 function eqCatsOf(list){const c=[...EQ_CATS];for(const x of list)if(x.cat&&!c.includes(x.cat))c.push(x.cat);return c}
 function eqGroups(list){return eqCatsOf(list).map(c=>[c,list.filter(x=>(x.cat||'Other')===c)]).filter(g=>g[1].length)}
 function eqLoad(list){return sum(list,x=>n(x.watts)*Math.max(1,n(x.qty)))}
+function staffList(s){return String(s||'').split(/\s*[,\n]\s*/).map(x=>x.trim()).filter(Boolean)}
+function vehParts(v){const p=String(v||'').split(/\s*,\s*/);return{car:p[0]||'',color:p[1]||'',plate:p.slice(2).join(', ')}}
 function eqInfoOf(ev){const i=(ev&&ev.eqInfo)||{};return{biz:i.biz||'Stoked Coffee',contact:i.contact||'',phone:i.phone||'',vehicle:i.vehicle||'',staff:i.staff||''}}
 function renderEquip(){const sel=$('#eqEv');if(!sel)return;const ev=eqEv();
   const k=S.events.map(e=>e.id+e.name).join();if(sel.dataset.k!==k){sel.dataset.k=k;sel.innerHTML=[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('')}
@@ -1627,7 +1636,9 @@ function renderEquip(){const sel=$('#eqEv');if(!sel)return;const ev=eqEv();
   const kk=(l,v,x)=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
   $('#eqSum').innerHTML=list.length?kk('Items',list.length,sum(list,x=>Math.max(1,n(x.qty)))+' pieces')+kk('Plugs in',plug.length,noW?`<span style="color:var(--bad);font-weight:700">${noW} still need watts</span>`:'All have watts')+kk('Total power',load?load.toLocaleString()+' W':'0 W',load?'About '+(load/220).toFixed(1)+' amps at 220V':'Add watts from each appliance sticker'):'';
   const inf=eqInfoOf(ev),row=(l,v)=>`<div class="kv"><span class="mute">${l}</span><b>${v?esc(v):'<span style="color:var(--bad)">Add</span>'}</b></div>`;
-  $('#eqInfo').innerHTML=`<div class="ph"><b>Details for the organizer</b><button class="btn sm" data-act="eqInfo">Edit details</button></div><div class="kvs">${row('Business',inf.biz)}${row('Contact person',inf.contact)}${row('Phone',inf.phone)}${row('Vehicle',inf.vehicle)}${row('Staff',inf.staff)}</div>`;
+  $('#eqInfo').innerHTML=`<div class="ph"><b>Details for the organizer</b><button class="btn sm" data-act="eqInfo">Edit details</button></div><div class="eqfacts">${[['Business',inf.biz],['Contact person',inf.contact],['Phone',inf.phone]].map(([l,v])=>`<div><span>${l}</span><b>${v?esc(v):'<em>Add</em>'}</b></div>`).join('')}</div>
+  <div class="eqline"><span>Vehicle</span>${inf.vehicle?`<b>${esc(inf.vehicle)}</b>`:'<em>Add the car</em>'}</div>
+  <div class="eqline"><span>Staff</span>${staffList(inf.staff).length?`<div class="chips2">${staffList(inf.staff).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</div>`:'<em>Add staff</em>'}</div>`;
   if(!list.length){$('#eqList').innerHTML=`<div class="panel eqempty"><b>No equipment for ${esc(ev.name)} yet.</b><div class="small mute">Start from the Stoked list and edit it, or copy a list from another pop-up.</div><div class="acts"><button class="btn pri" data-act="eqDefault">Start from Stoked list</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}</div></div>`;return}
   $('#eqList').innerHTML=eqGroups(list).map(([c,xs])=>`<div class="panel ckgrp"><h3>${esc(c)}</h3>${xs.map(x=>`<button class="ckrow eqrow" data-eq="${esc(x.id)}"><span class="eqn"><span>${esc(x.name)}</span>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="eqm">${eqPlugs(x)?`<span class="eqw ${n(x.watts)>0?'':'need'}">${n(x.watts)>0?n(x.watts).toLocaleString()+' W':'Add watts'}</span>`:''}<span>×${Math.max(1,n(x.qty))}</span></span></button>`).join('')}</div>`).join('')+`<div class="panel eqempty"><div class="acts"><button class="btn" data-act="eqAdd">Add item</button>${S.events.some(e=>e.id!==ev.id&&eqItems(e).length)?'<button class="btn" data-act="eqCopy">Copy from another pop-up</button>':''}<button class="btn ghost" data-act="eqClear">Clear list</button></div></div>`}
 function eqForm(x){const ev=eqEv();x=x||{id:uid(),name:'',cat:'Booth and furniture',qty:1,watts:'',note:''};const ex=eqItems(ev).some(y=>y.id===x.id);
@@ -1644,9 +1655,11 @@ function eqCopyForm(){const ev=eqEv(),srcs=S.events.filter(e=>e.id!==ev.id&&eqIt
 function eqInfoForm(){const ev=eqEv();if(!ev)return;const i=eqInfoOf(ev);
   modal(`<h3>Details for the organizer</h3><div class="small mute">Shown on the PDF for ${esc(ev.name)}.</div><label>Business name<input id="q_biz" value="${esc(i.biz)}"></label>
   <div class="row2"><label>Contact person<input id="q_ct" value="${esc(i.contact)}" placeholder="Maerianne Rose Lolo"></label><label>Phone<input id="q_ph" value="${esc(i.phone)}" inputmode="tel" placeholder="0921 299 6954"></label></div>
-  <label>Vehicle (brand, model, color, plate)<input id="q_veh" value="${esc(i.vehicle)}" placeholder="Toyota Vios, black, NHQ 3892"></label>
-  <label>Staff names<input id="q_staff" value="${esc(i.staff)}" placeholder="Separate with commas"></label>
-  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="eqInfoSave">Save</button></div>`)}
+  <div class="fsec">Vehicle</div><div class="row3"><label>Brand and model<input id="q_car" value="${esc(vehParts(i.vehicle).car)}" placeholder="Toyota Vios"></label><label>Color<input id="q_col" value="${esc(vehParts(i.vehicle).color)}" placeholder="Black"></label><label>Plate no.<input id="q_plate" value="${esc(vehParts(i.vehicle).plate)}" autocapitalize="characters" placeholder="ABC 1234"></label></div>
+  <div class="fsec">Staff</div><div id="q_staffl">${(staffList(i.staff).length?staffList(i.staff):['']).map(x=>`<div class="strow"><input class="q_st" value="${esc(x)}" placeholder="Full name" autocapitalize="words"><button type="button" class="x" aria-label="Remove">×</button></div>`).join('')}</div><button type="button" class="btn sm" id="q_stadd">+ Add staff</button>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="eqInfoSave">Save</button></div>`);
+  const L=$('#q_staffl');$('#q_stadd').onclick=()=>{const r=document.createElement('div');r.className='strow';r.innerHTML='<input class="q_st" placeholder="Full name" autocapitalize="words"><button type="button" class="x" aria-label="Remove">×</button>';L.appendChild(r);r.querySelector('input').focus()};
+  L.onclick=e=>{const b=e.target.closest('.x');if(b){const rows=L.querySelectorAll('.strow');if(rows.length>1)b.parentElement.remove();else b.parentElement.querySelector('input').value=''}}}
 function eqSheet(){const ev=eqEv();if(!ev){toast('Pick a pop-up first');return}const list=eqItems(ev);if(!list.length){toast('Add equipment first');return}
   const inf=eqInfoOf(ev),load=eqLoad(list),plug=list.filter(eqPlugs);
   const el=document.createElement('div');el.id='orgsum';
@@ -1706,7 +1719,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261213d';
+var BUILD='b20261213e';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
