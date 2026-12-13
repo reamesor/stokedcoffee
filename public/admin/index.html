@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:20 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 9:00 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -677,6 +677,10 @@ body[data-view=agent] .orb{display:none!important}
 .ckgrp h3{margin:0 0 6px}
 .ckrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 2px;border:0;border-bottom:1px solid var(--hair,#1112);background:none;text-align:left;font:600 15px Archivo,sans-serif;color:var(--ink);cursor:pointer}
 .ckrow:last-child{border-bottom:0}
+.evst{flex:none;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:2px solid var(--ink);background:#fffdf8;white-space:nowrap}
+.evst.open{background:var(--good);color:#fff;border-color:var(--good)}.evst.done{background:var(--ink);color:var(--bg)}.evst.upcoming{background:var(--heavy),var(--or);background-blend-mode:multiply}
+.evseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}.evseg button{min-height:44px;padding:4px 6px;border-radius:10px;border:2px solid var(--ink);background:#fffdf8;font:700 13px/1.15 Archivo,sans-serif;color:var(--ink);cursor:pointer}
+.evseg button.on{background:var(--ink);color:var(--bg)}
 .ckbox{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:900;background:#fffdf8}
 .ckrow.on .ckbox{background:var(--heavy),var(--or);background-blend-mode:multiply}
 .ckrow.on span:last-child{color:var(--mute);text-decoration:line-through}
@@ -1296,12 +1300,15 @@ function expForm(x){x=x||{id:uid(),date:today(),cat:'Ice',desc:'',amount:'',even
 }
 
 /* ---------- events ---------- */
+var EV_ST={upcoming:'Not yet open',open:'Open now',done:'Done and closed'};
+function evStatus(e){if(e.status&&EV_ST[e.status])return e.status;if(e.closed)return'done';const t=today();if(!e.date)return'upcoming';return e.date<t?'done':e.date===t?'open':'upcoming'}
 function renderEvents(){const cur=setg().currentEvent;const es=[...S.events].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   $('#evCards').innerHTML=es.map(e=>{const st=stats(e.id);return `<div class="panel" style="${e.id===cur?'outline:2.5px solid var(--or)':''}">
-   <div class="tot"><h3 style="margin:0">${esc(e.name)}</h3>${e.id===cur?'<span class="small" style="color:var(--or2);font-weight:700">Current</span>':''}</div>
+   <div class="tot"><h3 style="margin:0">${esc(e.name)}</h3><span class="evst ${evStatus(e)}">${EV_ST[evStatus(e)]}${e.id===cur?', current':''}</span></div>
    <div class="mute small" style="margin-bottom:8px">${e.date?fmtD(e.date):'Date not set'}${e.loc?', '+esc(e.loc):''}</div>
    <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>
    ${goalOf(e)?`<div class="kv"><span>Cup target</span><b>${st.cups} of ${goalText(goalOf(e))}</b></div>`:''}<div class="kv"><span>Agreement</span><span style="text-align:right">${esc(termsText(e))}</span></div>${e.agreement?`<div class="small mute" style="padding:6px 0">${esc(e.agreement)}</div>`:""}
+   <div class="evseg" role="group" aria-label="Status of ${esc(e.name)}">${Object.entries(EV_ST).map(([k,v])=>`<button class="${evStatus(e)===k?'on':''}" data-evst="${e.id}:${k}" aria-pressed="${evStatus(e)===k}">${v}</button>`).join('')}</div>
    <div class="kv"><span>On the website</span><b>${setg().publicEvent===e.id?(e.date?'Yes, this is the next drop':'Yes, but set a date'):'No'}</b></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${e.id!==cur?`<button class="btn" data-setcur="${e.id}">Set as current</button>`:''}${setg().publicEvent!==e.id?`<button class="btn" data-setpub="${e.id}">Show on website</button>`:''}<button class="btn pri" data-evdetail="${e.id}">Open costs</button><button class="btn" data-edit-ev="${e.id}">Edit and cash count</button><button class="btn ghost" data-rep="${e.id}">Report</button></div></div>`}).join('')||'<div class="panel">No pop-ups yet. Add your first one.</div>';
 }
@@ -1490,6 +1497,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
   else if(d.act==='orgSum'){orgSummary()}
+  else if(d.evst){const [id,st]=d.evst.split(':');const e=S.events.find(x=>x.id===id);if(e&&EV_ST[st]){put('events',{...e,status:st,closed:st==='done'});toast(e.name+': '+EV_ST[st])}}
   else if(d.act==='eqAdd'){if(!eqEv()){toast('Add a pop-up first');return}eqForm()}
   else if(d.eq){const it=eqItems(eqEv()).find(x=>x.id===d.eq);if(it)eqForm(it)}
   else if(d.eqsave){eqSave(d.eqsave)}
