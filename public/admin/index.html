@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 12, 8:45 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 13, 8:15 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -207,7 +207,7 @@ If several drinks use it, this shows the one that runs out first." aria-label="H
 .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
 </style>
 <section class="view" id="v-sales">
-  <div class="head"><div><h2>Sales</h2><div class="mute">Every order, newest first. Tap Edit to fix one.</div></div><div class="slbar"><input id="slQ" type="search" placeholder="Search name, code or drink" autocomplete="off"><select id="slEv" aria-label="Pop-up"></select></div></div>
+  <div class="head"><div><h2>Sales</h2><div class="mute">Every order, newest first. Tap Edit to fix one.</div></div><div class="slbar"><button class="btn" data-act="orgSum">Summary for organizer</button><input id="slQ" type="search" placeholder="Search name, code or drink" autocomplete="off"><select id="slEv" aria-label="Pop-up"></select></div></div>
   <div class="kpis" id="slSum"></div>
   <div class="chips" id="slPay" style="margin:4px 0 12px"></div>
   <div class="scroll"><table class="stack sltbl"><thead><tr><th>Cup</th><th>Bought</th><th>Name</th><th>Drinks</th><th>Payment</th><th class="r">Total</th><th class="r">Running</th><th></th></tr></thead><tbody id="slRows"></tbody></table></div>
@@ -844,6 +844,18 @@ input,select,textarea{font-size:16px!important}
 .notes>.panel{padding:16px 18px}
 /* installed app: solid strip behind the status bar so content does not show through */
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#f2eee3;z-index:200;pointer-events:none}
+
+#orgsum{position:fixed;inset:0;z-index:500;background:#e9e4d6;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
+.osbar{display:flex;gap:10px;justify-content:flex-end;max-width:820px;margin:0 auto 12px}
+.ossheet{max-width:820px;margin:0 auto;background:#fff;color:#111;padding:36px 40px;border-radius:12px;font:15px/1.45 Archivo,sans-serif}
+.oshead{display:flex;gap:20px;align-items:center;border-bottom:2px solid #111;padding-bottom:18px;margin-bottom:18px}.oshead img{width:120px;height:auto}
+.oshead h1{font:400 30px 'Bagel Fat One',cursive;margin:0 0 4px}.ossheet .mute{color:#666}
+.oskpi{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}.oskpi div{border:2px solid #111;border-radius:10px;padding:12px 14px}.oskpi span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555}.oskpi b{font:400 26px 'Bagel Fat One',cursive}
+.ossheet table{width:100%;border-collapse:collapse;font-size:14px}.ossheet th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding:8px 6px}.ossheet td{padding:8px 6px;border-bottom:1px solid #ddd;vertical-align:top}.ossheet tfoot td{border-top:2px solid #111;border-bottom:0}.ossheet .r{text-align:right}.ossheet .nw{white-space:nowrap}
+.osacct{margin-top:22px;border:2px solid #111;border-radius:10px;padding:14px 18px}.osacct h2{font:400 20px 'Bagel Fat One',cursive;margin:0 0 8px}.osacct .kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.osacct .kv.tot{border-top:2px solid #111;margin-top:6px;padding-top:10px;font-size:17px}
+.osfoot{margin-top:20px;font-size:12px;color:#777;text-align:center}
+@media(max-width:600px){.ossheet{padding:20px 16px}.oskpi b{font-size:20px}.oskpi{grid-template-columns:1fr 1fr}.oskpi div:last-child{grid-column:1/-1}.ossheet table{font-size:13px}.oshead img{width:80px}}
+@media print{body.osopen>*:not(#orgsum){display:none!important}#orgsum{position:static;background:#fff;padding:0;overflow:visible}.osbar{display:none}.ossheet{max-width:none;padding:0;border-radius:0}body::before{display:none}}
 </style>
 <script>
 {
@@ -1445,6 +1457,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='ckReset'){const ev=curEv();if(ev)confirmBox('Untick everything for this pop-up?','Untick all',()=>put('events',{...ev,check:{}}))}
   else if(d.act==='ckEdit')modal(`<h3>Edit checklist</h3><div class="small mute">One item per line. Start a line with # to make a section, like "# Coffee equipment".</div><textarea id="ck_txt" rows="16">${esc(ckList().join('\n'))}</textarea><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="ckSave">Save list</button></div>`);
   else if(d.act==='ckSave'){const L=$('#ck_txt').value.split('\n').map(x=>x.trim()).filter(Boolean);put('settings',{...setg(),id:'main',checklist:L});close();toast('Checklist saved')}
+  else if(d.act==='orgSum'){orgSummary()}
   else if(d.slpay){slPayF=d.slpay;renderSales()}
   else if(d.setpay){const o=S.orders.find(x=>x.id===d.setpay);if(!o)return;const pp=Object.fromEntries(payParts(o));
     modal(`<h3>Edit order ${ocode(o)}</h3><div class="row2"><label>Name<input id="sp_cust" value="${esc(o.cust||'')}"></label><label>Note<input id="sp_note" value="${esc(o.note||'')}"></label></div><h3 style="margin-top:8px">Payment</h3><div class="mute">Total ${peso(o.total)}. Split it if they paid with two methods.</div>${[...PAYS(),LATER].map(m=>`<label>${esc(m)} ₱<input type="number" inputmode="decimal" min="0" step="any" data-payamt="${esc(m)}" value="${pp[m]||''}"></label>`).join('')}<label>Who will pay later<input id="sp_payer" value="${esc(o.payer||'')}" placeholder="Sonnet"></label><label>Reference no. (GCash or BPI)<input id="sp_ref" value="${esc(o.ref||'')}" autocapitalize="characters"></label><div class="small" id="sp_sum"></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-savepay="${o.id}">Save</button></div>`);
@@ -1500,6 +1513,29 @@ function renderSales(){const sel=$('#slEv');if(!sel)return;const ev=curEv();if(s
   const shown=rows.filter(({o})=>(slPayF==='All'||payParts(o).some(p=>p[0]===slPayF))&&(!q||[ocode(o),o.cust,o.payer,o.ref,...(o.lines||[]).map(l=>l.name)].join(' ').toLowerCase().includes(q))).reverse();
   $('#slRows').innerHTML=shown.length?shown.map(({o,run})=>`<tr class="${live(o)?'':'voidrow'}"><td><b class="slcode">${ocode(o)}</b></td><td class="nw"><b>${new Date(o.ts).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit',second:'2-digit'})}</b><div class="small mute">${new Date(o.ts).toLocaleDateString('en-PH',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</div></td><td>${esc(o.cust||'')}</td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td>${esc(payText(o))}${o.pay===LATER?`<div class="small" style="color:var(--bad);font-weight:700">To collect${o.payer?' from '+esc(o.payer):''}</div>`:''}${live(o)?'':'<div class="small" style="color:var(--bad)">Void</div>'}</td><td class="r nw"><b>${peso(o.total)}</b></td><td class="r nw mute">${peso(run)}</td><td class="r"><button class="lnkbtn" data-setpay="${o.id}">Edit</button></td></tr>`).join(''):`<tr><td colspan="8" class="mute">No orders yet.</td></tr>`;
 }
+
+/* ---------- organizer summary: clean sheet to share as proof ---------- */
+function orgSummary(){const evId=slEv&&slEv!=='all'?slEv:(curEv()||{}).id;const ev=S.events.find(e=>e.id===evId);if(!ev){toast('Pick a pop-up first');return}
+  const os=S.orders.filter(o=>o.event===evId&&live(o)).sort((a,b)=>a.ts-b.ts);
+  const cupsOf=o=>sum((o.lines||[]).filter(l=>l.cup!==false),l=>n(l.qty));
+  const cups=sum(os,cupsOf),tot=sum(os,o=>o.total),cf=cupFee(ev),fee=cups*n(cf.fixed);
+  const tab=os.filter(o=>o.pay===LATER||(o.split&&o.split[LATER])),tabAmt=sum(tab,o=>o.split?n(o.split[LATER]):n(o.total));
+  const dt=t=>new Date(t).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}),tm=t=>new Date(t).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+  const first=os[0],last=os[os.length-1];
+  const el=document.createElement('div');el.id='orgsum';
+  el.innerHTML=`<div class="osbar"><button class="btn" data-osclose>Close</button><button class="btn pri" data-osprint>Save as PDF or print</button></div>
+  <div class="ossheet"><div class="oshead"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee"><div><h1>Sales summary</h1><div>${esc(ev.name)}</div><div class="mute">${ev.date?fmtD(ev.date):dt(first?first.ts:Date.now())}</div>${first?`<div class="mute">First order ${dt(first.ts)}, ${tm(first.ts)}. Last order ${dt(last.ts)}, ${tm(last.ts)}.</div>`:''}<div></div></div></div>
+  <div class="oskpi"><div><span>Orders</span><b>${os.length}</b></div><div><span>Cups sold</span><b>${cups}</b></div><div><span>Total sales</span><b>${peso(tot)}</b></div></div>
+  <table><thead><tr><th>Cup</th><th>Date and time</th><th>Drinks</th><th class="r">Cups</th><th class="r">Amount</th></tr></thead><tbody>${os.map(o=>`<tr><td><b>${ocode(o)}</b></td><td class="nw">${dt(o.ts)}<div class="mute">${tm(o.ts)}</div></td><td>${(o.lines||[]).map(l=>`${l.qty}× ${esc(l.name)}`).join('<br>')}</td><td class="r">${cupsOf(o)}</td><td class="r nw">${peso(o.total)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="3"><b>Total</b></td><td class="r"><b>${cups}</b></td><td class="r nw"><b>${peso(tot)}</b></td></tr></tfoot></table>
+  ${n(cf.fixed)||tabAmt?`<div class="osacct"><h2>Our agreement</h2>
+  ${n(cf.fixed)?`<div class="kv"><span>${cups} cups × ${peso(cf.fixed)} per cup to organizer</span><b>${peso(fee)}</b></div>`:''}
+  ${tabAmt?`<div class="kv"><span>Orders on your tab (${tab.map(ocode).join(', ')})</span><b>${peso(tabAmt)}</b></div>`:''}
+  ${n(cf.fixed)&&tabAmt?`<div class="kv tot"><span>${tabAmt>=fee?'Remaining balance for you to pay':'Balance we will pay you'}</span><b>${peso(Math.abs(tabAmt-fee))}</b></div>`:''}</div>`:''}
+  <div class="osfoot">Stoked Coffee, made ${dt(Date.now())} ${tm(Date.now())}</div></div>`;
+  document.body.appendChild(el);document.body.classList.add('osopen');
+  el.addEventListener('click',e=>{if(e.target.closest('[data-osclose]')){el.remove();document.body.classList.remove('osopen')}else if(e.target.closest('[data-osprint]'))window.print()});
+}
 /* ---------- pop-up checklist ---------- */
 var CK_DEFAULT=['# Coffee equipment','Espresso machine cleaned and tested','Grinder','Espresso beans','Tamper, scale and milk pitchers','Water for the machine','Extension cord and power strip','# Drink supplies','Fresh milk','Oatside oat milk','Condensed milk','Butterscotch sauce, honey, cinnamon','Orange juice and tonic water','Whip cream and muscovado','Ice and cooler','Iced cups with lids','Hot cups with lids','Straws and stickers','# Cart and booth','Cart or table','Canopy or shade','Stoked signage and menu board','Trash bags','Cloths, wipes and sanitizer','Tissues','# Selling','iPad charged, Stoked app open','Power bank and chargers','Cash float and coins','GCash and BPI QR codes'];
 function ckList(){return listOf(setg().checklist,CK_DEFAULT)}
@@ -1546,7 +1582,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261212k';
+var BUILD='b20261213a';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
