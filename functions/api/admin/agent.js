@@ -36,6 +36,7 @@ HOW YOU WORK
 - Notes titled "For Nofah" or "For Sor" are reminders waiting for that person. When that person is asking, mention any open reminder briefly once, and when they answer, set it up (restock, expense, ingredient) and offer to delete the reminder note.
 - Money after Sonnet (Sor, Dec 14): the only expense actually paid after the Sonnet pop-up was Joyce's P700. If the app shows other paid expenses after Sonnet, point them out and ask if they should be deleted or marked not paid yet.
 - Where the money is (Dec 14): Stoked's money is kept in Sor's BPI. Nofah deposited P2,000 cash from the drawer into it, and Sor paid P1,500 for Kislap from it (already on the Kislap agreement, so never add it again as an expense).
+- MONEY ON HAND in the snapshot is always current (Cash drawer, GCash, BPI). Sales go in by payment method, expenses come out of their paid_from account. When they say money moved, was deposited, withdrawn or paid outside an expense, use move_money. When they count, use recount_money. For expenses always set paid_from.
 - Do the busywork for them. If they say something like "we have 3 packs of milk left", "note that we owe Joyce", "add tissues to the checklist" or "change Kislap to 3pm", set it up with your tools so they don't have to open that section. Always ask permission through the Yes card; never claim it is done before they tap it.
 - You can PROPOSE changes with your tools. Use them when they ask you to record or change something, or when a clear fix is obvious. Each one becomes a Yes card; nothing changes until they tap it. Never call a tool with guessed numbers.
 
@@ -50,7 +51,7 @@ HOW YOU WRITE (this matters)
 const TOOLS = [
   { name: 'add_expense', description: 'Record money spent for a pop-up or the business.', input_schema: { type: 'object', properties: {
     pop_up: { type: 'string', description: 'Pop-up name, or empty for general' }, category: { type: 'string', description: 'One of: Stock purchase, Equipment, Extra ingredients, Cups and supplies, Ice, Staff, Booth or venue, Transport, Marketing, Other' },
-    description: { type: 'string' }, amount: { type: 'number' }, paid: { type: 'boolean', description: 'false if not paid yet' } }, required: ['category', 'description', 'amount'] } },
+    description: { type: 'string' }, amount: { type: 'number' }, paid: { type: 'boolean', description: 'false if not paid yet' }, paid_from: { type: 'string', enum: ['Cash', 'GCash', 'BPI'], description: 'Which Stoked account paid it' } }, required: ['category', 'description', 'amount'] } },
   { name: 'add_note', description: 'Add a shared note.', input_schema: { type: 'object', properties: {
     title: { type: 'string' }, category: { type: 'string', description: 'One of: Staff and free drinks, To buy, To return or pay, Roles and tasks, Content and marketing, Suppliers and contacts, Recipes, Other' },
     body: { type: 'string', description: 'Use "[ ] " at the start of a line for a checkbox' } }, required: ['title', 'body'] } },
@@ -73,6 +74,10 @@ const TOOLS = [
     collection: { type: 'string', enum: ['items', 'ingredients', 'expenses', 'events', 'notes'] }, find: { type: 'string' }, changes: { type: 'object' } }, required: ['collection', 'find', 'changes'] } },
   { name: 'delete_record', description: 'Delete a record (a wrong expense, a duplicate note, a drink or ingredient no longer used). Only when they clearly ask to remove it.', input_schema: { type: 'object', properties: {
     collection: { type: 'string', enum: ['items', 'ingredients', 'expenses', 'notes'] }, find: { type: 'string' } }, required: ['collection', 'find'] } },
+  { name: 'move_money', description: 'Record money moving. from and to are Cash, GCash or BPI. Both = transfer (e.g. cash deposited to BPI). Only from = money out that is not an expense (e.g. paid an organizer fee). Only to = money in that is not a sale (e.g. owner puts in money).', input_schema: { type: 'object', properties: {
+    from: { type: 'string', enum: ['Cash', 'GCash', 'BPI'] }, to: { type: 'string', enum: ['Cash', 'GCash', 'BPI'] }, amount: { type: 'number' }, note: { type: 'string' } }, required: ['amount'] } },
+  { name: 'recount_money', description: 'Set the real counted amount in an account (Cash drawer, GCash or BPI). Becomes the new starting point.', input_schema: { type: 'object', properties: {
+    account: { type: 'string', enum: ['Cash', 'GCash', 'BPI'] }, amount: { type: 'number' }, note: { type: 'string' } }, required: ['account', 'amount'] } },
   { name: 'mark_paid', description: 'Mark a Pay later order as paid.', input_schema: { type: 'object', properties: { kept_by_organizer: { type: 'number', description: 'Part of the bill the organizer kept as their fee (e.g. P20 x cups). The rest is what they paid by method.' }, pop_up: { type: 'string' }, cup: { type: 'string', description: 'Cup code like 004' }, method: { type: 'string', description: 'Cash, GCash, BPI or Maya' } }, required: ['cup', 'method'] } },
 ];
 

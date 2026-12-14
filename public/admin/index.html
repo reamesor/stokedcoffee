@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 11:00 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 11:30 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -97,7 +97,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <section class="view" id="v-overview">
   <div class="head"><div><h2 id="ovTitle">Today</h2><div class="mute" id="ovSub"></div></div><div class="acts"><a class="btn pri" href="#register">New order</a><button class="btn" data-act="newExp">Add expense</button></div></div>
   <div class="kpis" id="ovKpis"></div>
-  <div class="panel" id="ovReady" hidden style="margin-bottom:24px"></div>
+  <div class="panel" id="ovMoney" style="margin-bottom:24px"></div><div class="panel" id="ovReady" hidden style="margin-bottom:24px"></div>
   <div class="panel" id="ovGoal" hidden style="margin-bottom:24px"></div>
   <div class="grid2" style="margin-bottom:24px"><div class="panel"><div class="ph"><h3>Smart alerts</h3><span class="small mute" id="alertCount"></span></div><div id="ovAlerts"></div></div><div class="panel"><div class="ph"><h3>Live pace</h3><span class="small mute">This pop-up</span></div><div id="ovPace"></div></div></div>
   <div class="panel aicard"><div><h3>Ask Stoked AI</h3><div class="small mute">Advice from your live numbers.</div></div><div class="acts"><button class="btn sm" data-ask="How did the current pop-up go so far?">How are we doing?</button><button class="btn sm" data-ask="What should I restock before the next pop-up?">What to restock?</button><a class="btn pri sm" href="#agent">Open chat</a></div></div>
@@ -1122,11 +1122,18 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
  #v-agent .prompts .chip{flex:none;white-space:nowrap;padding:8px 12px;font-size:13px}
 }
 @media(max-width:360px){#v-agent .agtitle b{display:none}}
+
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mtile{border:1.5px solid #1112;border-radius:14px;padding:12px 14px;background:#fffdf8;display:flex;flex-direction:column;gap:2px}
+.mtile small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#555}
+.mtile b{font:400 26px 'Bagel Fat One',cursive;white-space:nowrap}.mtile b.neg{color:var(--bad)}
+.mrow{margin-top:10px;flex-wrap:wrap}
+@media(max-width:600px){.mtiles{grid-template-columns:1fr 1fr 1fr;gap:6px}.mtile{padding:10px 8px;min-width:0}.mtile b{font-size:18px}.mtile .small{display:none}.mrow .btn{flex:1 1 auto}}
 </style>
 <script>
 {
-const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods',chats:'chats'};
-const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[],chats:[]};
+const COL={items:'items',ingredients:'ings',orders:'orders',expenses:'exps',events:'events',settings:'sets',notes:'notes',mods:'mods',chats:'chats',money:'money'};
+const S={items:[],ings:[],orders:[],exps:[],events:[],sets:[],notes:[],mods:[],chats:[],money:[]};
 const PARTNERS=['Nofah','Maerianne'];
 const EXP_CATS=['Stock purchase','Equipment','Extra ingredients','Cups and supplies','Booth or venue','Transport','Ice','Marketing','Staff','Other'];
 let loaded=false;
@@ -1262,6 +1269,7 @@ function saveChat(){chatAt=Date.now();const msgs=chat.filter(m=>!m.pending).slic
 function syncChat(force){if(chat.some(m=>m.pending))return;const d=S.chats.find(x=>x.id===chatKey());if(d&&(force||n(d.at)>chatAt)){chat=(d.msgs||[]).slice();chatAt=n(d.at);try{localStorage.setItem(AIK,JSON.stringify(chat));localStorage.setItem(AIK+'_at',chatAt)}catch(e){}return true}if(force&&!d){chat=[];chatAt=0;return true}}
 const PROMPTS=['How did the current pop-up go so far?','What should I restock before the next pop-up?','Check my menu prices and margins','Plan prep for 150 cups','Ideas to sell more cups per hour','How do we grow Stoked without losing money?'];
 function snapshot(){const ev=curEv(),L=[];const st=id=>stats(id);
+  try{const W=wallet();L.push('MONEY ON HAND NOW: '+ACCTS.map(a=>ACCTN[a]+' '+peso(W[a].bal)).join(', ')+'. Recent moves: '+S.money.slice().sort((x,y)=>n(y.ts)-n(x.ts)).slice(0,8).map(m=>m.date+' '+m.account+' '+(m.type==='count'?'counted '+peso(m.amount):peso(m.amount))+' '+(m.note||'')).join('; '))}catch(e){}
   L.push('TODAY: '+today()+(ev&&ev.date&&ev.date>today()?'. The selected pop-up has NOT started yet, it is the NEXT pop-up.':''));
   L.push('Selected (next or current) pop-up: '+(ev?`${ev.name} on ${ev.date||'date not set'} at ${ev.loc||ev.area||'location not set'}, agreement: ${termsText(ev)}${ev.agreement?' / notes: '+ev.agreement:''}, cup target ${goalOf(ev)?goalText(goalOf(ev)):'not set'}, float ₱${n(ev.float)}${ev.counted!==''&&ev.counted!=null?', cash counted ₱'+n(ev.counted):''}`:'none selected'));
   for(const e of S.events){const s=st(e.id);L.push(`Pop-up "${e.name}" (${e.date||'no date'}): ${s.os.length} orders, ${s.cups} cups, sales ₱${s.rev.toFixed(0)}, ingredients ₱${s.cogs.toFixed(0)}, fees ₱${s.fees.toFixed(0)}, expenses ₱${s.exp.toFixed(0)}, net ₱${s.net.toFixed(0)}, payments ${JSON.stringify(Object.fromEntries(Object.entries(s.pays).map(([k,v])=>[k,Math.round(v)])))}, by drink ${Object.entries(s.top).map(([k,v])=>k+' '+v.q).join(', ')||'none'}, drinks by hour ${JSON.stringify(s.hrs)}`)}
@@ -1285,6 +1293,8 @@ function recFind(col,q){const a=S[COL[col]]||[];q=String(q||'').toLowerCase().tr
 function recName(x){return x?(x.name||x.title||x.desc||'record'):''}
 function fmtVal(k,v){return /price|cost|amount|float|packCost/i.test(k)&&typeof v==='number'?peso(v):typeof v==='boolean'?(v?'yes':'no'):String(v)}
 function actLabel(a){const i=a.input||{};switch(a.tool){
+  case 'move_money':return i.from&&i.to?`Move ${peso(i.amount)} from ${ACCTN[i.from]||i.from} to ${ACCTN[i.to]||i.to}${i.note?' ('+i.note+')':''}`:i.from?`Take ${peso(i.amount)} out of ${ACCTN[i.from]||i.from}${i.note?' ('+i.note+')':''}`:`Add ${peso(i.amount)} to ${ACCTN[i.to]||i.to}${i.note?' ('+i.note+')':''}`;
+  case 'recount_money':return `Set ${ACCTN[i.account]||i.account} to ${peso(i.amount)} (recount)`;
   case 'restock':{const g=fuzzy(S.ings,i.ingredient);const add=n(i.packs)&&g?n(i.packs)*n(g.packSize):n(i.amount);return `Restock ${g?g.name:i.ingredient}: +${n(i.packs)?i.packs+' pack'+(i.packs==1?'':'s')+' ('+add+' '+(g?g.unit:'')+')':add+' '+(g?g.unit:'')}${g?', stock '+n(g.stock)+' → '+(n(g.stock)+add):''}${n(i.price_paid)?', log '+peso(i.price_paid)+' expense':''}${i.new_pack_price&&n(i.packs)&&n(i.price_paid)?', pack price '+peso(n(i.price_paid)/n(i.packs)):''}`}
   case 'edit_record':{const r=recFind(i.collection,i.find);const ch=i.changes||{};return `Edit ${RECN[i.collection]||i.collection} ${r?recName(r):i.find+' (not found)'}: ${Object.entries(ch).map(([k,v])=>`${k} ${r&&r[k]!==undefined&&r[k]!==''?fmtVal(k,r[k])+' → ':''}${fmtVal(k,v)}`).join(', ')}`}
   case 'delete_record':{const r=recFind(i.collection,i.find);return `Delete ${RECN[i.collection]||i.collection}: ${r?recName(r)+(r.amount?' '+peso(r.amount):''):i.find+' (not found)'}`}
@@ -1301,10 +1311,12 @@ function actLabel(a){const i=a.input||{};switch(a.tool){
   case 'mark_paid':return `Mark cup ${i.cup}${i.pop_up?' at '+i.pop_up:''} paid by ${i.method}${n(i.kept_by_organizer)>0?' (organizer kept '+peso(i.kept_by_organizer)+' as their fee)':''}`;
   default:return a.tool}}
 function doAct(a){const i=a.input||{};
+  if(a.tool==='move_money')return moneyMove(i.from||'',i.to||'',i.amount,i.note);
+  if(a.tool==='recount_money')return moneyCount(i.account,i.amount,i.note);
   if(a.tool==='restock'){const g=fuzzy(S.ings,i.ingredient);if(!g)return 'Ingredient not found';const add=n(i.packs)?n(i.packs)*n(g.packSize):n(i.amount);if(!add)return 'How much was added?';const up={...g,stock:n(g.stock)+add,stockAt:Date.now()};if(i.new_pack_price&&n(i.packs)&&n(i.price_paid))up.packCost=Math.round(n(i.price_paid)/n(i.packs)*100)/100;put('ingredients',up);if(n(i.price_paid)){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:'Stock purchase',desc:'Restock '+g.name+(n(i.packs)?' ('+i.packs+' pack'+(i.packs==1?'':'s')+')':''),amount:n(i.price_paid),paid:true,event:ev?ev.id:'',ts:Date.now()})}return true}
   if(a.tool==='edit_record'){const col=i.collection;if(!RECN[col])return 'Unknown section';const r=recFind(col,i.find);if(!r)return 'Could not find '+i.find;const ch={};for(const [k,v] of Object.entries(i.changes||{})){if(['id','recipe','lines','terms'].includes(k))continue;ch[k]=typeof r[k]==='number'||/price|cost|amount|float|stock|packSize|low/i.test(k)?n(v):v}if(!Object.keys(ch).length)return 'Nothing to change';put(col,{...r,...ch,...(col==='ingredients'&&'stock' in ch?{stockAt:Date.now()}:{}),...(col==='notes'?{updated:Date.now()}:{})});return true}
   if(a.tool==='delete_record'){const col=i.collection;if(!['items','ingredients','expenses','notes'].includes(col))return 'Cannot delete that here';const r=recFind(col,i.find);if(!r)return 'Could not find '+i.find;del(col,r.id);return true}
-  if(a.tool==='add_expense'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:i.category||'Other',desc:i.description||'',amount:n(i.amount),paid:i.paid!==false,event:ev?ev.id:'',ts:Date.now()});return true}
+  if(a.tool==='add_expense'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):null;put('expenses',{id:uid(),date:today(),cat:i.category||'Other',desc:i.description||'',amount:n(i.amount),paid:i.paid!==false,paidFrom:ACCTS.includes(i.paid_from)?i.paid_from:(i.paid===false?'':'Cash'),event:ev?ev.id:'',ts:Date.now()});return true}
   if(a.tool==='add_note'){put('notes',{id:uid(),title:i.title||'Note',cat:i.category||'Other',body:i.body||'',pinned:false,updated:Date.now()});return true}
   if(a.tool==='set_price'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,price:n(i.price)});return true}
   if(a.tool==='set_sold_out'){const it=fuzzy(S.items,i.drink);if(!it)return 'Drink not found';put('items',{...it,soldOut:!!i.sold_out});return true}
@@ -1318,7 +1330,7 @@ function doAct(a){const i=a.input||{};
   if(a.tool==='set_cup_target'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();if(!ev)return 'Pop-up not found';put('events',{...ev,goalMin:n(i.min),goalMax:n(i.max)});return true}
   if(a.tool==='add_checklist_item'){const L=ckList().slice();const sec=i.section?'# '+i.section:null;let at=L.length;if(sec){const k=L.findIndex(x=>x.toLowerCase()===sec.toLowerCase());if(k<0)L.push(sec);else{at=k+1;while(at<L.length&&!L[at].startsWith('#'))at++}}if(sec&&L.findIndex(x=>x.toLowerCase()===sec.toLowerCase())===L.length-1)at=L.length;L.splice(at,0,i.item);put('settings',{...setg(),id:'main',checklist:L});return true}
   if(a.tool==='update_pop_up'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();if(!ev)return 'Pop-up not found';put('events',{...ev,...(i.date?{date:i.date}:{}),...(i.start?{start:i.start}:{}),...(i.end?{end:i.end}:{}),...(i.location?{loc:i.location}:{}),...(i.float!=null?{float:n(i.float)}:{}),...(i.notes?{notes:(ev.notes?ev.notes+'\n':'')+i.notes}:{})});return true}
-  if(a.tool==='mark_paid'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();const o=S.orders.find(x=>(!ev||x.event===ev.id)&&ocode(x)===String(i.cup).padStart(3,'0'));if(!o)return 'Order not found';const kept=n(i.kept_by_organizer);put('orders',{...o,pay:i.method,split:kept>0?{[i.method]:Math.max(0,n(o.total)-kept),'Organizer fee':kept}:null,tend:o.total,paidAt:today()});return true}
+  if(a.tool==='mark_paid'){const ev=i.pop_up?fuzzy(S.events,i.pop_up):curEv();const o=S.orders.find(x=>(!ev||x.event===ev.id)&&ocode(x)===String(i.cup).padStart(3,'0'));if(!o)return 'Order not found';const kept=n(i.kept_by_organizer);put('orders',{...o,pay:i.method,split:kept>0?{[i.method]:Math.max(0,n(o.total)-kept),'Organizer fee':kept}:null,tend:o.total,paidAt:today(),paidTs:Date.now()});return true}
   return 'Unknown action'}
 function inl(t){return t.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')}
 function md(src){const lines=esc(String(src||'')).split('\n');let out='',i=0;
@@ -1335,7 +1347,7 @@ function md(src){const lines=esc(String(src||'')).split('\n');let out='',i=0;
     let para=l;i++;while(i<lines.length&&lines[i].trim()&&!/^(\s*[-*•]\s|\s*\d+[.)]\s|#{1,4}\s|\s*\||\s*```)/.test(lines[i])){para+='<br>'+lines[i];i++}
     out+=`<p>${inl(para)}</p>`}
   return out}
-var ACTVERB={add_note:'Save a note',add_expense:'Log an expense',restock:'Restock',edit_record:'Change',delete_record:'Delete',set_price:'Change price',mark_paid:'Mark as paid',set_stock:'Update stock',save_ingredient:'Save ingredient',save_drink:'Save drink',set_cup_target:'Set cup target',set_sold_out:'Sold out',add_checklist_item:'Add to checklist',update_pop_up:'Update pop-up'};
+var ACTVERB={move_money:'Money',recount_money:'Recount',add_note:'Save a note',add_expense:'Log an expense',restock:'Restock',edit_record:'Change',delete_record:'Delete',set_price:'Change price',mark_paid:'Mark as paid',set_stock:'Update stock',save_ingredient:'Save ingredient',save_drink:'Save drink',set_cup_target:'Set cup target',set_sold_out:'Sold out',add_checklist_item:'Add to checklist',update_pop_up:'Update pop-up'};
 var FUNNY=['Your caffeinated business partner. I know the menu, the costs, the stock, and exactly how many Buttercreams you drank yourselves.','I run on espresso and spreadsheets. Mostly spreadsheets. Okay, only spreadsheets.','Ask me anything. Margins, restocks, prices. I promise not to judge the oat milk budget.','Fully steamed and ready. Tell me what you restocked and I will do the typing.','Your third co-founder. I take no profit split and I never drink the stock.','I counted every bean so you don\'t have to. What are we brewing today?'];
 var FUN=['Grinding the numbers','Pulling a shot of insight','Steaming the margins','Counting the beans','Tasting the recipe costs','Reading the sales receipts','Brewing a plan','Checking the ice cooler','Frothing some ideas','Weighing every gram'];
 var funTimer=null;
@@ -1521,6 +1533,25 @@ function dataIssues(){const I=[];const go=(t,where,act)=>I.push({t,where,act});
     if(n(i.price)>0&&r.length){const m=(n(i.price)-itemCost(i))/n(i.price)*100;if(m<0)go(`${i.name}: costs more to make than its price`,'menu',`data-edit-item="${i.id}"`)}}
   const ev=curEv();if(ev){if(!ev.date)go(`${ev.name}: no date`,'events',`data-edit-ev="${ev.id}"`);if(!goalOf(ev))go(`${ev.name}: no cup target`,'events',`data-edit-ev="${ev.id}"`)}
   return I}
+var ACCTS=['Cash','GCash','BPI'],ACCTN={Cash:'Cash drawer',GCash:'GCash',BPI:'BPI'};
+function wallet(){const W={};for(const a of ACCTS){const ops=S.money.filter(m=>m.account===a&&m.type==='count').sort((x,y)=>n(y.ts)-n(x.ts));const o=ops[0];const t0=o?n(o.ts):0;let bal=o?n(o.amount):0;const log=[];
+    for(const ord of S.orders){if(!live(ord)||ord.staff)continue;const t=n(ord.paidTs||ord.ts);if(t<=t0)continue;for(const [k,v] of payParts(ord))if(k===a){bal+=n(v);}}
+    for(const m of S.money){if(m.type==='count'||n(m.ts)<=t0)continue;if(m.account===a){bal+=n(m.amount);log.push(m)}}
+    for(const e of S.exps){if(e.paid===false||e.paidFrom!==a||n(e.ts)<=t0)continue;bal-=n(e.amount);log.push({ts:e.ts,amount:-n(e.amount),note:'Expense: '+(e.desc||e.cat),account:a})}
+    W[a]={bal:Math.round(bal*100)/100,since:t0,counted:o?n(o.amount):null,log}}
+  return W}
+function moneyMove(from,to,amount,note){const ts=Date.now(),amt=Math.abs(n(amount));if(!amt)return 'Enter an amount';if(from&&!ACCTS.includes(from))return 'Unknown account '+from;if(to&&!ACCTS.includes(to))return 'Unknown account '+to;
+  if(from)put('money',{id:uid(),ts,date:today(),account:from,amount:-amt,type:to?'move':'out',note:note||(to?'Moved to '+ACCTN[to]:'Money out')});
+  if(to)put('money',{id:uid(),ts:ts+1,date:today(),account:to,amount:amt,type:from?'move':'in',note:note||(from?'From '+ACCTN[from]:'Money in')});return true}
+function moneyCount(acct,amount,note){if(!ACCTS.includes(acct))return 'Unknown account';put('money',{id:uid(),ts:Date.now(),date:today(),account:acct,amount:n(amount),type:'count',note:note||'Counted'});return true}
+function renderMoney(){const el=$('#ovMoney');if(!el)return;const W=wallet();const tot=sum(ACCTS,a=>W[a].bal);
+  el.innerHTML=`<div class="ph"><h3>Money on hand</h3><span class="small mute">Total ${peso(tot)}</span></div><div class="mtiles">${ACCTS.map(a=>`<div class="mtile"><small>${a}</small><b class="${W[a].bal<0?'neg':''}">₱${Math.round(W[a].bal).toLocaleString('en-US')}</b><span class="small mute">${W[a].since?'since count '+new Date(W[a].since).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'not counted yet'}</span></div>`).join('')}</div>
+   <div class="acts mrow"><button class="btn sm" data-act="mMove">Move money</button><button class="btn sm" data-act="mInOut">Money in or out</button><button class="btn sm ghost" data-act="mCount">Recount</button></div>
+   <div class="small mute" style="margin-top:6px">Sales go in by how they were paid. Expenses come out of the account you pick. Recount anytime to reset to the real amount.</div>`}
+function moneyModal(kind){const opt=(id,sel,none)=>`<select id="${id}">${none?`<option value="">${none}</option>`:''}${ACCTS.map(a=>`<option value="${a}" ${a===sel?'selected':''}>${ACCTN[a]}</option>`).join('')}</select>`;const W=wallet();
+  if(kind==='mMove')modal(`<h3>Move money</h3><div class="row2"><label>From${opt('m_from','Cash')}</label><label>To${opt('m_to','BPI')}</label></div><label>Amount ₱<input id="m_amt" type="number" inputmode="decimal" min="0" step="any"></label><label>Note<input id="m_note" placeholder="Nofah deposited cash to BPI"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-msave="move">Save</button></div>`);
+  if(kind==='mInOut')modal(`<h3>Money in or out</h3><div class="seg" id="m_dir"><button type="button" class="on" data-mdir="out">Out</button><button type="button" data-mdir="in">In</button></div><div class="row2"><label>Account${opt('m_acct','BPI')}</label><label>Amount ₱<input id="m_amt" type="number" inputmode="decimal" min="0" step="any"></label></div><label>Note<input id="m_note" placeholder="Paid Kislap fee"></label><div class="small mute">For expenses, use Add expense instead so profit stays right.</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-msave="inout">Save</button></div>`);
+  if(kind==='mCount')modal(`<h3>Recount</h3><div class="small mute" style="margin-bottom:8px">Type what is really there now. This becomes the new starting point.</div>${ACCTS.map(a=>`<label>${ACCTN[a]} ₱<input data-mc="${a}" type="number" inputmode="decimal" min="0" step="any" placeholder="${W[a].bal}"></label>`).join('')}<div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-msave="count">Save</button></div>`)}
 function snoozes(){try{return JSON.parse(localStorage.getItem('stoked_snooze')||'{}')}catch(e){return {}}}
 function renderDataCheck(){const el=$('#dataCheck');if(!el)return;const all=dataIssues(),sz=snoozes(),now=Date.now();
   const I=all.filter(x=>!(sz[x.t]>now)),later=all.length-I.length;let open=false;try{open=localStorage.getItem('stoked_dc_open')==='1'}catch(e){}
@@ -1660,7 +1691,7 @@ function expForm(x){x=x||{id:uid(),date:today(),cat:'Ice',desc:'',amount:'',even
   modal(`<h3>${ex?'Edit':'New'} expense</h3><div class="row2"><label>Date<input id="x_date" type="date" value="${esc(x.date)}"></label><label>Amount ₱<input id="x_amt" type="number" inputmode="decimal" min="0" step="any" value="${esc(x.amount)}"></label></div>
   <label>Category<select id="x_cat">${XCATS().map(c=>`<option ${c===(x.cat==='Ingredients'?'Extra ingredients':x.cat)?'selected':''}>${c}</option>`).join('')}</select></label><div class="small mute" id="x_cathint"></div>
   <label>Description<input id="x_desc" value="${esc(x.desc)}" placeholder="2 bags of ice from 7-Eleven"></label><label>Pop-up<select id="x_ev">${evOpts(x.event)}</select></label>
-  <div class="seg paid" id="x_paidseg"><button type="button" data-paidpick="1" class="${x.paid!==false?'on':''}">Paid</button><button type="button" data-paidpick="0" class="${x.paid===false?'on':''}">Not paid yet</button></div>
+  <label>Paid from<select id="x_from">${[['Cash','Cash drawer'],['GCash','GCash'],['BPI','BPI'],['','Not from Stoked money']].map(([v,l])=>`<option value="${v}" ${(x.paidFrom===undefined?(S.exps.some(e=>e.id===x.id)?'':'Cash'):x.paidFrom)===v?'selected':''}>${l}</option>`).join('')}</select></label><div class="seg paid" id="x_paidseg"><button type="button" data-paidpick="1" class="${x.paid!==false?'on':''}">Paid</button><button type="button" data-paidpick="0" class="${x.paid===false?'on':''}">Not paid yet</button></div>
   <div class="acts">${ex?`<button class="btn danger" data-delexp="${x.id}" style="margin-right:auto">Delete</button>`:''}<button class="btn" data-close>Cancel</button><button class="btn pri" data-saveexp="${x.id}">Save</button></div>`);
   const H={'Stock purchase':'Packs that go into Inventory. Add them in Inventory too. Not taken out of profit, counted per cup when drinks sell.','Extra ingredients':'Small ingredients used up at this pop-up that are not in Inventory, like dried orange. Taken out of profit.','Equipment':'Things you keep and reuse. Not taken out of profit.'};
   const hint=()=>{$('#x_cathint').textContent=H[$('#x_cat').value]||''};$('#x_cat').addEventListener('change',hint);hint();
@@ -1824,7 +1855,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if($('#rs_exp').checked&&paid>0)put('expenses',{id:uid(),date:today(),cat:'Stock purchase',desc:`Restock: ${pk} × ${g.name}`,amount:paid,event:$('#rs_ev').value,ts:Date.now()});close();toast(`${g.name} restocked`)}
   else if(d.act==='newExp')expForm();else if(d.editExp)expForm(S.exps.find(x=>x.id===d.editExp));
   else if(d.saveexp){const amt=n($('#x_amt').value);if(amt<=0){toast('Enter the amount');return}const old=S.exps.find(x=>x.id===d.saveexp)||{ts:Date.now()};
-    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value,paid:!document.querySelector('#x_paidseg [data-paidpick="0"].on')});close();if(evdReturn){const r=evdReturn;evdReturn=null;evDetail(r)}}
+    put('expenses',{...old,id:d.saveexp,date:$('#x_date').value||today(),cat:$('#x_cat').value,desc:$('#x_desc').value.trim(),amount:amt,event:$('#x_ev').value,paidFrom:$('#x_from').value,paid:!document.querySelector('#x_paidseg [data-paidpick="0"].on')});close();if(evdReturn){const r=evdReturn;evdReturn=null;evDetail(r)}}
   else if(d.delexp)confirmBox('Delete this expense?','Delete',()=>del('expenses',d.delexp));
   else if(d.act==='newEv')evForm();else if(d.editEv)evForm(S.events.find(x=>x.id===d.editEv));
   else if(d.saveev){const name=$('#e_name').value.trim();if(!name){toast('Give the pop-up a name');return}const old=S.events.find(x=>x.id===d.saveev)||{};
@@ -1843,6 +1874,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.act==='copySum'){const s=stats(repEv);copy(`Stoked Coffee, ${$('#repTitle').textContent}\nCups sold: ${s.cups}\nSales: ${peso(s.rev)}\nIngredients: ${peso(s.cogs)}\nEvent fees: ${peso(s.fees)}\nExpenses: ${peso(s.exp)}\nNet profit: ${peso(s.net)}\n${PARTNERS.map(p=>`${p} (50%): ${peso(s.net/2)}`).join('\n')}`,'Summary copied')}
   else if(d.act==='newNote')noteForm();else if(d.editnote)noteForm(S.notes.find(x=>x.id===d.editnote));
   else if(d.me){try{localStorage.setItem('stoked_me',d.me)}catch(e){}syncChat(true);renderAgent()}
+  else if(d.act==='mMove'||d.act==='mInOut'||d.act==='mCount')moneyModal(d.act);
+  else if(d.mdir){document.querySelectorAll('#m_dir button').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(d.msave){let r=true;const amt=n(($('#m_amt')||{}).value),note=(($('#m_note')||{}).value||'').trim();
+    if(d.msave==='move'){if($('#m_from').value===$('#m_to').value){toast('Pick two different accounts');return}r=moneyMove($('#m_from').value,$('#m_to').value,amt,note)}
+    else if(d.msave==='inout'){const out=!!document.querySelector('#m_dir [data-mdir="out"].on');r=out?moneyMove($('#m_acct').value,'',amt,note):moneyMove('',$('#m_acct').value,amt,note)}
+    else{let k=0;document.querySelectorAll('[data-mc]').forEach(i=>{if(i.value!==''){moneyCount(i.dataset.mc,i.value);k++}});if(!k){toast('Type at least one amount');return}}
+    if(r!==true){toast(r);return}close();toast('Saved')}
   else if(d.dctoggle){try{localStorage.setItem('stoked_dc_open',localStorage.getItem('stoked_dc_open')==='1'?'0':'1')}catch(e){}renderDataCheck()}
   else if(d.dclater||d.dclaterall){const sz=snoozes(),until=Date.now()+20*3600e3;for(const x of (d.dclaterall?dataIssues().map(x=>x.t):[d.dclater]))sz[x]=until;try{localStorage.setItem('stoked_snooze',JSON.stringify(sz))}catch(e){}renderDataCheck();toast('Okay, I\'ll remind you tomorrow')}
   else if(d.dcunsnooze){try{localStorage.removeItem('stoked_snooze');localStorage.setItem('stoked_dc_open','1')}catch(e){}renderDataCheck()}
@@ -1904,7 +1942,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.savepay){const o=S.orders.find(x=>x.id===d.savepay);const parts=[...document.querySelectorAll('[data-payamt]')].map(i=>[i.dataset.payamt,n(i.value)]).filter(p=>p[1]>0);if(!parts.length){toast('Type an amount');return}
     const t=sum(parts,p=>p[1]),cashP=parts.find(p=>p[0]==='Cash'),nonCash=t-(cashP?cashP[1]:0),chg=Math.max(0,t-n(o.total));
     const split=parts.length>1?Object.fromEntries(parts.map(([k,v])=>[k,k==='Cash'?Math.max(0,v-chg):v])):null;
-    put('orders',{...o,cust:$('#sp_cust').value.trim(),note:$('#sp_note').value.trim(),pay:parts.length>1?'Split':parts[0][0],split,payer:parts.some(p=>p[0]===LATER)?$('#sp_payer').value.trim():'',ref:nonCash>0&&!parts.every(p=>p[0]===LATER)?$('#sp_ref').value.trim():'',tend:t,change:chg});close();toast('Order updated')}
+    put('orders',{...o,paidTs:payParts(o).some(p=>p[0]===LATER)&&!parts.some(p=>p[0]===LATER)?Date.now():o.paidTs,cust:$('#sp_cust').value.trim(),note:$('#sp_note').value.trim(),pay:parts.length>1?'Split':parts[0][0],split,payer:parts.some(p=>p[0]===LATER)?$('#sp_payer').value.trim():'',ref:nonCash>0&&!parts.every(p=>p[0]===LATER)?$('#sp_ref').value.trim():'',tend:t,change:chg});close();toast('Order updated')}
   else if(d.setref){const o=S.orders.find(x=>x.id===d.setref);if(!o)return;modal(`<h3>${esc(o.pay)} reference no.</h3><div class="mute">Order ${ocode(o)}, ${peso(o.total)}, ${fmtT(o.ts)}</div><label>Reference no.<input id="ref_in" value="${esc(o.ref||'')}" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-saveref="${o.id}">Save</button></div>`);setTimeout(()=>$('#ref_in')?.focus(),50)}
   else if(d.saveref){const o=S.orders.find(x=>x.id===d.saveref);if(o)put('orders',{...o,ref:$('#ref_in').value.trim().toUpperCase()});close();toast('Reference no. saved')}
   else if(d.expcat!==undefined){expCat=d.expcat;renderExp()}
@@ -1929,7 +1967,7 @@ for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',r
 $('#slQ').addEventListener('input',renderSales);$('#slEv').addEventListener('change',e=>{slEv=e.target.value;slPayF='All';renderSales()});
 $('#lines').addEventListener('input',e=>{const ix=e.target.dataset&&e.target.dataset.lnote;if(ix!=null&&cart[+ix])cart[+ix].note=e.target.value});
 
-function render(){renderCheck();if(syncChat())renderAgent();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';{const up=ev&&ev.date&&ev.date>today(),sm=$('.evcard small');if(sm)sm.textContent=up?'Next pop-up, '+new Date(ev.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Now at';$('.evcard').classList.toggle('upcoming',!!up);const ep=$('.evpill');if(ep)ep.classList.toggle('upcoming',!!up)}$('#evname2').textContent=ev?ev.name:'No pop-up';
+function render(){renderCheck();try{renderMoney()}catch(e){}if(syncChat())renderAgent();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';{const up=ev&&ev.date&&ev.date>today(),sm=$('.evcard small');if(sm)sm.textContent=up?'Next pop-up, '+new Date(ev.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Now at';$('.evcard').classList.toggle('upcoming',!!up);const ep=$('.evpill');if(ep)ep.classList.toggle('upcoming',!!up)}$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).length;$('#lowbadge').hidden=!low;$('#lowbadge').textContent=low;
   $('#conn2').className=$('#conn').className;
@@ -2124,7 +2162,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261214b';
+var BUILD='b20261214c';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
