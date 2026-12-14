@@ -22,7 +22,19 @@ export async function onRequest({ request, env, params, data }) {
     const ops = Array.isArray(b.ops) ? b.ops.slice(0, 200) : [];
     let t = Date.now();
     const stmts = [];
+    // Patch ops merge only the changed fields into the saved doc, so an older screen can't undo newer edits.
+    const patchOps = ops.filter((o) => o && o.patch && typeof o.patch === 'object' && COLLECTIONS.includes(o.col) && typeof o.id === 'string');
+    const current = {};
+    if (patchOps.length) {
+      const rows = await env.DB.batch(patchOps.map((o) => env.DB.prepare('SELECT data, deleted FROM docs WHERE col=? AND id=?').bind(o.col, o.id)));
+      patchOps.forEach((o, i) => { const r = rows[i].results[0]; current[o.col + '/' + o.id] = r && !r.deleted ? JSON.parse(r.data) : {}; });
+    }
     for (const o of ops) {
+      if (o && o.patch && typeof o.patch === 'object' && !o.del) {
+        const merged = { ...(current[o.col + '/' + o.id] || {}), ...o.patch };
+        for (const f of Array.isArray(o.unset) ? o.unset : []) if (f !== 'id') delete merged[f];
+        o.data = merged;
+      }
       if (!COLLECTIONS.includes(o.col) || typeof o.id !== 'string' || !o.id || o.id.length > 80) continue;
       const updated = t++;
       if (o.del) stmts.push(env.DB.prepare("INSERT INTO docs (col,id,data,updated,deleted) VALUES (?,?,'{}',?,1) ON CONFLICT(col,id) DO UPDATE SET data='{}', updated=excluded.updated, deleted=1").bind(o.col, o.id, updated));

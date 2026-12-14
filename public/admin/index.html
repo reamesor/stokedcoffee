@@ -49,7 +49,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </style>
 <div class="app">
 <aside class="side" id="side" aria-label="Admin menu">
-  <div class="brand"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee" width="120" height="54"><span>Admin</span></div>
+  <div class="brand"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee" width="120" height="54"><span>Admin</span></div><button class="kbtn" data-act="palette" aria-label="Search or do anything"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span><kbd>⌘K</kbd></button>
   <button class="evcard" data-goto="events"><span class="dot" id="conn"></span><span><small>Now at</small><b id="evname">No pop-up selected</b></span></button>
   <nav id="nav">
     <p>Sell</p>
@@ -61,11 +61,11 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 11:30 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 11:50 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
-<header class="mtop"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee" width="88" height="40"><button class="evpill" data-goto="events"><span class="dot" id="conn2"></span><b id="evname2">No pop-up</b></button></header>
+<header class="mtop"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee" width="88" height="40"><button class="evpill" data-goto="events"><span class="dot" id="conn2"></span><b id="evname2">No pop-up</b></button><button class="kbtn mini" data-act="palette" aria-label="Search or do anything"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
 <div class="note" id="banner">Connecting…</div>
 <div class="note" id="sync" hidden></div>
 <main>
@@ -1129,6 +1129,23 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .mtile b{font:400 26px 'Bagel Fat One',cursive;white-space:nowrap}.mtile b.neg{color:var(--bad)}
 .mrow{margin-top:10px;flex-wrap:wrap}
 @media(max-width:600px){.mtiles{grid-template-columns:1fr 1fr 1fr;gap:6px}.mtile{padding:10px 8px;min-width:0}.mtile b{font-size:18px}.mtile .small{display:none}.mrow .btn{flex:1 1 auto}}
+
+.kbtn{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 4px;min-height:42px;padding:0 10px 0 12px;border-radius:12px;border:1.5px solid #1113;background:#fffdf8;color:#444;font:600 14px Archivo,sans-serif;cursor:pointer}
+.kbtn span{flex:1;text-align:left}.kbtn kbd{font:700 11px Archivo,sans-serif;background:#0000000d;border-radius:6px;padding:3px 6px}
+.kbtn:hover{border-color:#db804a;color:#111}
+.kbtn.mini{width:40px;height:40px;min-height:40px;margin:0 0 0 8px;padding:0;justify-content:center;border-radius:50%}
+#modal.palm{max-width:620px;width:calc(100% - 24px)}
+.pal{display:flex;flex-direction:column;gap:8px;margin:-4px}
+.palin{display:flex;align-items:center;gap:10px;border-bottom:1px solid #1112;padding:4px 4px 12px}
+.palin input{flex:1;border:0!important;background:transparent!important;font:600 17px Archivo,sans-serif;outline:0;box-shadow:none!important;padding:6px 0}
+.pallist{max-height:min(56vh,440px);overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.palg{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#db804a;padding:10px 8px 4px}
+.palit{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:0;background:transparent;border-radius:10px;padding:10px 10px;min-height:44px;cursor:pointer;font:inherit}
+.palit b{font-weight:700;font-size:15px}.palit span{font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+.palit.on,.palit:hover{background:#111;color:#f2eee3}.palit.on span,.palit:hover span{color:#f2eee3b3}
+.palfoot{padding:6px 8px 0}
+@media(max-width:700px){.kbtn:not(.mini){display:none}}
+@media(min-width:701px){.kbtn.mini{display:none}}
 </style>
 <script>
 {
@@ -1194,28 +1211,34 @@ const API='/api/admin',OBK='stoked_admin_outbox_v1',CK='stoked_admin_cache_v1';
 let outbox={},lastSync=0,me='',flushing=false,online=true;
 try{outbox=JSON.parse(localStorage.getItem(OBK)||'{}')}catch(e){}
 try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c){for(const k of Object.values(COL))S[k]=c.S[k]||[];lastSync=c.lastSync||0}}catch(e){}
+/* Field-level saving: each device only sends the fields it changed, so two screens never undo each other's edits. */
+const BASE={};const clone=o=>JSON.parse(JSON.stringify(o));
+for(const [col,k] of Object.entries(COL))for(const d of S[k]||[])if(!outbox[col+'/'+d.id])BASE[col+'/'+d.id]=clone(d);
+function diffDoc(base,obj){const p={},u=[];for(const f of Object.keys(obj))if(JSON.stringify(obj[f])!==JSON.stringify(base[f]))p[f]=obj[f];for(const f of Object.keys(base))if(!(f in obj))u.push(f);return {p,u}}
+function patchOnto(doc,e){const o={...doc,...(e.__p||{})};for(const f of e.__u||[])delete o[f];return o}
 const saveOB=()=>{try{localStorage.setItem(OBK,JSON.stringify(outbox))}catch(e){}syncNote()};
 const saveCache=()=>{try{localStorage.setItem(CK,JSON.stringify({S,lastSync}))}catch(e){}};
 function setConn(ok,msg){online=ok;$('#conn').classList.toggle('off',!ok);const b=$('#banner');if(ok){b.hidden=true}else if(msg){b.hidden=false;b.textContent=msg}}
 function syncNote(){const c=Object.keys(outbox).length;const el=$('#sync');el.hidden=!c;el.textContent=c?`${c} change${c>1?'s':''} saved on this device, syncing…`:''}
 async function api(path,opt={}){const r=await fetch(API+path,{credentials:'same-origin',cache:'no-store',...opt,headers:{'content-type':'application/json'}});
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||('Error '+r.status));e.status=r.status;throw e}return j}
-function applyDoc(d){const k=COL[d.col];if(!k||outbox[d.col+'/'+d.id])return;const a=S[k];const ix=a.findIndex(x=>x.id===d.id);
-  if(d.deleted){if(ix>=0)a.splice(ix,1)}else{const o={...d.data,id:d.id};if(ix>=0)a[ix]=o;else a.push(o)}}
+function applyDoc(d){const k=COL[d.col];if(!k)return;const key=d.col+'/'+d.id,pend=outbox[key];if(d.deleted)delete BASE[key];else BASE[key]=clone({...d.data,id:d.id});
+  if(pend&&(pend.__del||!pend.__p))return;const a=S[k];const ix=a.findIndex(x=>x.id===d.id);
+  if(d.deleted){if(ix>=0)a.splice(ix,1)}else{let o={...d.data,id:d.id};if(pend)o=patchOnto(o,pend);if(ix>=0)a[ix]=o;else a.push(o)}}
 async function pull(){try{const j=await api('/sync?since='+Math.max(0,lastSync-15000));me=j.email||'';for(const d of j.docs)applyDoc(d);
     const first=!loaded;lastSync=j.now;loaded=true;setConn(true);saveCache();if(j.docs.length||first)render()}
   catch(e){if(e.status===401){showLogin();return}setConn(false,e.status===503?e.message:'Offline. You can keep taking orders; they sync when the signal is back.')}}
 async function flush(){if(flushing)return;const keys=Object.keys(outbox);if(!keys.length)return;flushing=true;
   const sent=keys.map(k=>[k,JSON.stringify(outbox[k])]);
-  const ops=keys.map(k=>{const i=k.indexOf('/');const col=k.slice(0,i),id=k.slice(i+1),v=outbox[k];return v.__del?{col,id,del:true}:{col,id,data:v}});
+  const ops=keys.map(k=>{const i=k.indexOf('/');const col=k.slice(0,i),id=k.slice(i+1),v=outbox[k];return v.__del?{col,id,del:true}:v.__p?{col,id,patch:v.__p,unset:v.__u||[]}:{col,id,data:v}});
   try{await api('/write',{method:'POST',body:JSON.stringify({ops})});for(const [k,s] of sent)if(JSON.stringify(outbox[k])===s)delete outbox[k];saveOB();setConn(true);pull()}
   catch(e){if(e.status===401)showLogin();else setConn(false,'Offline. Changes are kept on this device and sync when the signal is back.')}
   flushing=false}
 function put(col,obj){const k=COL[col];const a=S[k];const ix=a.findIndex(x=>x.id===obj.id);if(ix>=0)a[ix]=obj;else a.push(obj);
-  outbox[col+'/'+obj.id]=JSON.parse(JSON.stringify(obj));saveOB();saveCache();render();flush()}
+  {const key=col+'/'+obj.id,b=BASE[key];if(b){const {p,u}=diffDoc(b,obj);if(!Object.keys(p).length&&!u.length&&!outbox[key]){saveCache();render();return}outbox[key]={__p:clone(p),__u:u}}else outbox[key]={__p:clone(obj),__new:1}}saveOB();saveCache();render();flush()}
 function del(col,id){const k=COL[col];S[k]=S[k].filter(x=>x.id!==id);outbox[col+'/'+id]={__del:true};saveOB();saveCache();render();flush()}
 function merge(){for(const [key,v] of Object.entries(outbox)){const i=key.indexOf('/');const col=key.slice(0,i),id=key.slice(i+1),k=COL[col];if(!k)continue;
-  const a=S[k],ix=a.findIndex(x=>x.id===id);if(v.__del){if(ix>=0)a.splice(ix,1)}else if(ix>=0)a[ix]=v;else a.push(v)}}
+  const a=S[k],ix=a.findIndex(x=>x.id===id);if(v.__del){if(ix>=0)a.splice(ix,1)}else if(v.__p){if(ix>=0)a[ix]=patchOnto(a[ix],v);else a.push({...v.__p,id})}else if(ix>=0)a[ix]=v;else a.push(v)}}
 addEventListener('online',flush);
 setInterval(()=>{if(document.visibilityState==='visible')pull()},4000);setInterval(flush,8000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){pull();flush()}});
@@ -1224,7 +1247,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function renderOverview(){const ev=curEv(),id=ev?ev.id:'all',s=stats(id);
   $('#ovTitle').textContent=ev?ev.name:'Overview';$('#ovSub').textContent=ev?`${ev.date?fmtD(ev.date):'Date not set'}${ev.loc?', '+ev.loc:''}`:'Pick the current pop-up in Pop-ups to see today here.';
   const k=(l,v,x='')=>`<div class="kpi"><div class="mute">${l}</div><div class="num">${v}</div>${x?`<div class="small mute">${x}</div>`:''}</div>`;
-  $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':s.feesDue?peso(s.feesDue)+' fee due':'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+(s.os.length?k('Net profit',peso(s.net),'Each partner '+peso(s.net/2)):k('Spent so far',peso(s.exp+eventFixed(ev||{})),s.exp?`Profit starts once cups sell${cupProfit(ev)>0?`, about ${Math.ceil((s.exp+eventFixed(ev||{}))/cupProfit(ev))} cups to cover it`:''}`:'Nothing spent yet'));
+  $('#ovKpis').innerHTML=k('Sales',peso(s.rev),s.disc?peso(s.disc)+' in discounts':'')+k('Cups',s.cups,s.fees?peso(s.fees)+' to organizer':s.feesDue?peso(s.feesDue)+(curEv()&&curEv().feePaid?' fee paid':' fee due'):'')+k('Orders',s.os.length,s.os.length?'Avg '+peso(s.rev/s.os.length):'')+(s.os.length?k('Net profit',peso(s.net),'Each partner '+peso(s.net/2)):k('Spent so far',peso(s.exp+eventFixed(ev||{})),s.exp?`Profit starts once cups sell${cupProfit(ev)>0?`, about ${Math.ceil((s.exp+eventFixed(ev||{}))/cupProfit(ev))} cups to cover it`:''}`:'Nothing spent yet'));
   {const rEl=$('#ovReady');if(rEl){if(ev&&ev.date&&ev.date>=today()&&!s.os.length){
     const used=new Set();for(const i of S.items)if(i.active!==false)for(const r of i.recipe||[])used.add(r.ing);
     const ings=S.ings.filter(g=>used.has(g.id)),noStock=ings.filter(g=>onHand(g)<=0),noSize=ings.filter(g=>!n(g.packSize)),days=Math.round((new Date(ev.date+'T00:00:00+08:00')-new Date(today()+'T00:00:00+08:00'))/864e5);
@@ -1552,6 +1575,35 @@ function moneyModal(kind){const opt=(id,sel,none)=>`<select id="${id}">${none?`<
   if(kind==='mMove')modal(`<h3>Move money</h3><div class="row2"><label>From${opt('m_from','Cash')}</label><label>To${opt('m_to','BPI')}</label></div><label>Amount ₱<input id="m_amt" type="number" inputmode="decimal" min="0" step="any"></label><label>Note<input id="m_note" placeholder="Nofah deposited cash to BPI"></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-msave="move">Save</button></div>`);
   if(kind==='mInOut')modal(`<h3>Money in or out</h3><div class="seg" id="m_dir"><button type="button" class="on" data-mdir="out">Out</button><button type="button" data-mdir="in">In</button></div><div class="row2"><label>Account${opt('m_acct','BPI')}</label><label>Amount ₱<input id="m_amt" type="number" inputmode="decimal" min="0" step="any"></label></div><label>Note<input id="m_note" placeholder="Paid Kislap fee"></label><div class="small mute">For expenses, use Add expense instead so profit stays right.</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-msave="inout">Save</button></div>`);
   if(kind==='mCount')modal(`<h3>Recount</h3><div class="small mute" style="margin-bottom:8px">Type what is really there now. This becomes the new starting point.</div>${ACCTS.map(a=>`<label>${ACCTN[a]} ₱<input data-mc="${a}" type="number" inputmode="decimal" min="0" step="any" placeholder="${W[a].bal}"></label>`).join('')}<div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-msave="count">Save</button></div>`)}
+
+/* ---------- quick search and actions (Cmd+K) ---------- */
+var PAL={q:'',sel:0,items:[]};
+function palItems(q){q=q.trim().toLowerCase();const A=[];const add=(group,label,sub,run,kw)=>A.push({group,label,sub:sub||'',run,kw:(label+' '+(sub||'')+' '+(kw||'')).toLowerCase()});
+  add('Do','New order','Open the register',()=>location.hash='register','sell pos cashier');
+  add('Do','Add expense','Log money spent',()=>expForm(),'spend paid buy');
+  add('Do','Move money','Cash, GCash, BPI',()=>moneyModal('mMove'),'deposit transfer');
+  add('Do','Money in or out','Not a sale or expense',()=>moneyModal('mInOut'),'fee withdraw');
+  add('Do','Recount money','Set the real amounts',()=>moneyModal('mCount'),'count drawer cash gcash bpi');
+  add('Do','Add a note','Notes',()=>noteForm(),'remember reminder');
+  add('Do','Add a drink','Menu and costs',()=>itemForm(),'menu item');
+  add('Do','Add an ingredient','Inventory',()=>ingForm(),'stock');
+  add('Do','Add a pop-up','Pop-ups',()=>evForm(),'event');
+  for(const [h,l] of [['overview','Overview'],['register','Register'],['queue','Queue'],['menu','Menu and costs'],['stock','Inventory'],['expenses','Expenses'],['events','Pop-ups'],['check','Checklist'],['equip','Equipment list'],['notes','Notes'],['settings','Shop settings'],['agent','Stoked AI'],['sales','Sales'],['report','Report'],['alerts','Alerts list'],['requests','Host requests']])add('Go to',l,'',()=>location.hash=h);
+  for(const i of S.items)add('Drinks',i.name,peso(i.price)+(i.soldOut?', sold out':''),()=>{location.hash='menu';setTimeout(()=>itemForm(i),60)});
+  for(const g of S.ings)add('Inventory',g.name,'On hand '+n(g.stock)+' '+(g.unit||''),()=>{location.hash='stock';setTimeout(()=>restockForm(g),60)},'restock');
+  for(const e of S.events)add('Pop-ups',e.name,e.date?fmtD(e.date):'',()=>{location.hash='events';setTimeout(()=>evDetail(e.id),60)});
+  for(const x of S.notes)add('Notes',x.title||String(x.body||'').slice(0,40),x.cat||'',()=>{location.hash='notes';setTimeout(()=>noteForm(x),60)},x.body);
+  let R=q?A.filter(a=>q.split(/\s+/).every(w=>a.kw.includes(w))):A.filter(a=>a.group!=='Notes'&&a.group!=='Inventory'&&a.group!=='Drinks');
+  R=R.slice(0,q?30:26);
+  if(q)R.push({group:'Ask',label:'Ask Stoked AI: '+q,sub:'It can do it for you',run:()=>{location.hash='agent';setTimeout(()=>askAI(q),80)}});
+  return R}
+function openPalette(){PAL.q='';PAL.sel=0;modal(`<div class="pal"><div class="palin"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="palq" placeholder="Search drinks, stock, notes, or type what to do" autocomplete="off"></div><div class="pallist" id="pallist"></div><div class="palfoot small mute">Enter to open. Type anything and Stoked AI can do it.</div></div>`);
+  $('#modal').classList.add('palm');const inp=$('#palq');paintPal();inp.focus();
+  inp.addEventListener('input',()=>{PAL.q=inp.value;PAL.sel=0;paintPal()});
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){PAL.sel=Math.min(PAL.sel+1,PAL.items.length-1);paintPal();e.preventDefault()}else if(e.key==='ArrowUp'){PAL.sel=Math.max(PAL.sel-1,0);paintPal();e.preventDefault()}else if(e.key==='Enter'){runPal(PAL.sel);e.preventDefault()}})}
+function paintPal(){PAL.items=palItems(PAL.q);let g='';$('#pallist').innerHTML=PAL.items.map((it,i)=>{const h=it.group!==g?`<div class="palg">${esc(it.group)}</div>`:'';g=it.group;return h+`<button class="palit ${i===PAL.sel?'on':''}" data-palrun="${i}"><b>${esc(it.label)}</b>${it.sub?`<span>${esc(it.sub)}</span>`:''}</button>`}).join('')||'<div class="small mute" style="padding:12px">Nothing found</div>';const on=$('#pallist .on');on&&on.scrollIntoView({block:'nearest'})}
+function runPal(i){const it=PAL.items[i];if(!it)return;$('#modal').classList.remove('palm');close();setTimeout(it.run,30)}
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}});
 function snoozes(){try{return JSON.parse(localStorage.getItem('stoked_snooze')||'{}')}catch(e){return {}}}
 function renderDataCheck(){const el=$('#dataCheck');if(!el)return;const all=dataIssues(),sz=snoozes(),now=Date.now();
   const I=all.filter(x=>!(sz[x.t]>now)),later=all.length-I.length;let open=false;try{open=localStorage.getItem('stoked_dc_open')==='1'}catch(e){}
@@ -1818,7 +1870,7 @@ function csv(){const rows=[['Order','Pop-up','Date','Time','Customer','Items','P
 async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){modal(`<h3>Copy this</h3><textarea style="min-height:240px">${esc(t)}</textarea><div class="acts"><button class="btn" data-close>Close</button></div>`)}}
 
 /* ---------- modal + events ---------- */
-function modal(h,wide){$('#modal').classList.toggle('wide',!!wide);$('#modal').innerHTML=h;$('#modal').oninput=null;$('#modal').onchange=null;$('#ov').classList.add('on');setTimeout(()=>$('#modal').querySelector('input,select')?.focus(),30)}
+function modal(h,wide){$('#modal').classList.remove('palm');$('#modal').classList.toggle('wide',!!wide);$('#modal').innerHTML=h;$('#modal').oninput=null;$('#modal').onchange=null;$('#ov').classList.add('on');setTimeout(()=>$('#modal').querySelector('input,select')?.focus(),30)}
 const close=()=>$('#ov').classList.remove('on');
 function confirmBox(msg,yes,fn){modal(`<h3>${esc(msg)}</h3><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="yesBtn">${esc(yes)}</button></div>`);$('#yesBtn').onclick=()=>{close();fn()}}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});addEventListener('keydown',e=>{if(e.key==='Escape')close()});
@@ -1881,6 +1933,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     else if(d.msave==='inout'){const out=!!document.querySelector('#m_dir [data-mdir="out"].on');r=out?moneyMove($('#m_acct').value,'',amt,note):moneyMove('',$('#m_acct').value,amt,note)}
     else{let k=0;document.querySelectorAll('[data-mc]').forEach(i=>{if(i.value!==''){moneyCount(i.dataset.mc,i.value);k++}});if(!k){toast('Type at least one amount');return}}
     if(r!==true){toast(r);return}close();toast('Saved')}
+  else if(d.act==='palette')openPalette();
+  else if(d.palrun!==undefined)runPal(+d.palrun);
   else if(d.dctoggle){try{localStorage.setItem('stoked_dc_open',localStorage.getItem('stoked_dc_open')==='1'?'0':'1')}catch(e){}renderDataCheck()}
   else if(d.dclater||d.dclaterall){const sz=snoozes(),until=Date.now()+20*3600e3;for(const x of (d.dclaterall?dataIssues().map(x=>x.t):[d.dclater]))sz[x]=until;try{localStorage.setItem('stoked_snooze',JSON.stringify(sz))}catch(e){}renderDataCheck();toast('Okay, I\'ll remind you tomorrow')}
   else if(d.dcunsnooze){try{localStorage.removeItem('stoked_snooze');localStorage.setItem('stoked_dc_open','1')}catch(e){}renderDataCheck()}
@@ -2162,7 +2216,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261214c';
+var BUILD='b20261214d';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
