@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 12:50 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 14, 11:00 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1673,7 +1673,7 @@ function renderEvents(){const cur=setg().currentEvent;const es=[...S.events].sor
   $('#evCards').innerHTML=es.map(e=>{const st=stats(e.id);return `<div class="panel" style="${e.id===cur?'outline:2.5px solid var(--or)':''}">
    <div class="tot"><h3 style="margin:0">${esc(e.name)}</h3><span class="evst ${evStatus(e)}">${EV_ST[evStatus(e)]}${e.id===cur?', current':''}</span></div>
    <div class="mute small" style="margin-bottom:8px">${e.date?fmtD(e.date):'Date not set'}${e.loc?', '+esc(e.loc):''}</div>
-   <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>${st.feesDue?`<div class="kv"><span>Fee to pay <small class="muted">counts in profit once it opens</small></span><b>${peso(st.feesDue)}</b></div>`:''}
+   <div class="kv"><span>Cups sold</span><b>${st.cups}</b></div><div class="kv"><span>Sales</span><b>${peso(st.rev)}</b></div><div class="kv"><span>Net profit</span><b style="color:${st.net<0?'var(--bad)':'var(--good)'}">${peso(st.net)}</b></div>${st.feesDue?`<div class="kv"><span>${e.feePaid?'Fee paid':'Fee to pay'} <small class="muted">counts in profit once it opens</small></span><b>${peso(st.feesDue)}</b></div>`:''}
    ${goalOf(e)?`<div class="kv"><span>Cup target</span><b>${st.cups} of ${goalText(goalOf(e))}</b></div>`:''}<div class="kv"><span>Agreement</span><span style="text-align:right">${esc(termsText(e))}</span></div>${e.agreement?`<div class="small mute" style="padding:6px 0">${esc(e.agreement)}</div>`:""}
    <div class="evseg" role="group" aria-label="Status of ${esc(e.name)}">${Object.entries(EV_ST).map(([k,v])=>`<button class="${evStatus(e)===k?'on':''}" data-evst="${e.id}:${k}" aria-pressed="${evStatus(e)===k}">${v}</button>`).join('')}</div>
    <div class="kv"><span>On the website</span><b>${setg().publicEvent===e.id?(e.date?'Yes, this is the next drop':'Yes, but set a date'):'No'}</b></div>
@@ -2124,7 +2124,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261214a';
+var BUILD='b20261214b';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
