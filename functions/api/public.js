@@ -36,5 +36,6 @@ export async function onRequestGet({ env }) {
   }
 
   const swaps = mods.filter((m) => m.active !== false).map((m) => ({ name: m.name, price: Number(m.price) || 0 }));
-  return json({ now, menu, drop, swaps }, 200, { 'cache-control': 'public, max-age=20' });
+  const pays = Array.isArray(settings && settings.pays) ? settings.pays.filter((x) => typeof x === 'string').slice(0, 6) : ['Cash', 'BPI', 'GCash'];
+  return json({ now, menu, drop, swaps, pays }, 200, { 'cache-control': 'public, max-age=20' });
 }

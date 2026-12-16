@@ -53,7 +53,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
   <button class="evcard" data-goto="events"><span class="dot" id="conn"></span><span><small>Now at</small><b id="evname">No pop-up selected</b></span></button>
   <nav id="nav">
     <p>Sell</p>
-    <a href="#overview">Overview</a><a href="#register">Register</a><a href="#board">Menu board</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a>
+    <a href="#overview">Overview</a><a href="#register">Register</a><a href="#board">Menu board</a><a href="#qr">Menu QR</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a>
     <p>Manage</p>
     <a href="#menu">Menu and costs</a><a href="#stock">Inventory<span class="badge warn" id="lowbadge" hidden></span></a><a href="#expenses">Expenses</a><a href="#events">Pop-ups</a><a href="#check">Checklist<span class="badge warn" id="ckbadge" hidden></span></a><a href="#equip">Equipment list</a><a href="#notes">Notes</a><a href="#settings">Shop settings</a>
     <p>Insights</p>
@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 4:30 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 5:10 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -160,6 +160,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 .void{opacity:.55}.void .oh b{text-decoration:line-through}
 </style>
 <section class="view" id="v-board"><div class="board" id="boardOut"></div><button class="bexit" data-act="boardExit" aria-label="Exit menu board">✕</button><button class="bfull" data-act="boardFull" aria-label="Full screen">⤢</button></section>
+<section class="view" id="v-qr"><div class="qrpage" id="qrOut"></div><div class="qracts"><button class="btn" data-act="qrBack">Back</button><button class="btn" data-act="qrCopy">Copy link</button><button class="btn pri" data-act="qrPrint">Print or save PDF</button></div></section>
 <section class="view" id="v-queue">
   <div class="head"><div><h2>Drink queue</h2><div class="mute">Orders at the current pop-up, newest first.</div></div></div>
   <div class="qcols">
@@ -1201,13 +1202,54 @@ body[data-view="board"] main,body[data-view="board"] .main{margin:0!important;pa
 .bn sup{font-size:.42em;vertical-align:top;margin-left:2px;color:#db804a}
 .bp{flex:none}
 .brow.out{opacity:.38}.brow.out .bp{font-size:clamp(18px,2.4vw,30px)}
-.bnote{display:flex;flex-wrap:wrap;gap:8px 22px;font:700 clamp(12px,1.3vw,16px) Archivo,sans-serif;color:#f2eee3c0;letter-spacing:.04em}
-.bnote b{color:#db804a}
+.bnote{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),max-content));gap:14px clamp(24px,4vw,56px);padding-top:clamp(12px,2vh,20px);border-top:1px solid #f2eee355}
+.bnote>div{display:flex;flex-direction:column;gap:4px}
+.bnote small{font:800 clamp(10px,1vw,12px) Archivo,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#f2eee399}
+.bnote small b{color:#db804a;font-size:1.6em;letter-spacing:0;line-height:.8}
+.bnote span{font:700 clamp(14px,1.5vw,19px) Archivo,sans-serif;color:#f2eee3;letter-spacing:.02em;white-space:nowrap}
+.bstar{justify-content:flex-end}.bstar b{color:#db804a;font-size:1.2em}
 .bfoot{display:flex;justify-content:space-between;margin-top:clamp(18px,3vh,32px);font:700 clamp(10px,1vw,12px) ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#f2eee3cc}
 @media(min-aspect-ratio:5/4){.bwrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start;column-gap:clamp(30px,5vw,80px)}.bhead{flex-direction:column;align-items:flex-start;position:sticky;top:0}.bhead img{height:auto;width:100%;max-width:520px}.bvert{writing-mode:horizontal-tb;transform:none;margin:4px 0 0}.bn,.bp{font-size:clamp(28px,3.6vw,56px)}}
 .bexit,.bfull{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1.5px solid #f2eee355;background:#1b1410;color:#f2eee3;font-size:17px;font-weight:800;opacity:.4;cursor:pointer}
 
 .bexit{right:12px}.bfull{right:60px}.bexit:hover,.bfull:hover,.bexit:focus,.bfull:focus{opacity:1}
+@media(max-width:600px){
+ .board{padding:calc(62px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+ .bhead img{height:auto;width:min(78vw,300px)}
+ .bvert{margin-bottom:4px}
+ .bn,.bp{font-size:clamp(22px,7vw,30px);line-height:1.18}
+ .brow{gap:12px}
+ .brow.out .bp{font-size:15px}
+ .bsec h3{font-size:10px;letter-spacing:.28em}
+ .bsecs{gap:22px}
+ .bnote{grid-template-columns:1fr;gap:12px}
+ .bnote span{white-space:normal;font-size:14px}
+ .bfoot{font-size:9px;letter-spacing:.16em}
+}
+
+/* menu QR page */
+body[data-view="qr"] #side,body[data-view="qr"] .tabbar,body[data-view="qr"] .mtop,body[data-view="qr"] #orb,body[data-view="qr"] .orb,body[data-view="qr"] .aipanel{display:none!important}
+#v-qr{position:fixed;inset:0;z-index:50;overflow-y:auto;background:#1b1410;color:#fbf6ea}
+.qrpage{position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(10px,2vh,18px);padding:calc(40px + env(safe-area-inset-top)) 24px 120px;overflow:hidden}
+.qrpage .bspray{position:absolute}
+.qrlogo{width:min(70vw,360px);height:auto;filter:drop-shadow(0 4px 0 #000)}
+.qrpage h2{font:400 clamp(44px,9vw,92px)/.95 'Anton',sans-serif;text-transform:uppercase;margin:6px 0 4px;color:#fbf6ea}
+.qrbox{background:#fbf6ea;border-radius:22px;padding:clamp(10px,2vw,18px);box-shadow:0 0 0 4px #db804a,0 18px 50px #0008}
+.qrsvg{display:block;width:min(64vw,40vh,360px);height:auto}
+.qrurl{font:800 clamp(14px,1.8vw,18px) Archivo,sans-serif;letter-spacing:.06em;color:#db804a;margin:6px 0 0}
+.qrsmall{font:600 14px Archivo,sans-serif;color:#f2eee3b3;margin:0}
+.qrpage footer{position:absolute;left:24px;right:24px;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:#f2eee3aa}
+.qracts{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:center;gap:8px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#1b141000,#1b1410 40%)}
+.qracts .btn{min-height:44px}
+@media print{
+ @page{size:A4;margin:0}
+ body *{visibility:hidden!important}
+ #v-qr,#v-qr *{visibility:visible!important}
+ #v-qr{position:absolute;inset:0;overflow:visible;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .qrpage{min-height:100vh;padding:40px}
+ .qracts{display:none!important}
+ .qrpage footer{bottom:28px}
+}
 </style>
 <script>
 {
@@ -1530,12 +1572,12 @@ async function loadRequests(){try{reqs=(await api('/inquiries')).inquiries;
   catch(e){$('#rqCards').innerHTML=`<div class="mute">${esc(e.message)}</div>`}}
 
 /* ---------- routing ---------- */
-const VIEWS=['board','agent','overview','register','queue','sales','menu','stock','expenses','events','notes','report','alerts','requests','settings','check','equip'];
+const VIEWS=['board','qr','agent','overview','register','queue','sales','menu','stock','expenses','events','notes','report','alerts','requests','settings','check','equip'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.body.dataset.view=v;
   for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);
   for(const a of document.querySelectorAll('#nav a,.tabbar a')){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
   document.body.classList.remove('drawer');if($('#ov').classList.contains('on'))close();scrollTo(0,0);
-  if(v==='board')renderBoard();if(v==='settings')renderSettings();if(v==='alerts')loadSignups();if(v==='requests')loadRequests();}
+  if(v==='board')renderBoard();if(v==='qr')renderQR();if(v==='settings')renderSettings();if(v==='alerts')loadSignups();if(v==='requests')loadRequests();}
 addEventListener('hashchange',route);
 
 /* ---------- register ---------- */
@@ -1673,13 +1715,20 @@ function renderBoard(){const el=$('#boardOut');if(!el)return;const act=S.items.f
   el.innerHTML=`<div class="bspray" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
    <div class="bwrap"><header class="bhead"><img src="/images/brand/orange-logo.webp" alt="Stoked Coffee"><span class="bvert">MENU</span></header>
    <div class="bsecs">${cs.map(c=>`<section class="bsec"><h3><span>${esc(c==='Coffee'?'Classics':c)}</span></h3>${act.filter(i=>(i.cat||'Drinks')===c).sort((a,b)=>n(a.sort)-n(b.sort)).map(row).join('')}</section>`).join('')}
-   <div class="bnote"><span><b>*</b> Iced or hot</span><span>Oat milk +40${adds.map(a=>`, ${esc(a.name)} +${Math.round(n(a.price))}`).join('')}</span><span>${pays.map(esc).join(', ')}</span></div></div></div>
+   <div class="bnote"><div><small>Add-ons</small><span>Oat milk +40${adds.map(a=>`, ${esc(a.name)} +${Math.round(n(a.price))}`).join('')}</span></div><div><small>We take</small><span>${pays.map(esc).join(', ')}</span></div><div class="bstar"><span><b>*</b> Can be iced or hot</span></div></div></div></div>
    <footer class="bfoot"><span>STOKED COFFEE</span><span>@STOKEDCOFFEE_</span></footer>`}
+
+/* ---------- menu QR (scan to see the menu on your phone) ---------- */
+var MENU_URL=(/localhost|127\.0\.0\.1/.test(location.hostname)?'https://stokedcoffee.pages.dev':location.origin)+'/m/';
+function qrSvg(text){if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(text);q.make();const c=q.getModuleCount(),m=2;let d='';for(let r=0;r<c;r++)for(let x=0;x<c;x++)if(q.isDark(r,x))d+=`M${x+m},${r+m}h1v1h-1z`;return `<svg class="qrsvg" viewBox="0 0 ${c+m*2} ${c+m*2}" shape-rendering="crispEdges" role="img" aria-label="QR code for the Stoked Coffee menu"><rect width="100%" height="100%" fill="#fbf6ea"/><path d="${d}" fill="#1b1410"/></svg>`}
+function renderQR(){const el=$('#qrOut');if(!el)return;const go=()=>{el.innerHTML=`<div class="bspray" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s4"></i></div><img class="qrlogo" src="/images/brand/orange-logo.webp" alt="Stoked Coffee"><h2>Scan for<br>our menu</h2><div class="qrbox">${qrSvg(MENU_URL)}</div><p class="qrurl">${MENU_URL.replace(/^https?:\/\//,'')}</p><p class="qrsmall">Prices update live. Order at the counter.</p><footer><span>STOKED COFFEE</span><span>@STOKEDCOFFEE_</span></footer>`};
+  if(typeof qrcode==='function')go();else{const sc=document.createElement('script');sc.src='/admin/vendor/qrcode.js';sc.onload=go;document.head.appendChild(sc);el.innerHTML='<p class="mute">Making the QR code</p>'}}
 /* ---------- quick search and actions (Cmd+K) ---------- */
 var PAL={q:'',sel:0,items:[]};
 function palItems(q){q=q.trim().toLowerCase();const A=[];const add=(group,label,sub,run,kw)=>A.push({group,label,sub:sub||'',run,kw:(label+' '+(sub||'')+' '+(kw||'')).toLowerCase()});
   add('Do','New order','Open the register',()=>location.hash='register','sell pos cashier');
   add('Do','Show menu to customers','Full screen menu board for the iPad',()=>location.hash='board','menu board prices display customer');
+  add('Do','Menu QR code','Customers scan to see the menu on their phone',()=>location.hash='qr','qr scan print line');
   add('Do','Add expense','Log money spent',()=>expForm(),'spend paid buy');
   add('Do','Move money','Cash, GCash, BPI',()=>moneyModal('mMove'),'deposit transfer');
   add('Do','Money in or out','Not a sale or expense',()=>moneyModal('mInOut'),'fee withdraw');
@@ -2036,6 +2085,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     else{let k=0;document.querySelectorAll('[data-mc]').forEach(i=>{if(i.value!==''){moneyCount(i.dataset.mc,i.value);k++}});if(!k){toast('Type at least one amount');return}}
     if(r!==true){toast(r);return}close();toast('Saved')}
   else if(d.act==='palette')openPalette();
+  else if(d.act==='qrBack')location.hash='board';
+  else if(d.act==='qrPrint')window.print();
+  else if(d.act==='qrCopy'){navigator.clipboard&&navigator.clipboard.writeText(MENU_URL).then(()=>toast('Menu link copied'))}
   else if(d.act==='boardExit'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});location.hash='register'}
   else if(d.act==='boardFull'){const r=document.documentElement;if(!document.fullscreenElement&&r.requestFullscreen)r.requestFullscreen().catch(()=>toast('Use Share, Add to Home Screen for full screen'));else if(document.exitFullscreen)document.exitFullscreen().catch(()=>{})}
   else if(d.closepop!==undefined)closeWizard(d.closepop);
@@ -2325,7 +2377,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261217b';
+var BUILD='b20261217e';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 

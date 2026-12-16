@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stoked Coffee Menu</title><meta name="theme-color" content="#1b1410">
+<link rel="icon" href="/images/brand/orange-logo-small.webp">
+<meta name="description" content="Stoked Coffee menu and prices.">
+<style>
+@font-face{font-family:'Anton';src:url(/fonts/anton-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Archivo';src:url(/fonts/archivo-600.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:'Archivo';src:url(/fonts/archivo-800.ttf);font-weight:800;font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;background:#1b1410;color:#fbf6ea;font-family:Archivo,system-ui,sans-serif}
+.board{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(28px + env(safe-area-inset-top)) clamp(20px,6vw,64px) calc(24px + env(safe-area-inset-bottom));isolation:isolate;overflow:hidden;max-width:820px;margin:0 auto}
+.bspray{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bspray i{position:absolute;border-radius:50%;background:#db804a;filter:blur(18px);opacity:.75;mix-blend-mode:screen}
+.s1{width:14vmin;height:70vmin;right:16%;top:-12vmin;transform:rotate(8deg);border-radius:40% 40% 50% 50%!important}
+.s2{width:62vmin;height:16vmin;right:-8vmin;top:42%;transform:rotate(-14deg);opacity:.7!important}
+.s3{width:46vmin;height:12vmin;right:-6vmin;top:54%;transform:rotate(-20deg);opacity:.55!important}
+.s4{width:26vmin;height:40vmin;left:-10vmin;bottom:16%;transform:rotate(18deg);opacity:.6!important}
+.bspray::after{content:'';position:absolute;inset:0;background-image:radial-gradient(#0000 0 1px,#1b141022 1px);background-size:3px 3px;opacity:.6}
+.bhead{display:flex;align-items:flex-end;gap:12px;margin-bottom:clamp(22px,4vh,40px)}
+.bhead img{width:min(78vw,380px);height:auto;filter:drop-shadow(0 4px 0 #000)}
+.bvert{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:11px;letter-spacing:.35em;color:#f2eee3b3;margin-bottom:6px}
+.bsecs{display:flex;flex-direction:column;gap:clamp(22px,3.6vh,36px)}
+.bsec h3{display:flex;align-items:center;gap:14px;margin:0 0 8px;font-weight:800;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#f2eee3}
+.bsec h3::after{content:'';flex:1;height:1px;background:#f2eee355}
+.brow{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bn,.bp{font:400 clamp(22px,7vw,46px)/1.18 'Anton',Impact,sans-serif;text-transform:uppercase;color:#fbf6ea}
+.bn small{display:block;font:600 13px/1.35 Archivo,sans-serif;text-transform:none;color:#f2eee3b3;margin:2px 0 6px}
+.bn sup{font-size:.42em;vertical-align:top;margin-left:2px;color:#db804a}.bp{flex:none}
+.brow.out{opacity:.38}.brow.out .bp{font-size:15px}
+.bnote{display:grid;gap:12px;margin-top:clamp(22px,4vh,36px);padding-top:16px;border-top:1px solid #f2eee355}
+.bnote small{display:block;font-weight:800;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#f2eee399;margin-bottom:3px}
+.bnote span{font-weight:800;font-size:15px}.bnote b{color:#db804a}
+.bfoot{display:flex;justify-content:space-between;gap:10px;margin-top:28px;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.18em;color:#f2eee3cc}
+.bfoot a{color:inherit;text-decoration:none}
+.load{opacity:.6;font-weight:600}
+</style></head>
+<body>
+<main class="board">
+  <div class="bspray" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>
+  <header class="bhead"><img src="/images/brand/orange-logo.webp" alt="Stoked Coffee" width="380" height="171"><span class="bvert">MENU</span></header>
+  <div class="bsecs" id="menu"><p class="load">Loading the menu</p></div>
+  <div class="bnote" id="note"></div>
+  <footer class="bfoot"><span>STOKED COFFEE</span><a href="https://instagram.com/stokedcoffee_">@STOKEDCOFFEE_</a></footer>
+</main>
+<script>
+(function(){
+  var HOT=/americano|caf[eé] latte|stoked latte|spanish latte|dark cocoa|midnight campfire|^latte/i;
+  var ORDER=['Classics','Coffee','Specials','Signature','Non-coffee'];
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function draw(d){
+    var items=(d.menu||[]).filter(function(i){return i.cat!=='Add-ons'});
+    var adds=(d.menu||[]).filter(function(i){return i.cat==='Add-ons'&&!i.soldOut&&!/oat/i.test(i.name)});
+    var cats=[];items.forEach(function(i){if(cats.indexOf(i.cat)<0)cats.push(i.cat)});
+    cats.sort(function(a,b){return((ORDER.indexOf(a)+1)||99)-((ORDER.indexOf(b)+1)||99)});
+    document.getElementById('menu').innerHTML=cats.map(function(c){
+      return '<section class="bsec"><h3>'+esc(c==='Coffee'?'Classics':c)+'</h3>'+items.filter(function(i){return i.cat===c}).map(function(i){
+        return '<div class="brow'+(i.soldOut?' out':'')+'"><span class="bn">'+esc(i.name)+(HOT.test(i.name)&&!i.soldOut?'<sup>*</sup>':'')+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+'</span><span class="bp">'+(i.soldOut?'SOLD OUT':Math.round(i.price))+'</span></div>'}).join('')+'</section>'}).join('');
+    var swaps=(d.swaps||[]).filter(function(s){return /oat/i.test(s.name)});
+    var oat=swaps.length?Math.round(swaps[0].price):40;
+    var pays=(d.pays&&d.pays.length?d.pays:['Cash','BPI','GCash']);
+    document.getElementById('note').innerHTML='<div><small>Add-ons</small><span>Oat milk +'+oat+adds.map(function(a){return ', '+esc(a.name)+' +'+Math.round(a.price)}).join('')+'</span></div><div><small>We take</small><span>'+pays.map(esc).join(', ')+'</span></div><div><span><b>*</b> Can be iced or hot</span></div>';
+  }
+  function load(){fetch('/api/public',{cache:'no-store'}).then(function(r){return r.json()}).then(draw).catch(function(){document.getElementById('menu').innerHTML='<p class="load">Menu could not load. Ask us at the counter.</p>'})}
+  load();setInterval(load,60000);
+})();
+</script>
+</body></html>
