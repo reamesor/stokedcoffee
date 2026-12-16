@@ -61,11 +61,11 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 5:10 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 5:20 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
-<header class="mtop"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee" width="88" height="40"><button class="evpill" data-goto="events"><span class="dot" id="conn2"></span><b id="evname2">No pop-up</b></button><button class="kbtn mini" data-act="palette" aria-label="Search or do anything"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
+<header class="mtop"><img src="/images/brand/orange-logo-small.webp" alt="Stoked Coffee" width="88" height="40"><button class="evpill" data-goto="events"><span class="dot" id="conn2"></span><b id="evname2">No pop-up</b></button><a class="kbtn mini" href="#qr" aria-label="Show menu QR"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2" stroke="currentColor" stroke-width="2"/></svg></a><button class="kbtn mini" data-act="palette" aria-label="Search or do anything"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></header>
 <div class="note" id="banner">Connecting…</div>
 <div class="note" id="sync" hidden></div>
 <main>
@@ -129,7 +129,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 <section class="view" id="v-register">
   <div class="reg">
     <div>
-      <div class="regtools"><input id="search" type="search" placeholder="Search drinks" autocomplete="off"><div class="cats" id="cats"></div></div>
+      <div class="regtools"><div class="regshow"><input id="search" type="search" placeholder="Search drinks" autocomplete="off"><a class="btn sm" href="#qr" aria-label="Show menu QR"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2" stroke="currentColor" stroke-width="2"/></svg><span>QR</span></a><a class="btn sm" href="#board"><span>Menu</span></a></div><div class="cats" id="cats"></div></div>
       <div class="tiles" id="tiles"></div>
     </div>
     <aside class="ticket" id="ticket">
@@ -159,7 +159,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 .ocard .oh b{font:900 24px Archivo,sans-serif}.ocard ul{margin:8px 0;padding-left:18px}.ocard .acts{display:flex;gap:8px;flex-wrap:wrap}
 .void{opacity:.55}.void .oh b{text-decoration:line-through}
 </style>
-<section class="view" id="v-board"><div class="board" id="boardOut"></div><button class="bexit" data-act="boardExit" aria-label="Exit menu board">✕</button><button class="bfull" data-act="boardFull" aria-label="Full screen">⤢</button></section>
+<section class="view" id="v-board"><div class="board" id="boardOut"></div><button class="bexit" data-act="boardExit" aria-label="Exit menu board">✕</button><a class="bqr" href="#qr" aria-label="Show QR code"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2" stroke="currentColor" stroke-width="2"/></svg></a><button class="bfull" data-act="boardFull" aria-label="Full screen">⤢</button></section>
 <section class="view" id="v-qr"><div class="qrpage" id="qrOut"></div><div class="qracts"><button class="btn" data-act="qrBack">Back</button><button class="btn" data-act="qrCopy">Copy link</button><button class="btn pri" data-act="qrPrint">Print or save PDF</button></div></section>
 <section class="view" id="v-queue">
   <div class="head"><div><h2>Drink queue</h2><div class="mute">Orders at the current pop-up, newest first.</div></div></div>
@@ -1250,6 +1250,10 @@ body[data-view="qr"] #side,body[data-view="qr"] .tabbar,body[data-view="qr"] .mt
  .qracts{display:none!important}
  .qrpage footer{bottom:28px}
 }
+.regshow{display:flex;gap:6px;align-items:center}.regshow input{flex:1;min-width:0}.regshow .btn{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:44px;text-decoration:none}
+.bqr{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));right:108px;width:40px;height:40px;border-radius:50%;border:1.5px solid #f2eee355;background:#1b1410;color:#f2eee3;display:grid;place-items:center;opacity:.55}
+.bqr:hover{opacity:1}
+a.kbtn.mini{display:grid;place-items:center;color:inherit;text-decoration:none}
 </style>
 <script>
 {
@@ -2377,7 +2381,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261217e';
+var BUILD='b20261217f';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
