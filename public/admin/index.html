@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 3:15 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 4:30 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1175,30 +1175,38 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 #modal .row2x span{display:flex;flex-direction:column;font-weight:800}
 #modal .dn{display:flex!important;flex-direction:column!important;align-items:stretch;text-align:left!important;gap:4px}
 
-/* customer menu board */
+/* customer menu board (matches the printed menu) */
+@font-face{font-family:'Anton';src:url(/fonts/anton-400.woff2) format('woff2');font-display:swap}
 body[data-view="board"] #side,body[data-view="board"] #nav,body[data-view="board"] .tabbar,body[data-view="board"] .mtop,body[data-view="board"] #orb,body[data-view="board"] .orb,body[data-view="board"] .aipanel{display:none!important}
 body[data-view="board"] main,body[data-view="board"] .main{margin:0!important;padding:0!important;max-width:none!important}
-#v-board{position:fixed;inset:0;z-index:50;overflow-y:auto;background:#f2eee3;color:#111}
-.board{min-height:100%;display:flex;flex-direction:column;gap:clamp(14px,2.4vh,28px);padding:clamp(18px,3.5vw,48px) clamp(18px,4vw,56px) calc(clamp(18px,3vw,40px) + env(safe-area-inset-bottom))}
-.bhead{display:flex;align-items:center;gap:clamp(14px,2.5vw,32px);border-bottom:3px solid #111;padding-bottom:clamp(10px,2vh,20px)}
-.bhead img{height:clamp(64px,11vh,130px);width:auto;filter:drop-shadow(0 3px 0 #111)}
-.bhead h2{font:400 clamp(38px,6vw,84px)/1 'Bagel Fat One',cursive;margin:0;color:#111}.bhead p{color:#db804a}
-.bhead p{margin:6px 0 0;font:800 clamp(13px,1.5vw,18px) Archivo,sans-serif;text-transform:uppercase;letter-spacing:.08em}
-.bcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(16px,2.5vw,36px);flex:1;align-content:start}
-.bcat{background:#fffdf8;border:3px solid #111;border-radius:22px;padding:clamp(14px,2vw,24px);box-shadow:6px 6px 0 #111}
-.bcat h3{font:400 clamp(24px,3vw,36px)/1 'Bagel Fat One',cursive;margin:0 0 clamp(8px,1.4vh,14px);color:#fff;background:#db804a;border:2.5px solid #111;border-radius:999px;display:inline-block;padding:6px 18px 8px}
-.bitem{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:clamp(9px,1.4vh,14px) 0;border-top:2px dashed #11111130}
-.bitem:first-of-type{border-top:0}
-.bname{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
-.bname b{font:800 clamp(18px,2.1vw,27px)/1.15 Archivo,sans-serif}
-.bname span{font:500 clamp(13px,1.3vw,16px)/1.35 Archivo,sans-serif;color:#444}
-.bname em{font:800 clamp(11px,1.1vw,13px) Archivo,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.07em;color:#db804a}
-.bprice{font:400 clamp(24px,2.6vw,36px)/1 'Bagel Fat One',cursive;white-space:nowrap;flex:none;padding-right:2px}
-.bitem.out{opacity:.45}.bitem.out .bprice{text-decoration:line-through}
-.bfoot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#111;color:#f2eee3;border-radius:18px;padding:clamp(12px,1.8vh,18px) clamp(16px,2vw,24px);font:600 clamp(14px,1.6vw,20px) Archivo,sans-serif}
-.bfoot b{color:#db804a;font-weight:800}.bsep{display:inline-block;width:18px}
-.bpay{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bpay span{background:#f2eee3;color:#111;border-radius:999px;padding:4px 12px;font-weight:800}
-.bexit,.bfull{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:2px solid #111;background:#f2eee3;color:#111;font-size:17px;font-weight:800;opacity:.35;cursor:pointer}
+#v-board{position:fixed;inset:0;z-index:50;overflow:hidden auto;background:#1b1410;color:#f2eee3}
+.board{position:relative;min-height:100%;display:flex;flex-direction:column;padding:clamp(24px,4.5vw,64px) clamp(24px,6vw,90px) calc(clamp(18px,3vw,36px) + env(safe-area-inset-bottom));isolation:isolate}
+.bspray{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bspray i{position:absolute;border-radius:50%;background:#db804a;filter:blur(18px);opacity:.75;mix-blend-mode:screen}
+.bspray .s1{width:14vmin;height:70vmin;right:16%;top:-12vmin;transform:rotate(8deg);border-radius:40% 40% 50% 50%;opacity:.8}
+.bspray .s2{width:62vmin;height:16vmin;right:-8vmin;top:42%;transform:rotate(-14deg);opacity:.7}
+.bspray .s3{width:46vmin;height:12vmin;right:-6vmin;top:54%;transform:rotate(-20deg);opacity:.55}
+.bspray .s4{width:26vmin;height:40vmin;left:-10vmin;bottom:16%;transform:rotate(18deg);opacity:.6}
+.bspray .s5{width:90vmin;height:90vmin;right:-40vmin;top:-30vmin;opacity:.18;filter:blur(60px)}
+.bspray::after{content:'';position:absolute;inset:0;background-image:radial-gradient(#0000 0 1px,#1b141022 1px);background-size:3px 3px;opacity:.6}
+.bwrap{display:grid;grid-template-columns:1fr;gap:clamp(18px,3.5vh,40px);flex:1}
+.bhead{display:flex;align-items:flex-end;gap:12px}
+.bhead img{height:clamp(110px,19vh,220px);width:auto;filter:drop-shadow(0 4px 0 #000)}
+.bvert{writing-mode:vertical-rl;transform:rotate(180deg);font:800 clamp(10px,1.1vw,13px) Archivo,sans-serif;letter-spacing:.35em;color:#f2eee3b3;margin-bottom:8px}
+.bsecs{display:flex;flex-direction:column;gap:clamp(18px,3.4vh,40px)}
+.bsec h3{display:flex;align-items:center;gap:14px;margin:0 0 clamp(6px,1vh,12px);font:800 clamp(11px,1.15vw,14px) Archivo,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#f2eee3}
+.bsec h3::after{content:'';flex:1;height:1px;background:#f2eee355}
+.brow{display:flex;justify-content:space-between;align-items:baseline;gap:18px}
+.bn,.bp{font:400 clamp(30px,4.6vw,62px)/1.12 'Anton','Bagel Fat One',sans-serif;text-transform:uppercase;letter-spacing:.005em;color:#fbf6ea}
+.bn sup{font-size:.42em;vertical-align:top;margin-left:2px;color:#db804a}
+.bp{flex:none}
+.brow.out{opacity:.38}.brow.out .bp{font-size:clamp(18px,2.4vw,30px)}
+.bnote{display:flex;flex-wrap:wrap;gap:8px 22px;font:700 clamp(12px,1.3vw,16px) Archivo,sans-serif;color:#f2eee3c0;letter-spacing:.04em}
+.bnote b{color:#db804a}
+.bfoot{display:flex;justify-content:space-between;margin-top:clamp(18px,3vh,32px);font:700 clamp(10px,1vw,12px) ui-monospace,Menlo,monospace;letter-spacing:.22em;color:#f2eee3cc}
+@media(min-aspect-ratio:5/4){.bwrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:start;column-gap:clamp(30px,5vw,80px)}.bhead{flex-direction:column;align-items:flex-start;position:sticky;top:0}.bhead img{height:auto;width:100%;max-width:520px}.bvert{writing-mode:horizontal-tb;transform:none;margin:4px 0 0}.bn,.bp{font-size:clamp(28px,3.6vw,56px)}}
+.bexit,.bfull{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));width:40px;height:40px;border-radius:50%;border:1.5px solid #f2eee355;background:#1b1410;color:#f2eee3;font-size:17px;font-weight:800;opacity:.4;cursor:pointer}
+
 .bexit{right:12px}.bfull{right:60px}.bexit:hover,.bfull:hover,.bexit:focus,.bfull:focus{opacity:1}
 </style>
 <script>
@@ -1660,12 +1668,13 @@ function closeWizard(id){const e=S.events.find(x=>x.id===id)||curEv();if(!e){toa
 /* ---------- menu board for customers (iPad) ---------- */
 function renderBoard(){const el=$('#boardOut');if(!el)return;const act=S.items.filter(i=>i.active!==false&&i.cup!==false&&(i.cat||'')!=='Add-ons');
   const order=['Classics','Coffee','Specials','Signature','Non-coffee'];const cs=[...new Set(act.map(i=>i.cat||'Drinks'))].sort((a,b)=>((order.indexOf(a)+1)||99)-((order.indexOf(b)+1)||99));
-  const adds=S.items.filter(i=>i.active!==false&&(i.cat||'')==='Add-ons'&&!i.soldOut);
-  const pays=PAYS().filter(Boolean);
-  const row=i=>`<div class="bitem ${i.soldOut?'out':''}"><div class="bname"><b>${esc(i.name)}</b>${i.desc?`<span>${esc(i.desc)}</span>`:''}<em>${i.soldOut?'Sold out':HOTICE.test(i.name)?'Iced or hot':'Iced'}</em></div><div class="bprice">₱${Math.round(n(i.price))}</div></div>`;
-  el.innerHTML=`<header class="bhead"><img src="/images/brand/orange-logo.webp" alt="Stoked Coffee"><div><h2>Menu</h2><p>Made one cup at a time</p></div></header>
-   <div class="bcols">${cs.map(c=>`<section class="bcat"><h3>${esc(c==='Classics'?'Coffee':c)}</h3>${act.filter(i=>(i.cat||'Drinks')===c).sort((a,b)=>n(a.sort)-n(b.sort)).map(row).join('')}</section>`).join('')}</div>
-   <footer class="bfoot"><div><b>Oat milk</b> on any drink +₱40${adds.filter(a=>!/oat/i.test(a.name)).map(a=>`<span class="bsep"></span><b>${esc(a.name)}</b> +₱${Math.round(n(a.price))}`).join('')}</div><div class="bpay">We take ${pays.map(p=>`<span>${esc(p)}</span>`).join('')}</div></footer>`}
+  const adds=S.items.filter(i=>i.active!==false&&(i.cat||'')==='Add-ons'&&!i.soldOut&&!/oat/i.test(i.name));const pays=PAYS().filter(Boolean);
+  const row=i=>`<div class="brow ${i.soldOut?'out':''}"><span class="bn">${esc(i.name)}${HOTICE.test(i.name)&&!i.soldOut?'<sup>*</sup>':''}</span><span class="bp">${i.soldOut?'SOLD OUT':Math.round(n(i.price))}</span></div>`;
+  el.innerHTML=`<div class="bspray" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>
+   <div class="bwrap"><header class="bhead"><img src="/images/brand/orange-logo.webp" alt="Stoked Coffee"><span class="bvert">MENU</span></header>
+   <div class="bsecs">${cs.map(c=>`<section class="bsec"><h3><span>${esc(c==='Coffee'?'Classics':c)}</span></h3>${act.filter(i=>(i.cat||'Drinks')===c).sort((a,b)=>n(a.sort)-n(b.sort)).map(row).join('')}</section>`).join('')}
+   <div class="bnote"><span><b>*</b> Iced or hot</span><span>Oat milk +40${adds.map(a=>`, ${esc(a.name)} +${Math.round(n(a.price))}`).join('')}</span><span>${pays.map(esc).join(', ')}</span></div></div></div>
+   <footer class="bfoot"><span>STOKED COFFEE</span><span>@STOKEDCOFFEE_</span></footer>`}
 /* ---------- quick search and actions (Cmd+K) ---------- */
 var PAL={q:'',sel:0,items:[]};
 function palItems(q){q=q.trim().toLowerCase();const A=[];const add=(group,label,sub,run,kw)=>A.push({group,label,sub:sub||'',run,kw:(label+' '+(sub||'')+' '+(kw||'')).toLowerCase()});
@@ -2316,7 +2325,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261217a';
+var BUILD='b20261217b';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
