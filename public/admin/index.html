@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 3:30 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 3:40 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -161,7 +161,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </style>
 <section class="view" id="v-board"><div class="board" id="boardOut"></div><button class="bexit" data-act="boardExit" aria-label="Exit menu board">✕</button><a class="bqr" href="#qr" aria-label="Show QR code"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2" stroke="currentColor" stroke-width="2"/></svg></a><button class="bfull" data-act="boardFull" aria-label="Full screen">⤢</button></section>
 <section class="view" id="v-qr"><div class="qrpage" id="qrOut"></div><div class="qracts"><button class="btn" data-act="qrBack">Back</button><button class="btn" data-act="qrCopy">Copy link</button><button class="btn pri" data-act="qrPrint">Print or save PDF</button></div></section>
-<section class="view" id="v-recipes"><div class="ph"><div><h2>Recipes</h2><p class="mute small">Tap a drink to see how to make it.</p></div></div><input id="rq" type="search" placeholder="Find a drink" autocomplete="off" style="margin-bottom:12px"><div class="rlist" id="rlist"></div></section>
+<section class="view" id="v-recipes"><div class="ph"><div><h2>Recipes</h2><p class="mute small">Tap a drink to see how to make it.</p></div></div><div class="rnav" id="rnav"></div><div class="rlist" id="rlist"></div></section>
 <section class="view" id="v-queue">
   <div class="head"><div><h2>Drink queue</h2><div class="mute">Tap a drink to see its recipe.</div></div><a class="btn" href="#recipes">Recipes</a></div>
   <div class="qcols">
@@ -272,7 +272,7 @@ If several drinks use it, this shows the one that runs out first." aria-label="H
   <div class="prompts mini" id="prompts2"></div>
   <div class="atray mini" id="atray2" hidden></div><form class="askbar" id="askForm2"><button type="button" class="clip" id="aclip2" aria-label="Attach a file or photo"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><textarea id="ask2" rows="1" placeholder="Ask Stoked AI"></textarea><button class="send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
 </aside>
-<nav class="tabbar" aria-label="Quick menu"><a href="#overview"><i>◎</i>Overview</a><a href="#register"><i>＋</i>Register</a><a href="#queue"><i>☰</i>Queue<span class="badge" id="qbadge2" hidden></span></a><a href="#agent"><i>✦</i>Stoked AI</a><button data-act="more"><i>⋯</i>More</button></nav>
+<nav class="tabbar" aria-label="Quick menu"><a href="#overview"><i>◎</i>Overview</a><a href="#register"><i>＋</i>Register</a><a href="#queue"><i>☰</i>Queue<span class="badge" id="qbadge2" hidden></span></a><a href="#recipes"><i>☕︎</i>Recipes</a><button data-act="more"><i>⋯</i>More</button></nav>
 
 <style>
 .ov{position:fixed;inset:0;background:rgba(10,6,3,.55);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow:auto}.ov.on{display:flex}
@@ -1267,6 +1267,14 @@ a.kbtn.mini{display:grid;place-items:center;color:inherit;text-decoration:none}
 .rsteps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.4}.rsteps li{padding-left:12px;border-left:3px solid #db804a}
 .rsteps b{color:#db804a}
 .rcard.big .rsteps{font-size:19px;gap:10px}
+.rnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 0 10px;margin:0 0 6px;background:var(--cream,#f2eee3)}
+.rnav::-webkit-scrollbar{display:none}.rnav .chip{flex:none;white-space:nowrap;min-height:40px}
+@media(max-width:960px){.rnav{top:var(--mtop-h,66px)}}
+.rlist{grid-template-columns:1fr!important}
+.rcard{cursor:default;scroll-margin-top:130px;transition:box-shadow .2s,transform .2s}
+.rcard.flash{box-shadow:4px 4px 0 #db804a;transform:translateY(-2px)}
+.rcard .rsteps{font-size:18px;gap:9px}
+.rpn{display:grid!important;grid-template-columns:1fr auto 1fr;gap:6px}.rpn .btn{min-height:48px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <script>
 {
@@ -1534,7 +1542,6 @@ async function addFiles(list){for(const f of [...list]){if(ATT.length>=6){toast(
     else toast('That file type is not supported yet')}catch(e){toast(e.message||'Could not add that file')}}
   renderTray()}
 for(const c of ['#chat','#chat2'])$(c)&&$(c).addEventListener('scroll',e=>{const el=e.target,jb=el.parentElement.querySelector('.jumpdown');if(jb)jb.hidden=el.scrollHeight-el.scrollTop-el.clientHeight<60},{passive:true});
-$('#rq')&&$('#rq').addEventListener('input',renderRecipes);
 $('#aclip').addEventListener('click',()=>$('#afile').click());$('#aclip2').addEventListener('click',()=>$('#afile').click());
 $('#ask2').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
 $('#atray2').addEventListener('click',e=>{const b=e.target.closest('[data-unatt]');if(b){ATT.splice(+b.dataset.unatt,1);renderTray()}});
@@ -1730,10 +1737,12 @@ function closeWizard(id){const e=S.events.find(x=>x.id===id)||curEv();if(!e){toa
 function itemByName(nm){nm=String(nm||'').toLowerCase().replace(/\s*\((iced|hot)\)\s*$/,'').trim();return S.items.find(i=>String(i.name).toLowerCase()===nm)||S.items.find(i=>nm.startsWith(String(i.name).toLowerCase()))}
 function recipeOf(l){const it=(l&&l.id&&S.items.find(i=>i.id===l.id))||itemByName(l&&l.name);return it&&it.steps?it:null}
 function stepsHtml(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(Mix|Glass|Garnish|Top|Serve|Hot):\s*(.*)$/i);return `<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(x)}</li>`}).join('')}
-function showRecipe(it){if(!it)return;modal(`<div class="rcard big"><div class="rhead"><h3>${esc(it.name)}</h3><span class="rtag">${HOTICE.test(it.name)?'Iced or hot':'Iced'}</span></div><ul class="rsteps">${stepsHtml(it.steps)}</ul></div><div class="acts"><button class="btn pri" data-close>Got it</button></div>`)}
-function renderRecipes(){const el=$('#rlist');if(!el)return;const q=(($('#rq')||{}).value||'').toLowerCase();const L=S.items.filter(i=>i.active!==false&&i.steps&&(!q||i.name.toLowerCase().includes(q))).sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||n(a.sort)-n(b.sort));
+function showRecipe(it){if(!it)return;const L=recipeList(),ix=L.findIndex(x=>x.id===it.id),pv=L[ix-1],nx=L[ix+1];modal(`<div class="rcard big"><div class="rhead"><h3>${esc(it.name)}</h3><span class="rtag">${HOTICE.test(it.name)?'Iced or hot':'Iced'}</span></div><ul class="rsteps">${stepsHtml(it.steps)}</ul></div><div class="acts rpn">${pv?`<button class="btn" data-howto="${esc(pv.name)}">‹ ${esc(pv.name)}</button>`:'<span></span>'}<button class="btn pri" data-close>Got it</button>${nx?`<button class="btn" data-howto="${esc(nx.name)}">${esc(nx.name)} ›</button>`:'<span></span>'}</div>`)}
+function recipeList(){return S.items.filter(i=>i.active!==false&&i.steps).sort((a,b)=>{const o=['Classics','Coffee','Specials','Non-coffee'];return ((o.indexOf(a.cat)+1)||9)-((o.indexOf(b.cat)+1)||9)||n(a.sort)-n(b.sort)})}
+function renderRecipes(){const el=$('#rlist');if(!el)return;const L=recipeList();
+  $('#rnav').innerHTML=L.map(it=>`<button class="chip" data-rjump="${esc(it.id)}">${esc(it.name)}</button>`).join('');
   const none=S.items.filter(i=>i.active!==false&&!i.steps&&(i.cat||'')!=='Add-ons');
-  el.innerHTML=L.map(it=>`<button class="rcard" data-howto="${esc(it.name)}"><div class="rhead"><h3>${esc(it.name)}</h3><span class="rtag">${esc(it.cat||'')}</span></div><ul class="rsteps">${stepsHtml(it.steps)}</ul></button>`).join('')+(none.length&&!q?`<div class="small mute" style="padding:8px 2px">No recipe yet: ${none.map(i=>esc(i.name)).join(', ')}. Add one in Menu and costs, Edit, How to make.</div>`:'')}
+  el.innerHTML=L.map(it=>`<article class="rcard" id="rc-${esc(it.id)}"><div class="rhead"><h3>${esc(it.name)}</h3><span class="rtag">${HOTICE.test(it.name)?'Iced or hot':'Iced'}</span></div><ul class="rsteps">${stepsHtml(it.steps)}</ul></article>`).join('')+(none.length?`<div class="small mute" style="padding:8px 2px">No recipe yet: ${none.map(i=>esc(i.name)).join(', ')}. Add one in Menu and costs, Edit, How to make.</div>`:'')}
 /* ---------- menu board for customers (iPad) ---------- */
 function renderBoard(){const el=$('#boardOut');if(!el)return;const act=S.items.filter(i=>i.active!==false&&i.cup!==false&&(i.cat||'')!=='Add-ons');
   const order=['Classics','Coffee','Specials','Signature','Non-coffee'];const cs=[...new Set(act.map(i=>i.cat||'Drinks'))].sort((a,b)=>((order.indexOf(a)+1)||99)-((order.indexOf(b)+1)||99));
@@ -1782,6 +1791,7 @@ function openPalette(){PAL.q='';PAL.sel=0;modal(`<div class="pal"><div class="pa
   inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){PAL.sel=Math.min(PAL.sel+1,PAL.items.length-1);paintPal();e.preventDefault()}else if(e.key==='ArrowUp'){PAL.sel=Math.max(PAL.sel-1,0);paintPal();e.preventDefault()}else if(e.key==='Enter'){runPal(PAL.sel);e.preventDefault()}})}
 function paintPal(){PAL.items=palItems(PAL.q);let g='';$('#pallist').innerHTML=PAL.items.map((it,i)=>{const h=it.group!==g?`<div class="palg">${esc(it.group)}</div>`:'';g=it.group;return h+`<button class="palit ${i===PAL.sel?'on':''}" data-palrun="${i}"><b>${esc(it.label)}</b>${it.sub?`<span>${esc(it.sub)}</span>`:''}</button>`}).join('')||'<div class="small mute" style="padding:12px">Nothing found</div>';const on=$('#pallist .on');on&&on.scrollIntoView({block:'nearest'})}
 function runPal(i){const it=PAL.items[i];if(!it)return;$('#modal').classList.remove('palm');close();setTimeout(it.run,30)}
+function setMtopH(){const m=document.querySelector('.mtop');document.documentElement.style.setProperty('--mtop-h',(m&&m.offsetParent?m.offsetHeight:0)+'px')}addEventListener('resize',setMtopH);setTimeout(setMtopH,300);
 addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}});
 function snoozes(){try{return JSON.parse(localStorage.getItem('stoked_snooze')||'{}')}catch(e){return {}}}
 function renderDataCheck(){const el=$('#dataCheck');if(!el)return;const all=dataIssues(),sz=snoozes(),now=Date.now();
@@ -2117,6 +2127,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     if(r!==true){toast(r);return}close();toast('Saved')}
   else if(d.act==='palette')openPalette();
   else if(d.howto!==undefined)showRecipe(itemByName(d.howto));
+  else if(d.rjump){const c=document.getElementById('rc-'+d.rjump);if(c){const y=c.getBoundingClientRect().top+scrollY-($('#rnav').offsetHeight+(document.querySelector('.mtop')?document.querySelector('.mtop').offsetHeight:0)+12);scrollTo({top:y,behavior:'smooth'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),900)}}
   else if(d.act==='qrBack')location.hash='board';
   else if(d.act==='qrPrint')window.print();
   else if(d.act==='qrCopy'){navigator.clipboard&&navigator.clipboard.writeText(MENU_URL).then(()=>toast('Menu link copied'))}
@@ -2409,7 +2420,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261217g';
+var BUILD='b20261217h';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
