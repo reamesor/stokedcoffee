@@ -1,0 +1,2 @@
+-- Kislap cash out count by Sor, Dec 18 4:47 AM: 100x37, 500x2, 50x1, 1000x2, 20x3, 10x2, 5x42, 1x49, 0.25x2 = 7089.50. Safe to run twice.
+INSERT INTO docs (col,id,data,updated,deleted) VALUES ('money','count-cash-kislap-end','{"id":"count-cash-kislap-end","ts":1797540420000,"date":"2026-12-18","account":"Cash","amount":7089.5,"type":"count","note":"Kislap cash out: 1000x2, 500x2, 100x37, 50x1, 20x3, 10x2, 5x42, 1x49, 0.25x2 (expected 7078, over 11.50)"}',CAST(strftime('%s','now') AS INTEGER)*1000,0) ON CONFLICT(col,id) DO NOTHING;
