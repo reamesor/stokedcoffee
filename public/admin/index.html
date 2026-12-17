@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 3:40 PM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 18, 4:55 AM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -1129,7 +1129,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .mtile{border:1.5px solid #1112;border-radius:14px;padding:12px 14px;background:#fffdf8;display:flex;flex-direction:column;gap:2px}
 .mtile small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#555}
-.mtile b{font:400 26px 'Bagel Fat One',cursive;white-space:nowrap}.mtile b.neg{color:var(--bad)}
+.mtile b{font:400 26px 'Bagel Fat One',cursive;white-space:nowrap}.mtile b.neg{color:var(--bad)}.mtile b .cents{font-size:.62em}
 .mrow{margin-top:10px;flex-wrap:wrap}
 @media(max-width:600px){.mtiles{grid-template-columns:1fr 1fr 1fr;gap:6px}.mtile{padding:10px 8px;min-width:0}.mtile b{font-size:18px}.mtile .small{display:none}.mrow .btn{flex:1 1 auto}}
 
@@ -1287,6 +1287,7 @@ const cart=[];let regCat='All',pay='Cash',lastSale=null,repEv='';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>{const x=parseFloat(v);return isFinite(x)?x:0};
+const pesoTile=v=>{const t=peso(v).split('.');return t[0]+'<span class="cents">.'+t[1]+'</span>'};
 const peso=v=>'₱'+n(v).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sum=(a,f)=>(a||[]).reduce((s,x)=>s+n(f(x)),0);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1697,7 +1698,7 @@ function moneyMove(from,to,amount,note){const ts=Date.now(),amt=Math.abs(n(amoun
   if(to)put('money',{id:uid(),ts:ts+1,date:today(),account:to,amount:amt,type:from?'move':'in',note:note||(from?'From '+ACCTN[from]:'Money in')});return true}
 function moneyCount(acct,amount,note){if(!ACCTS.includes(acct))return 'Unknown account';put('money',{id:uid(),ts:Date.now(),date:today(),account:acct,amount:n(amount),type:'count',note:note||'Counted'});return true}
 function renderMoney(){const el=$('#ovMoney');if(!el)return;const W=wallet();const tot=sum(ACCTS,a=>W[a].bal);
-  el.innerHTML=`<div class="ph"><h3>Money on hand</h3><span class="small mute">Total ${peso(tot)}</span></div><div class="mtiles">${ACCTS.map(a=>`<div class="mtile"><small>${a}</small><b class="${W[a].bal<0?'neg':''}">₱${Math.round(W[a].bal).toLocaleString('en-US')}</b><span class="small mute">${W[a].since?'since count '+new Date(W[a].since).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'not counted yet'}</span></div>`).join('')}</div>
+  el.innerHTML=`<div class="ph"><h3>Money on hand</h3><span class="small mute">Total ${peso(tot)}</span></div><div class="mtiles">${ACCTS.map(a=>`<div class="mtile"><small>${a}</small><b class="${W[a].bal<0?'neg':''}">${pesoTile(W[a].bal)}</b><span class="small mute">${W[a].since?'since count '+new Date(W[a].since).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'not counted yet'}</span></div>`).join('')}</div>
    <div class="acts mrow"><button class="btn sm" data-act="mMove">Move money</button><button class="btn sm" data-act="mInOut">Money in or out</button><button class="btn sm ghost" data-act="mCount">Recount</button></div>
    <div class="small mute" style="margin-top:6px">Sales go in by how they were paid. Expenses come out of the account you pick. Recount anytime to reset to the real amount.</div>`}
 function moneyModal(kind){const opt=(id,sel,none)=>`<select id="${id}">${none?`<option value="">${none}</option>`:''}${ACCTS.map(a=>`<option value="${a}" ${a===sel?'selected':''}>${ACCTN[a]}</option>`).join('')}</select>`;const W=wallet();
@@ -2420,7 +2421,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261217i';
+var BUILD='b20261218a';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
