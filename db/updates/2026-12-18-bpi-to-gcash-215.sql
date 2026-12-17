@@ -1,0 +1,3 @@
+-- Sor moved the ₱215 from BPI to GCash (Dec 18, about 12:40 AM). Safe to run twice.
+INSERT INTO docs (col,id,data,updated,deleted) VALUES ('money','move-bpi-gcash-1218-out','{"id":"move-bpi-gcash-1218-out","ts":1797525600000,"date":"2026-12-18","account":"BPI","amount":-215,"type":"move","note":"Moved to GCash"}',CAST(strftime('%s','now') AS INTEGER)*1000,0) ON CONFLICT(col,id) DO NOTHING;
+INSERT INTO docs (col,id,data,updated,deleted) VALUES ('money','move-bpi-gcash-1218-in','{"id":"move-bpi-gcash-1218-in","ts":1797525600001,"date":"2026-12-18","account":"GCash","amount":215,"type":"move","note":"From BPI"}',CAST(strftime('%s','now') AS INTEGER)*1000,0) ON CONFLICT(col,id) DO NOTHING;
