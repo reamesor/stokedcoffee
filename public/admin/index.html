@@ -53,7 +53,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
   <button class="evcard" data-goto="events"><span class="dot" id="conn"></span><span><small>Now at</small><b id="evname">No pop-up selected</b></span></button>
   <nav id="nav">
     <p>Sell</p>
-    <a href="#overview">Overview</a><a href="#register">Register</a><a href="#board">Menu board</a><a href="#qr">Menu QR</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a>
+    <a href="#overview">Overview</a><a href="#register">Register</a><a href="#board">Menu board</a><a href="#qr">Menu QR</a><a href="#recipes">Recipes</a><a href="#queue">Queue<span class="badge" id="qbadge" hidden></span></a>
     <p>Manage</p>
     <a href="#menu">Menu and costs</a><a href="#stock">Inventory<span class="badge warn" id="lowbadge" hidden></span></a><a href="#expenses">Expenses</a><a href="#events">Pop-ups</a><a href="#check">Checklist<span class="badge warn" id="ckbadge" hidden></span></a><a href="#equip">Equipment list</a><a href="#notes">Notes</a><a href="#settings">Shop settings</a>
     <p>Insights</p>
@@ -61,7 +61,7 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
     <p>Website</p>
     <a href="#alerts">Alerts list</a><a href="#requests">Host requests</a><a href="/" target="_blank" rel="noopener" class="ext">View website ↗</a>
   </nav>
-  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 5:20 AM</div>
+  <a href="#logout" class="logout" data-logout>Log out</a><div class="ver">Version Dec 17, 3:30 PM</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="main">
@@ -161,8 +161,9 @@ main{padding:20px max(3vw,14px) 110px;max-width:1400px;margin:0 auto}
 </style>
 <section class="view" id="v-board"><div class="board" id="boardOut"></div><button class="bexit" data-act="boardExit" aria-label="Exit menu board">✕</button><a class="bqr" href="#qr" aria-label="Show QR code"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14h2" stroke="currentColor" stroke-width="2"/></svg></a><button class="bfull" data-act="boardFull" aria-label="Full screen">⤢</button></section>
 <section class="view" id="v-qr"><div class="qrpage" id="qrOut"></div><div class="qracts"><button class="btn" data-act="qrBack">Back</button><button class="btn" data-act="qrCopy">Copy link</button><button class="btn pri" data-act="qrPrint">Print or save PDF</button></div></section>
+<section class="view" id="v-recipes"><div class="ph"><div><h2>Recipes</h2><p class="mute small">Tap a drink to see how to make it.</p></div></div><input id="rq" type="search" placeholder="Find a drink" autocomplete="off" style="margin-bottom:12px"><div class="rlist" id="rlist"></div></section>
 <section class="view" id="v-queue">
-  <div class="head"><div><h2>Drink queue</h2><div class="mute">Orders at the current pop-up, newest first.</div></div></div>
+  <div class="head"><div><h2>Drink queue</h2><div class="mute">Tap a drink to see its recipe.</div></div><a class="btn" href="#recipes">Recipes</a></div>
   <div class="qcols">
     <div class="panel qpan qmk"><h3>Making <span id="qmk"></span></h3><div id="qmaking"></div></div>
     <div class="panel qpan qdn"><h3>Handed out <span id="qdn"></span></h3><div id="qdone"></div></div>
@@ -1254,6 +1255,18 @@ body[data-view="qr"] #side,body[data-view="qr"] .tabbar,body[data-view="qr"] .mt
 .bqr{position:fixed;z-index:60;top:calc(10px + env(safe-area-inset-top));right:108px;width:40px;height:40px;border-radius:50%;border:1.5px solid #f2eee355;background:#1b1410;color:#f2eee3;display:grid;place-items:center;opacity:.55}
 .bqr:hover{opacity:1}
 a.kbtn.mini{display:grid;place-items:center;color:inherit;text-decoration:none}
+
+.howto{border:0;background:none;padding:0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;text-decoration-color:#db804a;text-underline-offset:3px;cursor:pointer;text-align:left}
+.howto span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;background:#db804a;border-radius:999px;padding:2px 7px;margin-left:4px;display:inline-block}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.rcard{display:block;text-align:left;width:100%;border:2px solid #111;border-radius:16px;background:#fffdf8;padding:14px 16px;font:inherit;color:inherit;cursor:pointer;box-shadow:4px 4px 0 #111}
+.rcard.big{border:0;box-shadow:none;padding:0;background:none;cursor:default}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.rhead h3{margin:0;font:400 22px 'Bagel Fat One',cursive}
+.rtag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#db804a;white-space:nowrap}
+.rsteps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:16px;line-height:1.4}.rsteps li{padding-left:12px;border-left:3px solid #db804a}
+.rsteps b{color:#db804a}
+.rcard.big .rsteps{font-size:19px;gap:10px}
 </style>
 <script>
 {
@@ -1521,6 +1534,7 @@ async function addFiles(list){for(const f of [...list]){if(ATT.length>=6){toast(
     else toast('That file type is not supported yet')}catch(e){toast(e.message||'Could not add that file')}}
   renderTray()}
 for(const c of ['#chat','#chat2'])$(c)&&$(c).addEventListener('scroll',e=>{const el=e.target,jb=el.parentElement.querySelector('.jumpdown');if(jb)jb.hidden=el.scrollHeight-el.scrollTop-el.clientHeight<60},{passive:true});
+$('#rq')&&$('#rq').addEventListener('input',renderRecipes);
 $('#aclip').addEventListener('click',()=>$('#afile').click());$('#aclip2').addEventListener('click',()=>$('#afile').click());
 $('#ask2').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();addFiles(fs)}});
 $('#atray2').addEventListener('click',e=>{const b=e.target.closest('[data-unatt]');if(b){ATT.splice(+b.dataset.unatt,1);renderTray()}});
@@ -1576,12 +1590,12 @@ async function loadRequests(){try{reqs=(await api('/inquiries')).inquiries;
   catch(e){$('#rqCards').innerHTML=`<div class="mute">${esc(e.message)}</div>`}}
 
 /* ---------- routing ---------- */
-const VIEWS=['board','qr','agent','overview','register','queue','sales','menu','stock','expenses','events','notes','report','alerts','requests','settings','check','equip'];
+const VIEWS=['recipes','board','qr','agent','overview','register','queue','sales','menu','stock','expenses','events','notes','report','alerts','requests','settings','check','equip'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'overview';document.body.dataset.view=v;
   for(const x of VIEWS)$('#v-'+x).classList.toggle('on',x===v);
   for(const a of document.querySelectorAll('#nav a,.tabbar a')){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page')}
   document.body.classList.remove('drawer');if($('#ov').classList.contains('on'))close();scrollTo(0,0);
-  if(v==='board')renderBoard();if(v==='qr')renderQR();if(v==='settings')renderSettings();if(v==='alerts')loadSignups();if(v==='requests')loadRequests();}
+  if(v==='board')renderBoard();if(v==='recipes')renderRecipes();if(v==='qr')renderQR();if(v==='settings')renderSettings();if(v==='alerts')loadSignups();if(v==='requests')loadRequests();}
 addEventListener('hashchange',route);
 
 /* ---------- register ---------- */
@@ -1639,7 +1653,7 @@ function renderQueue(){const ev=curEv();const evId=ev?ev.id:'';
   const os=S.orders.filter(o=>o.event===evId).sort((a,b)=>b.ts-a.ts);
   const card=o=>`<div class="ocard ${o.status}"><div class="oh"><span class="ocode"><b>${ocode(o)}</b>${o.cust?`<em>${esc(o.cust)}</em>`:''}</span><span class="mute small nw">${fmtT(o.ts)}, ${esc(payText(o))} <button class="lnkbtn" data-setpay="${o.id}">Edit</button></span></div>
    ${o.pay===LATER?`<div class="small refline miss">To collect from <b>${esc(o.payer||'?')}</b> <button class="lnkbtn" data-setpay="${o.id}">Mark paid</button></div>`:o.pay&&o.pay!=='Cash'?(o.ref?`<div class="small refline">Ref <b>${esc(o.ref)}</b> <button class="lnkbtn" data-setref="${o.id}">Edit</button></div>`:`<div class="small refline miss">No reference no. <button class="lnkbtn" data-setref="${o.id}">Add</button></div>`):''}
-   <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${esc(l.name)}${l.note?`<div class="lnn">${esc(l.note)}</div>`:''}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
+   <ul>${(o.lines||[]).map(l=>`<li>${l.qty} × ${recipeOf(l)?`<button class="howto" data-howto="${esc(l.name)}">${esc(l.name)} <span>Recipe</span></button>`:esc(l.name)}${l.note?`<div class="lnn">${esc(l.note)}</div>`:''}</li>`).join('')}</ul>${o.note?`<div class="small"><b>Note:</b> ${esc(o.note)}</div>`:''}
    <div class="tot small" style="margin:6px 0"><span class="mute">Total</span><b>${peso(o.total)}</b></div>
    <div class="acts">${o.status==='making'?`<button class="btn pri" data-done="${o.id}">Handed out</button>`:''}${o.status==='done'?`<button class="btn" data-undo="${o.id}">Back to making</button>`:''}${o.status!=='void'?`<button class="btn" data-setpay="${o.id}">Edit</button>`:''}
    ${o.status!=='void'?`<button class="btn danger" data-void="${o.id}">Void</button>`:`<button class="btn" data-unvoid="${o.id}">Restore</button><button class="btn danger" data-delorder="${o.id}">Delete</button>`}</div></div>`;
@@ -1711,6 +1725,15 @@ function closeWizard(id){const e=S.events.find(x=>x.id===id)||curEv();if(!e){toa
   const upd=()=>{let t=0;const parts=[];document.querySelectorAll('[data-dn]').forEach(i=>{const c=n(i.value);if(c){t+=c*n(i.dataset.dn);parts.push(i.dataset.dn+'x'+c)}});$('#cw_tot').textContent=peso(t);$('#cw_tot').dataset.t=t;$('#cw_tot').dataset.parts=parts.join(', ');const d=t-exp;$('#cw_diff').textContent=!t?'':Math.abs(d)<1?'Matches':(d>0?'Over by ':'Short by ')+peso(Math.abs(d));$('#cw_diff').style.color=Math.abs(d)<1?'var(--good)':'var(--bad)'};
   $('#modal').oninput=upd;upd()}
 
+
+/* ---------- bar recipes (how to make each drink) ---------- */
+function itemByName(nm){nm=String(nm||'').toLowerCase().replace(/\s*\((iced|hot)\)\s*$/,'').trim();return S.items.find(i=>String(i.name).toLowerCase()===nm)||S.items.find(i=>nm.startsWith(String(i.name).toLowerCase()))}
+function recipeOf(l){const it=(l&&l.id&&S.items.find(i=>i.id===l.id))||itemByName(l&&l.name);return it&&it.steps?it:null}
+function stepsHtml(t){return String(t||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(Mix|Glass|Garnish|Top|Serve|Hot):\s*(.*)$/i);return `<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(x)}</li>`}).join('')}
+function showRecipe(it){if(!it)return;modal(`<div class="rcard big"><div class="rhead"><h3>${esc(it.name)}</h3><span class="rtag">${HOTICE.test(it.name)?'Iced or hot':'Iced'}</span></div><ul class="rsteps">${stepsHtml(it.steps)}</ul></div><div class="acts"><button class="btn pri" data-close>Got it</button></div>`)}
+function renderRecipes(){const el=$('#rlist');if(!el)return;const q=(($('#rq')||{}).value||'').toLowerCase();const L=S.items.filter(i=>i.active!==false&&i.steps&&(!q||i.name.toLowerCase().includes(q))).sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||n(a.sort)-n(b.sort));
+  const none=S.items.filter(i=>i.active!==false&&!i.steps&&(i.cat||'')!=='Add-ons');
+  el.innerHTML=L.map(it=>`<button class="rcard" data-howto="${esc(it.name)}"><div class="rhead"><h3>${esc(it.name)}</h3><span class="rtag">${esc(it.cat||'')}</span></div><ul class="rsteps">${stepsHtml(it.steps)}</ul></button>`).join('')+(none.length&&!q?`<div class="small mute" style="padding:8px 2px">No recipe yet: ${none.map(i=>esc(i.name)).join(', ')}. Add one in Menu and costs, Edit, How to make.</div>`:'')}
 /* ---------- menu board for customers (iPad) ---------- */
 function renderBoard(){const el=$('#boardOut');if(!el)return;const act=S.items.filter(i=>i.active!==false&&i.cup!==false&&(i.cat||'')!=='Add-ons');
   const order=['Classics','Coffee','Specials','Signature','Non-coffee'];const cs=[...new Set(act.map(i=>i.cat||'Drinks'))].sort((a,b)=>((order.indexOf(a)+1)||99)-((order.indexOf(b)+1)||99));
@@ -1731,6 +1754,7 @@ function renderQR(){const el=$('#qrOut');if(!el)return;const go=()=>{el.innerHTM
 var PAL={q:'',sel:0,items:[]};
 function palItems(q){q=q.trim().toLowerCase();const A=[];const add=(group,label,sub,run,kw)=>A.push({group,label,sub:sub||'',run,kw:(label+' '+(sub||'')+' '+(kw||'')).toLowerCase()});
   add('Do','New order','Open the register',()=>location.hash='register','sell pos cashier');
+  for(const i of S.items)if(i.steps)add('Recipes','How to make '+i.name,'',()=>showRecipe(i),'recipe make bar');
   add('Do','Show menu to customers','Full screen menu board for the iPad',()=>location.hash='board','menu board prices display customer');
   add('Do','Menu QR code','Customers scan to see the menu on their phone',()=>location.hash='qr','qr scan print line');
   add('Do','Add expense','Log money spent',()=>expForm(),'spend paid buy');
@@ -1780,6 +1804,9 @@ function itemForm(i){i=i||{id:uid(),name:'',cat:'Coffee',price:'',cup:true,activ
    <div class="row2"><label>Category<input id="f_cat" list="catl" value="${esc(i.cat||'')}"><datalist id="catl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
    <label>Selling price ₱<input id="f_price" type="number" inputmode="decimal" min="0" step="any" value="${esc(i.price)}"></label></div>
    <label>Description on the website (optional)<input id="f_desc" value="${esc(i.desc||'')}" placeholder="Short line customers see on the menu"></label>
+   <label>How to make (for the bar, one step per line)<textarea id="f_steps" rows="5" placeholder="Mix: 30ml muscovado, espresso
+165ml milk over ice, pour mix
+Garnish: cinnamon">${esc(i.steps||'')}</textarea></label>
    <label class="chk"><input type="checkbox" id="f_cup" ${i.cup?'checked':''}>Counts as a cup (for per-cup event fees)</label>
    <label class="chk"><input type="checkbox" id="f_out" ${i.soldOut?'checked':''}>Sold out right now (shows on the website)</label>
    <label class="chk"><input type="checkbox" id="f_act" ${i.active!==false?'checked':''}>Show on the register</label>
@@ -2048,7 +2075,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(b.hasAttribute('data-addrow')){$('#rrows').insertAdjacentHTML('beforeend',$('#modal')._rrow({ing:'',qty:''}))}
   else if(b.hasAttribute('data-rmrow')){b.closest('.rrow').remove();$('#modal')._calc?.()}
   else if(d.saveitem){const name=$('#f_name').value.trim();if(!name){toast('Give the item a name');return}const old=itemOf(d.saveitem)||{};
-    put('items',{...old,id:d.saveitem,name,cat:$('#f_cat').value.trim()||'Other',price:n($('#f_price').value),desc:$('#f_desc').value.trim(),soldOut:$('#f_out').checked,cup:$('#f_cup').checked,active:$('#f_act').checked,recipe:readRecipe()});close()}
+    put('items',{...old,id:d.saveitem,name,cat:$('#f_cat').value.trim()||'Other',price:n($('#f_price').value),desc:$('#f_desc').value.trim(),steps:$('#f_steps').value.trim(),soldOut:$('#f_out').checked,cup:$('#f_cup').checked,active:$('#f_act').checked,recipe:readRecipe()});close()}
   else if(d.delitem){const i=itemOf(d.delitem);confirmBox(`Delete ${i.name}? Past sales stay in reports.`,'Delete',()=>del('items',i.id))}
   else if(d.act==='newIng')ingForm();else if(d.editIng)ingForm(ingOf(d.editIng));else if(d.restock)restockForm(ingOf(d.restock));
   else if(d.saveing){const name=$('#g_name').value.trim();if(!name){toast('Give it a name');return}const old=ingOf(d.saveing)||{};const st=$('#g_stock').value;
@@ -2089,6 +2116,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     else{let k=0;document.querySelectorAll('[data-mc]').forEach(i=>{if(i.value!==''){moneyCount(i.dataset.mc,i.value);k++}});if(!k){toast('Type at least one amount');return}}
     if(r!==true){toast(r);return}close();toast('Saved')}
   else if(d.act==='palette')openPalette();
+  else if(d.howto!==undefined)showRecipe(itemByName(d.howto));
   else if(d.act==='qrBack')location.hash='board';
   else if(d.act==='qrPrint')window.print();
   else if(d.act==='qrCopy'){navigator.clipboard&&navigator.clipboard.writeText(MENU_URL).then(()=>toast('Menu link copied'))}
@@ -2186,7 +2214,7 @@ for(const s of['#disc','#tend','#cust','#onote'])$(s).addEventListener('input',r
 $('#slQ').addEventListener('input',renderSales);$('#slEv').addEventListener('change',e=>{slEv=e.target.value;slPayF='All';renderSales()});
 $('#lines').addEventListener('input',e=>{const ix=e.target.dataset&&e.target.dataset.lnote;if(ix!=null&&cart[+ix])cart[+ix].note=e.target.value});
 
-function render(){renderCheck();try{renderMoney();renderBrief();if(document.body.dataset.view==='board')renderBoard()}catch(e){}if(syncChat())renderAgent();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';{const up=ev&&ev.date&&ev.date>today(),sm=$('.evcard small');if(sm)sm.textContent=up?'Next pop-up, '+new Date(ev.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Now at';$('.evcard').classList.toggle('upcoming',!!up);const ep=$('.evpill');if(ep)ep.classList.toggle('upcoming',!!up)}$('#evname2').textContent=ev?ev.name:'No pop-up';
+function render(){renderCheck();try{renderMoney();renderBrief();if(document.body.dataset.view==='board')renderBoard();if(document.body.dataset.view==='recipes')renderRecipes()}catch(e){}if(syncChat())renderAgent();if(document.body.dataset.view==='settings')renderData();const ev=curEv();$('#evname').textContent=ev?ev.name:'No pop-up selected';{const up=ev&&ev.date&&ev.date>today(),sm=$('.evcard small');if(sm)sm.textContent=up?'Next pop-up, '+new Date(ev.date+'T00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'Now at';$('.evcard').classList.toggle('upcoming',!!up);const ep=$('.evpill');if(ep)ep.classList.toggle('upcoming',!!up)}$('#evname2').textContent=ev?ev.name:'No pop-up';
   const mk=S.orders.filter(o=>o.event===(ev?ev.id:'')&&o.status==='making').length;for(const id of['#qbadge','#qbadge2']){$(id).hidden=!mk;$(id).textContent=mk}
   const low=S.ings.filter(g=>onHand(g)<=n(g.low)).length;$('#lowbadge').hidden=!low;$('#lowbadge').textContent=low;
   $('#conn2').className=$('#conn').className;
@@ -2381,7 +2409,7 @@ merge();pull();flush();
 
 
 /* auto update: when a new version is live, reload while nothing is in the order */
-var BUILD='b20261217f';
+var BUILD='b20261217g';
 setInterval(function(){fetch('/admin/?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!cart.length&&!document.querySelector('#ov.on')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))location.reload()}).catch(function(){})},60000);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/admin/sw.js',{scope:'/admin/',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 
