@@ -1,0 +1,3 @@
+-- Nof sent back the ₱10 fee to GCash; Sor's GCash shows ₱252.96 at 9:24 PM Dec 18. Safe to run twice.
+INSERT INTO docs (col,id,data,updated,deleted) VALUES ('money','in-gcash-nof-fee-back-1218','{"id":"in-gcash-nof-fee-back-1218","ts":1797600120000,"date":"2026-12-18","account":"GCash","amount":10,"type":"in","note":"Nof sent back the ₱10 transfer fee"}',CAST(strftime('%s','now') AS INTEGER)*1000,0) ON CONFLICT(col,id) DO NOTHING;
+INSERT INTO docs (col,id,data,updated,deleted) VALUES ('money','count-gcash-1218-2124','{"id":"count-gcash-1218-2124","ts":1797600240000,"date":"2026-12-18","account":"GCash","amount":252.96,"type":"count","note":"GCash app balance 9:24 PM"}',CAST(strftime('%s','now') AS INTEGER)*1000,0) ON CONFLICT(col,id) DO NOTHING;
