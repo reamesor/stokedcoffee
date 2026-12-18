@@ -1,0 +1,2 @@
+-- Sor sent ₱3,500 from GCash to Nof's BPI (InstaPay ref 4048578675822, Dec 18 9:20 PM), plus ₱10 fee. Nof covered some Kislap expenses. Safe to run twice.
+INSERT INTO docs (col,id,data,updated,deleted) VALUES ('money','out-gcash-nof-1218','{"id":"out-gcash-nof-1218","ts":1797600000000,"date":"2026-12-18","account":"GCash","amount":-3510,"type":"out","note":"Sent to Nof (BPI) ₱3,500 + ₱10 InstaPay fee, for Kislap expenses she covered. Ref 4048578675822"}',CAST(strftime('%s','now') AS INTEGER)*1000,0) ON CONFLICT(col,id) DO NOTHING;
